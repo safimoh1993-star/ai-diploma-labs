@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر التعلم العميق</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2fc,#100d1f);--ink:light-dark(#1c1638,#ebe7fa);--soft:light-dark(#605a82,#a8a1ca);--card:light-dark(#fff,#191530);--line:light-dark(#ddd6f5,#322a58);--main:#5f3dc4;--acc:#20c997;--good:#2b8a3e;--bad:#e5484d;--hero:linear-gradient(160deg,#341f7a,#5f3dc4 60%,#7048e8);--strip:#28175f;--pc:var(--main);--pcs:light-dark(#ede8fd,#221a47);--fill:light-dark(#fff,#1f1a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}h4{font-size:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);font-weight:700}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.06)}
+svg{direction:ltr}svg text{font-family:Tajawal,sans-serif}
+select{background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:2px 8px}
+input[type=text],input[type=number],textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pc);height:36px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* series strip */
+.series{background:var(--strip);color:#fff;font-size:14px;padding:6px max(5vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+.series b{font-weight:700}
+/* hero */
+.top{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero p{font-size:18px;max-width:58ch;opacity:.95}
+.hero .fig{position:relative;min-height:330px}.hero .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.namebox input{flex:1 1 220px;min-height:48px;border-radius:14px;border:0;padding:8px 14px;font-size:17px;background:#fff;color:#1b1b2b}
+.chipline{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chipline span{background:rgba(255,255,255,.16);padding:4px 12px;border-radius:30px;font-size:14px}
+.by{margin-top:14px;font-size:15px;opacity:.9}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .fig{min-height:240px;order:-1}}
+.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+/* home */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.ms{position:relative;text-align:start;padding:0;overflow:hidden;border-radius:24px;background:var(--card);box-shadow:0 2px 0 var(--line),0 12px 28px rgba(0,0,0,.08)}
+.ms .art{height:150px;display:block;width:100%}
+.ms .tx{padding:14px 18px 18px}.ms h3{margin:0 0 4px}.ms p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--pc);border-radius:9px;transition:width .5s}
+.ms .num{position:absolute;top:12px;inset-inline-start:12px;background:#fff;color:#1b1b2b;font-weight:800;border-radius:30px;padding:2px 12px;font-size:14px}
+.ms .ok{position:absolute;top:12px;inset-inline-end:12px;background:var(--good);color:#fff;font-weight:800;border-radius:30px;padding:2px 10px;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.mapcol h3{display:flex;gap:8px;align-items:center}
+.mapcol ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mapcol li{border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;background:var(--pcs)}
+.mapcol li small{display:block;color:var(--soft);font-size:13px}
+.cert{margin-top:26px;display:none;text-align:center;border:3px dashed var(--acc);background:var(--card)}
+.cert.show{display:block}.cert .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cert .who{font-family:"Baloo Bhaijaan 2";font-size:clamp(30px,5vw,46px);color:var(--main)}
+.cert .sig{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--soft);font-size:15px}
+.cert .sig b{display:block;color:var(--ink);font-size:18px;font-family:"Baloo Bhaijaan 2"}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:22px}
+.foot label{display:flex;gap:8px;align-items:center}
+/* mission */
+#mission{display:none}
+.mhead{background:var(--pc);color:#fff}
+.mhead .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mhead .back{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.mhead p{margin:0;opacity:.92}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scroll-snap-type:x proximity}
+.steps button{flex:none;font-size:15px;display:flex;gap:8px;align-items:center;scroll-snap-align:start}
+.steps button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+.steps button.on{background:var(--pc);color:#fff;box-shadow:none}.steps button.on b{background:rgba(255,255,255,.3)}
+.steps button.ok b{background:var(--good);color:#fff}
+.stage{max-width:1240px;margin:auto}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--pcs);border-radius:16px;padding:12px 16px;margin:0 0 18px}
+.goal svg{flex:none;margin-top:4px}
+.sprog{font-weight:700;color:var(--pc);font-size:15px;margin:-8px 0 14px}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.blocks>.w{grid-column:1/-1}
+@media(max-width:860px){.blocks{grid-template-columns:1fr}}
+.blk{position:relative}.blk.done{box-shadow:0 0 0 3px var(--good) inset,0 10px 30px rgba(0,0,0,.05)}
+.blk>h3{display:flex;gap:8px;align-items:center}
+.blk>h3 .tick{margin-inline-start:auto;font-size:13px;background:var(--good);color:#fff;border-radius:20px;padding:0 10px;display:none}
+.blk.done>h3 .tick{display:inline-block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+/* callouts */
+.lnk{border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;border:2px solid}
+.lnk svg{flex:none;margin-top:3px}
+.lnk .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px}
+.lnk .src{display:inline-block;font-size:13px;border-radius:20px;padding:1px 10px;margin-inline-start:6px;font-family:Tajawal;font-weight:700}
+.lnk p{margin:4px 0 0}
+.lnk.back{background:light-dark(#eef4ff,#152039);border-color:light-dark(#b9ccf7,#2c4277)}.lnk.back .src{background:#3866d6;color:#fff}
+.lnk.next{background:light-dark(#fff5e6,#33260f);border-color:light-dark(#f4cf91,#6b4b14)}.lnk.next .src{background:#c97800;color:#fff}
+.lnk.side{background:light-dark(#eefaf3,#12301f);border-color:light-dark(#a9dfbf,#24593a)}.lnk.side .src{background:#23864a;color:#fff}
+.fix{border-radius:18px;padding:14px 16px;background:light-dark(#fff0f3,#3a1820);border:2px dashed light-dark(#ef9aab,#8a3446)}
+.fix .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px;color:light-dark(#b0213f,#ff9db1)}
+.fix .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+@media(max-width:600px){.fix .row{grid-template-columns:1fr}}
+.fix .row div{border-radius:12px;padding:8px 10px;background:var(--card);font-size:15.5px}
+.fix .row small{display:block;font-weight:700;color:var(--soft);font-size:13px}
+.fix p{margin:4px 0 0;font-size:15px}
+/* interaction pieces */
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.opts.col{flex-direction:column}.opts.col button{text-align:start}
+.good{background:var(--good)!important;color:#fff!important;box-shadow:none!important}
+.bad{background:var(--bad)!important;color:#fff!important;box-shadow:none!important;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{border-radius:14px;padding:10px 14px;margin-top:10px;display:none}
+.msg.show{display:block}.msg.g{background:light-dark(#e3f6e8,#173a24)}.msg.b{background:light-dark(#ffe9e5,#43201b)}.msg.i{background:var(--pcs)}
+.tag{display:inline-block;background:var(--pcs);border-radius:30px;padding:2px 10px;font-size:14px;margin:2px}
+.prog{font-weight:700;color:var(--pc)}
+.big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,4vw,36px);font-weight:500;direction:ltr;display:inline-block}
+.ctrl{display:grid;gap:4px;margin:10px 0}.ctrl label{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.pc{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:6px}
+.pc.done{box-shadow:0 0 0 3px var(--good) inset}
+.pc h4{margin:0;font-size:16.5px}.pc p{margin:0;font-size:14.5px;line-height:1.55;color:var(--soft)}
+.pc .cats{display:flex;flex-wrap:wrap;gap:6px}
+.pc .cats button{font-size:13.5px;min-height:38px;padding:4px 10px;border-radius:10px;flex:1 1 auto}
+.seq{display:flex;flex-wrap:wrap;gap:8px}
+.seq button.used{background:var(--good);color:#fff;box-shadow:none;opacity:.85}
+ol.built{padding-inline-start:22px;margin:6px 0}ol.built li{padding:2px 0}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+table.t th{background:var(--pcs)}
+td.n,th.n{font-family:"JetBrains Mono";direction:ltr;text-align:center}
+.scroll{overflow-x:auto}
+.code{font-family:"JetBrains Mono",ui-monospace,monospace;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 0;font-size:14px;line-height:1.9;overflow-x:auto;direction:ltr;text-align:left}
+.code .ln{padding:0 14px;white-space:pre;cursor:pointer;border-inline-start:4px solid transparent}
+.code .ln:hover{background:#1e3240}.code .ln.sel{background:#22404f;border-color:var(--acc)}
+.code .ln.on{background:#24503a;border-color:#5be08a}
+.code select{background:#2b4a55;color:#fff;border:1px solid #57818c;border-radius:6px;font:inherit;font-size:13.5px;padding:0 2px;min-height:28px}
+.code select.ok{background:#2e7d4f;border-color:#5be08a}.code select.no{background:#9b3a30}
+.kw{color:#ffcf6b}.cm{color:#8fb3ad}.st{color:#a6e3a1}.nu{color:#ffa07a}
+.console{background:#0e1a20;color:#9ff5d6;border-radius:14px;padding:10px 12px;min-height:110px;max-height:220px;overflow:auto;font-size:13.5px;line-height:1.6;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;white-space:pre-wrap}
+.qz .q{font-weight:700;font-size:18px}
+.qz .opts button{width:100%;text-align:start}
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.celebrate i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--good);color:#fff;padding:10px 22px;border-radius:30px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{font-family:"JetBrains Mono";direction:ltr}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:3px 12px;background:var(--pcs);font-weight:700;font-size:14px}
+.hl{background:light-dark(#fff3b0,#5a4b00);border-radius:4px;padding:0 3px}
+/* simulator helpers */
+.tr-fade{animation:trf .7s ease}.tr-push{animation:trp .6s ease}.tr-wipe{animation:trw .7s ease}
+@keyframes trf{from{opacity:0}}@keyframes trp{from{transform:translateX(-60%);opacity:.2}}@keyframes trw{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.pan{animation:pan .5s ease both}@keyframes pan{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.mgrid,.pgrid{grid-template-columns:1fr!important}}
+.tests li,.pc{line-height:1.5}
+.ex{background:light-dark(#fff7e0,#2b2412);border:1px solid light-dark(#ffe08a,#5c4a17);border-radius:14px;padding:10px 14px;margin:4px 0 12px;line-height:1.95}
+.ex .exi{display:inline-block;font-weight:700;font-size:13.5px;background:light-dark(#ffe8a3,#4a3b12);color:light-dark(#7a5300,#ffd66b);border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.ex p{margin:4px 0}
+.nm{display:block;margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:var(--pcs);border-inline-start:4px solid var(--pc)}
+.how{counter-reset:h;list-style:none;padding:0;margin:8px 0 4px}
+.how li{position:relative;padding-inline-start:36px;margin:7px 0;line-height:1.85}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;inset-inline-start:0;top:2px;width:25px;height:25px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.how .hh{display:block;font-weight:700;margin:0 0 2px}
+.mini{font-size:14px;color:var(--soft)}
+code[dir=ltr],span[dir=ltr],b[dir=ltr]{unicode-bidi:isolate;display:inline-block}
+.hubfab{position:fixed;bottom:16px;inset-inline-end:16px;z-index:70;display:inline-flex;align-items:center;gap:6px;background:#1b1450;color:#fff!important;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35)}.hubfab:hover{transform:translateY(-2px)}.hubfab:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media print{.hubfab{display:none}}body{padding-bottom:72px}
+
+</style>
+</head>
+<body>
+<a class="hubfab" href="../index.html" aria-label="العودة إلى الصفحة الرئيسية لمختبرات الدبلوم"><span aria-hidden="true">🏠</span> الرئيسية</a>
+<div class="series" id="series"></div>
+<header class="top band" id="home-top">
+ <div class="wrap hero">
+  <div>
+   <h1 id="ht">مختبر التعلم العميق</h1>
+   <p id="hp"></p>
+   <div class="namebox"><input id="nm" placeholder="اكتبي اسمك ليظهر في شهادتك" maxlength="40" aria-label="اسم المتدربة"><button class="btn" id="go" style="--pc:#ffffff;color:#1b1b2b">ابدئي الرحلة</button></div>
+   <div class="chipline" id="hchips"></div>
+   <p class="by" id="by"></p>
+  </div>
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 520 340" id="heroart"></svg></div>
+ </div>
+</header>
+<main id="home" class="band"><div class="wrap">
+ <div class="row2" style="justify-content:space-between"><h2 style="margin:0">اختاري مهمتك</h2><span id="overall"></span></div>
+ <div class="missions" id="mlist" style="margin-top:16px"></div>
+ <h2 style="margin-top:36px">خريطة الربط بمقررات الدبلوم</h2>
+ <p style="margin:0;color:var(--soft)">كل فكرة في هذا المختبر لها جذور أو امتداد في مقرر آخر. هذه الخريطة تجمع كل التنبيهات المنثورة في المهمات.</p>
+ <div class="mapgrid" id="map"></div>
+ <div class="card cert" id="cert">
+  <h2 id="certh"></h2>
+  <p>يشهد هذا المختبر بأن</p>
+  <div class="who" id="certname">المتدربة</div>
+  <p id="certt"></p>
+  <div class="badges" id="certb"></div>
+  <div class="sig"><div>المدربة<b id="trainer"></b></div><div>التاريخ<b class="mono" id="certdate"></b></div></div>
+ </div>
+ <div class="foot"><span id="footnote"></span>
+  <label><input type="checkbox" id="tmode"> وضع المدربة: فتح كل المراحل</label></div>
+</div></main>
+<section id="mission">
+ <div class="mhead band" style="padding-block:20px"><div class="wrap row">
+  <button class="back" id="back">← المهمات</button>
+  <div><h2 id="mt" style="margin:0"></h2><p id="msub"></p></div>
+ </div></div>
+ <nav class="steps" id="steps" aria-label="مراحل المهمة"></nav>
+ <div class="band"><div class="stage" id="stage"></div></div>
+</section>
+<div class="celebrate" id="conf"></div><div class="toast" id="toast"></div>
+<style>.pyed{width:100%;font:14px/1.8 "JetBrains Mono",monospace;direction:ltr;text-align:left;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 14px;border:2px solid transparent;resize:vertical;tab-size:4}
+.pyed:focus{outline:none;border-color:var(--acc)}
+.stdin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}.stdin input{flex:1;min-width:180px;direction:ltr}
+.term{background:#012456;border-radius:14px;overflow:hidden;direction:ltr;text-align:left;font:13.5px/1.6 "JetBrains Mono",monospace;color:#eef3ff;cursor:text}
+.term .tbar{display:flex;gap:6px;align-items:center;background:#0b1a3a;padding:7px 12px}.term .tbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tbar i+i{background:#febc2e}.term .tbar i+i+i{background:#28c840}.term .tbar span{margin-left:8px;font-size:12px;color:#aebddc;font-family:Tajawal,sans-serif}
+.term .tout{margin:0;padding:10px 12px 0;white-space:pre-wrap;max-height:260px;overflow:auto;min-height:60px}
+.term .tin{display:flex;gap:6px;padding:2px 12px 12px;align-items:center}.term .tp{white-space:nowrap;color:#ffe08a}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;min-height:30px;padding:0}
+.grid28{display:grid;gap:1px;background:var(--line);direction:ltr;touch-action:none;user-select:none;border-radius:8px;overflow:hidden}
+.grid28 i{aspect-ratio:1;background:var(--card)}.grid28 i.on{background:var(--ink)}
+.idx{display:flex;gap:2px;direction:ltr;overflow-x:auto;padding-bottom:6px}.idx div{flex:none;width:32px;text-align:center;font-family:"JetBrains Mono",monospace}
+.idx b{display:block;border:2px solid var(--line);border-radius:8px;padding:4px 0;font-size:17px;background:var(--card)}.idx b.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+.idx small{display:block;font-size:11.5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}.chips span{background:var(--pcs);border-radius:10px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:auto}.xo button{aspect-ratio:1;font-size:44px;font-weight:800;border-radius:16px;position:relative;padding:0}
+.xo button small{position:absolute;bottom:4px;inset-inline:0;font-size:12px;color:var(--soft);font-weight:700}
+.envt td{text-align:center}.envt button{min-height:34px;padding:2px 10px;font-size:13px}.envt button.sel{background:var(--pc);color:#fff;border-color:var(--pc)}
+mark.rx{background:#ffd43b;color:#1b1b2b;border-radius:4px;padding:0 1px}
+.flowblk{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;transition:.25s;opacity:.45}
+.flowblk.on{opacity:1;border-color:var(--good);background:light-dark(#e6f7ee,#11301f)}.flowblk.skip{opacity:.3;text-decoration:line-through}
+.xlw{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.xlbar{display:flex;gap:6px;align-items:center;padding:6px;background:var(--pcs);direction:ltr}
+.xlnm{min-width:52px;text-align:center;font:700 14px "JetBrains Mono",monospace;background:var(--card);border-radius:8px;padding:6px}
+.fx{font-style:italic;font-weight:800;color:var(--soft)}.xlf{flex:1;direction:ltr;font:15px "JetBrains Mono",monospace;min-height:38px}
+table.xl{border-collapse:collapse;direction:ltr;font-size:14px;width:100%}
+.xl th{background:var(--pcs);color:var(--soft);font-weight:700;padding:3px 6px;border:1px solid var(--line);min-width:30px}
+.xl td{border:1px solid var(--line);padding:4px 8px;min-width:74px;height:32px;cursor:cell;white-space:nowrap;text-align:right;unicode-bidi:plaintext}
+.xl td.nm{text-align:right;font-family:"JetBrains Mono",monospace}.xl td.sel{outline:3px solid var(--pc);outline-offset:-3px;background:light-dark(#eef7f1,#16301f)}
+.xl td.er{color:var(--bad);font-weight:800}.xl td.b{font-weight:800;background:light-dark(#f2f5f3,#1b2a22)}.xl td.cf{background:#ffe066;color:#1b1b2b}
+.xlact{padding:6px;border-top:1px solid var(--line)}.xltasks li{margin:4px 0}.xltasks li.ok{color:var(--good);font-weight:700}.xltasks li.ok::after{content:" ✓"}
+.doc{background:#fff;color:#1b1b2b;border-radius:10px;padding:22px 26px;box-shadow:0 2px 14px rgba(0,0,0,.12);line-height:1.9;min-height:120px}
+.doc .sp{text-decoration:underline wavy #e03131;text-underline-offset:4px;cursor:pointer}.doc .fld{background:#e7f5ff;border:1px dashed #1c7ed6;border-radius:4px;padding:0 4px;color:#1864ab;font-weight:700}
+.ctx{position:absolute;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:170px}
+.ctx button{display:block;width:100%;text-align:right;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:36px}.ctx button:hover{background:var(--pcs)}
+.ribbon{display:flex;gap:6px;flex-wrap:wrap;background:var(--pcs);padding:6px;border-radius:10px;margin-bottom:8px}
+.acc{border-collapse:collapse;width:100%;font-size:14px}.acc th{background:var(--pc);color:#fff;padding:6px;text-align:right}.acc td{border:1px solid var(--line);padding:6px}
+.acc tr.hit td{background:light-dark(#fff3bf,#3a320f)}
+.relbox{display:inline-block;vertical-align:top;border:2px solid var(--pc);border-radius:10px;min-width:150px;margin:6px;background:var(--card)}.relbox b{display:block;background:var(--pc);color:#fff;padding:4px 10px;border-radius:7px 7px 0 0}.relbox div{padding:3px 10px;font-size:14px}
+.pyimg{max-width:100%;background:#fff;border-radius:10px;margin-top:8px;display:block}
+.sqed{background:#10202a}
+.sqout{margin-top:10px}
+table.sqt{border-collapse:collapse;font:13.5px "JetBrains Mono",monospace;direction:ltr;min-width:100%}
+.sqt th{background:var(--main);color:#fff;padding:6px 10px;text-align:left;white-space:nowrap}
+.sqt td{border-bottom:1px solid var(--line);padding:5px 10px;white-space:nowrap;text-align:left;unicode-bidi:plaintext}
+.sqt td.nm{text-align:right}.sqt tr:nth-child(even) td{background:var(--pcs)}
+.sqs{max-height:340px;overflow:auto;border:2px solid var(--line);border-radius:12px}
+.nul{color:var(--soft);font-style:italic;opacity:.8}
+.sqok{background:light-dark(#e6f6ec,#12301f);color:var(--good);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqerr{background:light-dark(#fdecec,#3a1416);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqmsg{color:var(--soft);margin:6px 0}.sqcnt{color:var(--soft);font-size:13px;margin:4px 2px}
+.mini{border-collapse:collapse;font-size:14px;margin:6px 0}.mini th,.mini td{border:1px solid var(--line);padding:5px 9px;text-align:center}.mini th{background:var(--pcs)}
+.mini tr.hit td{background:light-dark(#fff3bf,#3d3510);font-weight:700}.mini tr.out td{opacity:.35}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;border:2px solid var(--line);margin:3px;cursor:pointer;background:var(--card);font-weight:700}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.bucket{border:2px dashed var(--line);border-radius:14px;padding:8px;min-height:70px}
+.arc-wrap{border-radius:16px;overflow:hidden;border:2px solid var(--line);margin:8px auto;max-width:620px}
+.arc-scene{display:block;width:100%;height:auto}
+.arc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.arc-st{border:2px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;transition:.25s;background:var(--card)}
+.arc-st b{display:block;font-size:13.5px}.arc-st small{color:var(--soft);font-size:11.5px}
+.arc-st.on{border-color:#e8590c;background:light-dark(#fff4e6,#3a250f);transform:translateY(-2px);box-shadow:0 4px 12px rgba(232,89,12,.25)}
+.arc-panel{margin-top:4px}.arc-g{margin:6px 0}.arc-gl{font-weight:700;font-size:14px}.arc-gl small{color:var(--soft);font-weight:400}
+.arc-bar{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#ffe3e3,#d3f9d8 45%,#d3f9d8 55%,#ffe3e3);margin-top:4px;direction:ltr}
+.arc-bar i{position:absolute;top:-5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#7048e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .6s}
+.arc-bar .arc-ok{position:absolute;top:-6px;width:3px;height:26px;margin-left:-1px;background:#2b8a3e;border-radius:2px}
+.arc-lr{display:block;margin:8px 0}
+.arc-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.arc-c{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.arc-c .arc-i{font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:light-dark(#fff4e6,#3a250f);flex:none}
+.arc-c b{display:block;font-size:14px}.arc-c small{color:var(--pc);font-weight:700;font-size:13px}
+@media(max-width:520px){.arc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arc-wrap{scroll-margin-top:90px}
+.arc-tag{min-height:1.7em;text-align:center;font-weight:800;color:#e8590c;font-size:15.5px;margin:2px 0 4px}
+</style>
+<script>
+{
+const PYHAVE=['numpy','pandas','matplotlib','scikit-learn','sqlite3','opencv-python'];
+/* ===== shared lab engine: helpers + activity blocks ===== */
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const AR=['أ','ب','ج','د','هـ','و'];
+let CLEAN=[];const onClean=f=>CLEAN.push(f);
+const every=(f,ms)=>{const t=setInterval(f,ms);onClean(()=>clearInterval(t));return t};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2000)}
+function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#f5b00b','#ff6352','#2e9d55','#3a6fd8','#e0457b'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2300)}
+const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')};
+const say=(m,cls,html)=>{m.className='msg show '+cls;m.innerHTML=html};
+const ICO={
+ back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3866d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ next:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c97800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+ side:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#23864a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10M7 17h10"/><path d="m14 4 3 3-3 3M10 14l-3 3 3 3"/></svg>',
+ fix:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b0213f" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v3.5M11 14h.01"/></svg>'};
+const LTITLE={back:'تذكّري',next:'نلتقي به لاحقًا',side:'في الربع نفسه'};
+
+/* link callouts: plain wide blocks that also feed the home link map */
+function LINKB(kind,text,src){return{plain:1,wide:1,link:{kind,text,src},fn:(el,done)=>{el.innerHTML=`<div class="lnk ${kind}">${ICO[kind]}<div><span class="t">${LTITLE[kind]}</span><span class="src">${src}</span><p>${text}</p></div></div>`;done()}}}
+const BACK=(t,s)=>LINKB('back',t,s),NEXT=(t,s)=>LINKB('next',t,s),SIDE=(t,s)=>LINKB('side',t,s);
+function FIX(book,right,why){return{plain:1,wide:1,fix:1,fn:(el,done)=>{el.innerHTML=`<div class="fix"><div style="display:flex;gap:10px;align-items:center">${ICO.fix}<span class="t">تدقيق علمي: لمسة دقة على الملزمة</span></div><div class="row"><div><small>ورد في الملزمة</small>${book}</div><div><small>الأدق</small>${right}</div></div>${why?`<p>${why}</p>`:''}<p style="color:var(--soft);font-size:13.5px">الملاحظة للنقاش في القاعة، والقرار النهائي للمدربة.</p></div>`;done()}}}
+
+/* text */
+const EX=(t,lab='💡 من حياتك')=>`<div class="ex"><span class="exi">${lab}</span><div>${t}</div></div>`;
+const NM=t=>`<div class="nm">${t}</div>`;
+const HOW=(...a)=>`<div class="hh" style="font-weight:700;margin-top:8px">ماذا تفعلين؟</div><ol class="how">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const T=html=>(el,done)=>{el.innerHTML=html;done()};
+
+/* multiple choice */
+const MCQ=(q,opts,ans,why,bad)=>(el,done)=>{const ord=shuffle(opts.map((o,i)=>i));
+ const w=document.createElement('div');el.appendChild(w);
+ w.innerHTML=`<p style="font-weight:700;margin:0">${q}</p><div class="opts ${opts.some(o=>o.length>28)?'col':''}">${ord.map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('')}</div><div class="msg"></div>`;
+ const m=w.querySelector('.msg');$$('.opts button',w).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===ans){b.classList.add('good');$$('button',b.parentNode).forEach(x=>x.disabled=true);say(m,'g','صحيح! '+(why||''));done()}else{shake(b);say(m,'b',(bad&&bad[i])||'ليست هذه، فكّري مرة أخرى.')}})};
+/* several MCQs in one card */
+const MCQS=list=>(el,done)=>{let n=0;list.forEach(([q,o,a,w])=>{const d=document.createElement('div');d.style.marginBottom='12px';el.appendChild(d);MCQ(q,o,a,w)(d,()=>{if(++n===list.length)done()})})};
+
+/* true / false list */
+const TF=items=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p class="prog" style="margin-top:0"></p>`+items.map(([s],i)=>`<div class="pc" style="margin-bottom:10px" data-i="${i}"><p style="color:var(--ink);font-size:16px">${s}</p><div class="cats"><button data-v="1">صح ✓</button><button data-v="0">خطأ ✗</button></div><div class="msg"></div></div>`).join('');
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left} من ${items.length}`:'أحسنتِ، اكتملت العبارات!';u();
+ $$('.pc',el).forEach(c=>{const [s,v,why]=items[+c.dataset.i],m=c.querySelector('.msg');$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;
+  if(!!+b.dataset.v===v){b.classList.add('good');c.classList.add('done');left--;u();if(why)say(m,'g',why);if(!left)done()}else{shake(b);say(m,'b','راجعي العبارة جيدًا.')}})})};
+
+/* sort cards into categories */
+const SORT=(intro,cats,items)=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p style="margin-top:0">${intro} <span class="prog"></span></p><div class="cards">${shuffle(items.map((x,i)=>i)).map(i=>{const [n,k,d]=items[i];return `<div class="pc" data-k="${k}"><h4>${n}</h4>${d?`<p>${d}</p>`:''}<div class="cats">${cats.map(([ck,cl])=>`<button data-k="${ck}">${cl}</button>`).join('')}</div></div>`}).join('')}</div>`;
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left}`:'اكتمل التصنيف!';u();
+ $$('.pc',el).forEach(c=>$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;if(b.dataset.k===c.dataset.k){b.classList.add('good');c.classList.add('done');left--;u();if(!left)done()}else shake(b)}))};
+
+/* match left items with right answers */
+const MATCH=(intro,rows,note)=>(el,done)=>{const ans=shuffle([...new Set(rows.map(r=>r[1]))]);
+ el.innerHTML=`${intro?`<p style="margin-top:0">${intro}</p>`:''}<table class="t stack"><tbody>${rows.map(([l],i)=>`<tr><td style="width:45%">${l}</td><td><select data-i="${i}" style="width:100%"><option value="">اختاري…</option>${ans.map(a=>`<option>${esc(a)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><button class="btn" style="margin-top:10px">تحققي</button><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===rows[+s.dataset.i][1];s.style.outline=g?'3px solid var(--good)':'3px solid var(--bad)';if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} يحتاج مراجعة (المحاط بالأحمر).`);else{say(m,'g','مطابقة صحيحة كاملة! '+(note||''));done()}}};
+
+/* order steps */
+const ORDER=(intro,steps,fin)=>(el,done)=>{let n=0;
+ el.innerHTML=`<p style="margin-top:0">${intro}</p><div class="seq">${shuffle(steps.map((s,i)=>i)).map(i=>`<button data-i="${i}">${steps[i]}</button>`).join('')}</div><ol class="built"></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),o=el.querySelector('ol');$$('.seq button',el).forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;
+  if(+b.dataset.i===n){b.classList.add('used');o.insertAdjacentHTML('beforeend',`<li>${steps[n]}</li>`);n++;m.className='msg';if(n===steps.length){say(m,'g',fin||'ترتيب صحيح!');done()}}else{shake(b);say(m,'b','ليست هذه الخطوة التالية. ماذا يأتي قبلها؟')}})};
+
+/* fill-the-blank code: {{answer¦wrong¦wrong}} */
+function hiCode(s,lang){let h=esc(s);if(lang==='sql'){h=h.replace(/(&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|ORDER|BY|GROUP|HAVING|LIMIT|DISTINCT|AS|JOIN|INNER|LEFT|RIGHT|CROSS|ON|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|VIEW|INDEX|ALTER|ADD|DROP|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|DEFAULT|CHECK|USE|DESC|ASC|COUNT|SUM|AVG|MAX|MIN)\b/gi,'<span class="kw">$1</span>');return h.replace(/--.*$/,m=>'<span class="cm">'+m+'</span>')}const kw=lang==='py'?'def|return|if|elif|else|for|while|in|range|print|input|int|and|or|not|True|False|import':lang==='c'?'int|char|float|const|for|while|if|else|return|void|do':lang==='mm'?'flowchart|graph|TD|TB|BT|LR|RL':'REM|PRINT|INPUT|IF|THEN|GOTO|LET|END';
+ h=h.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(new RegExp('\\b('+kw+')\\b','g'),'<span class="kw">$1</span>');
+ h=h.replace(/(?<!&)#(?!\d+;).*$|\/\/.*$/,m=>'<span class="cm">'+m+'</span>');return h}
+const CODE=(lines,o={})=>(el,done)=>{const lang=o.lang||'py';
+ const html=lines.map(([l],i)=>{let out='',last=0;l.replace(/\{\{(.+?)\}\}/g,(m,g,idx)=>{out+=hiCode(l.slice(last,idx),lang);const op=g.split('¦');out+=`<select data-a="${esc(op[0])}" aria-label="فراغ"><option value="">؟</option>${shuffle(op).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`;last=idx+m.length});out+=hiCode(l.slice(last),lang);return `<div class="ln" data-i="${i}">${out||' '}</div>`}).join('');
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="code">${html}</div><div class="row2" style="margin-top:10px"><button class="btn">تحققي من الكود</button></div><div class="msg"></div><div class="msg i show exp">انقري أي سطر لتعرفي معناه.</div>`;
+ $$('.ln',el).forEach(d=>d.onclick=e=>{if(e.target.tagName==='SELECT')return;$$('.ln',el).forEach(x=>x.classList.remove('sel'));d.classList.add('sel');const [l,ex]=lines[+d.dataset.i];el.querySelector('.exp').innerHTML=`<code>${esc(l.replace(/\{\{(.+?)¦.*?\}\}/g,'$1'))}</code><br>${ex||'سطر تنظيمي.'}`});
+ $$('select',el).forEach(s=>s.onchange=()=>s.classList.remove('ok','no'));
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===s.dataset.a;s.classList.toggle('ok',g);s.classList.toggle('no',!g);if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} فراغ يحتاج مراجعة (الأحمر).`);else{say(m,'g',o.ok||'الكود صحيح!');done()}}};
+
+/* scored quiz */
+const QUIZ=(qs,pass=.6)=>(el,done)=>{let qi=0,sc=0;const box=document.createElement('div');box.className='qz';el.appendChild(box);
+ const show=()=>{if(qi>=qs.length){const okk=sc/qs.length>=pass;box.innerHTML=`<p class="big">${sc} / ${qs.length}</p><p>${okk?(sc===qs.length?'علامة كاملة! ما شاء الله.':'أحسنتِ، فهمك متين.'):'راجعي المراحل السابقة ثم أعيدي المحاولة؛ المطلوب '+Math.ceil(pass*qs.length)+' إجابات صحيحة على الأقل.'}</p><button class="rq">أعيدي الاختبار</button>`;box.querySelector('.rq').onclick=()=>{qi=0;sc=0;show()};if(okk)done();return}
+  const [q,o,a]=qs[qi],ord=shuffle(o.map((x,i)=>i));box.innerHTML=`<p class="prog">السؤال ${qi+1} من ${qs.length} · النتيجة ${sc}</p><p class="q">${q}</p><div class="opts">${ord.map((i,k)=>`<button data-i="${i}">${AR[k]}. ${o[i]}</button>`).join('')}</div>`;
+  $$('.opts button',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('.opts button',box).forEach(x=>x.disabled=true);if(i===a){b.classList.add('good');sc++}else{b.classList.add('bad');box.querySelector(`[data-i="${a}"]`).classList.add('good')}setTimeout(()=>{qi++;show()},1100)})};show()};
+
+/* flowchart drawing helper: shape svg for a node type */
+function shape(type,x,y,w,h,txt,cls=''){const t=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" style="direction:rtl;unicode-bidi:plaintext">${esc(txt)}</text>`;
+ if(type==='term')return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='io')return `<g class="${cls}"><path d="M${x-w/2+14} ${y-h/2}h${w}l-14 ${h}h-${w}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='dec')return `<g class="${cls}"><path d="M${x} ${y-h/2-8}l${w/2} ${h/2+8}l-${w/2} ${h/2+8}l-${w/2}-${h/2+8}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`}
+
+/* ===== Quarter 2 shared kit: course labels, live Python runner, terminal, code view ===== */
+const C={alg:'الخوارزميات والمنطق · الربع الأول',app:'مقدمة في تطبيقات الحاسب · الربع الأول',ai:'مقدمة في الذكاء الاصطناعي · الربع الثاني',py:'أساسيات البرمجة بالبايثون · الربع الثاني',adv:'تطبيقات الحاسب المتقدمة · الربع الثالث',ds:'علم البيانات وتحليلها · الربع الثالث',srch:'خوارزميات البحث · الربع الرابع',aia:'خوارزميات الذكاء الاصطناعي · الربع الرابع',db:'أساسيات قواعد البيانات · الربع الخامس',ml:'تعلم الآلة · الربع الخامس',es:'النظم الخبيرة · الربع السادس',nlp:'معالجة اللغة الطبيعية والصورة الرقمية · الربع السادس',dl:'التعلم العميق · الربع السابع',sel:'موضوعات مختارة في الذكاء الاصطناعي · الربع السابع',rl:'التعلم المعزز · الربع الثامن',rob:'الروبوتية · الربع الثامن'};
+
+/* read-only code listing with highlighting */
+const PRE=(code,lang='py')=>`<div class="code" style="cursor:default">${code.split('\n').map(l=>`<div class="ln" style="cursor:default">${hiCode(l,lang)||' '}</div>`).join('')}</div>`;
+/* predict-the-output question */
+const PRED=(code,q,opts,ans,why)=>(el,done)=>{el.innerHTML=PRE(code);const d=document.createElement('div');d.style.marginTop='10px';el.appendChild(d);MCQ(q,opts,ans,why)(d,done)};
+
+/* ---------- live Python (Pyodide, loaded once on first run) ---------- */
+const PYURL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';let PYO=null;
+/* Python runs from the lab's own files (the viewer blocks downloads from other sites). PYHAVE = libraries this lab carries; null = no Python here */
+const pyCan=pk=>Array.isArray(PYHAVE)&&(pk||[]).every(p=>PYHAVE.includes(p));
+/* the viewer serves .txt but not .zip/.whl: the files are stored with .txt added, so requests are pointed there */
+function pyFetch(){return;window.__pyf=1;const of=window.fetch.bind(window);window.fetch=(u,o)=>{const s=typeof u==='string'?u:(u&&u.url)||String(u);if(s.startsWith(PYURL)&&/\.(whl|zip)$/.test(s))return of(s+'.txt',o);return of(u,o)}}
+function loadPy(stat){if(PYO)return PYO;pyFetch();PYO=new Promise((res,rej)=>{let t=setTimeout(()=>rej(new Error('slow')),180000);
+ const go=()=>window.loadPyodide({indexURL:PYURL}).then(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)});
+ if(window.loadPyodide){go();return}stat&&stat('جارٍ تجهيز بايثون داخل الصفحة (أول مرة فقط، قد تستغرق دقيقة)…');
+ const s=document.createElement('script');s.src=PYURL+'pyodide.js';s.onload=go;s.onerror=()=>{clearTimeout(t);rej(new Error('net'))};document.head.appendChild(s)});PYO.catch(()=>{PYO=null});return PYO}
+const ERRAR={SyntaxError:'خطأ لغوي: صياغة السطر لا تتبع قواعد بايثون (قوس أو نقطتان : أو علامة تنصيص ناقصة).',IndentationError:'خطأ في الإزاحة: الأسطر داخل الكتلة يجب أن تبدأ بالمسافة البادئة نفسها (4 مسافات).',NameError:'استخدمتِ اسمًا لم يُعرَّف بعد، أو كتبتِه بحالة أحرف مختلفة (بايثون تميّز بين note وNote).',TypeError:'نوع القيمة لا يناسب العملية، أو عدد المعاملات الممرَّرة للدالة غير صحيح.',IndexError:'رقم الخانة (index) خارج حدود القائمة أو النص.',KeyError:'المفتاح غير موجود في القاموس.',ValueError:'النوع صحيح لكن القيمة غير مقبولة، مثل int("abc").',ZeroDivisionError:'قسمة على صفر.',AttributeError:'الكائن لا يملك هذا التابع أو الخاصية.',FileNotFoundError:'الملف غير موجود في المسار المطلوب.',ModuleNotFoundError:'المكتبة غير مثبتة أو اسمها مكتوب خطأ.',FileExistsError:'الملف أو المجلد موجود مسبقًا.',UnboundLocalError:'استخدمتِ متغيرًا محليًا قبل إسناد قيمة له.'};
+/* RUN({code, task, out, check(stdout), err:'TypeError', stdin:[..], pkgs:[..], rows}) */
+const RUN=(o)=>(el,done)=>{const orig=o.code.trim();
+ el.innerHTML=`${o.task?`<p style="margin-top:0">${o.task}</p>`:''}<textarea class="pyed" spellcheck="false" rows="${o.rows||Math.min(16,orig.split('\n').length+1)}" aria-label="محرر بايثون">${esc(orig)}</textarea>
+ ${o.stdin?`<label class="stdin">مدخلات input() (سطر لكل قيمة): <input value="${esc(o.stdin.join(' | '))}"></label>`:''}
+ <div class="row2" style="margin-top:8px"><button class="btn run">▶ شغّلي</button><button class="rst">استعيدي الكود الأصلي</button><span class="pill py-st">${pyCan(o.pkgs)?'بايثون حقيقي داخل الصفحة':'ناتج محفوظ من تشغيل حقيقي'}</span></div>
+ <pre class="console out" aria-live="polite">الناتج يظهر هنا بعد التشغيل.</pre><div class="msg"></div>`;
+ const ta=el.querySelector('textarea'),con=el.querySelector('.out'),m=el.querySelector('.msg'),st=el.querySelector('.py-st');
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end')}});
+ el.querySelector('.rst').onclick=()=>{ta.value=orig;con.textContent='الناتج يظهر هنا بعد التشغيل.';m.className='msg'};
+ const judge=(out,errName)=>{if(o.err){if(errName===o.err){say(m,'g',o.ok||`ظهر الخطأ المتوقَّع <b>${o.err}</b>. ${ERRAR[o.err]||''}`);done()}else say(m,'i',o.hintErr||`المهمة أن تظهر رسالة <b>${o.err}</b>.`);return}
+  if(errName){say(m,'b',`<b>${errName}</b>: ${ERRAR[errName]||'راجعي السطر المشار إليه.'}`);return}
+  if(!o.check||o.check(out)){say(m,'g',o.ok||'تم التشغيل بنجاح! جرّبي تعديل القيم وأعيدي التشغيل لتري الفرق.');done()}else say(m,'i',o.hint||'اشتغل الكود، لكن الناتج لا يطابق المطلوب بعد. عدّلي وأعيدي.')};
+ el.querySelector('.run').onclick=async()=>{const b=el.querySelector('.run');b.disabled=true;con.textContent='…';
+  if(!pyCan(o.pkgs)){const big=(o.pkgs||[]).filter(p=>!(PYHAVE||[]).includes(p));say(m,'i',`مكتبة <b dir="ltr">${big.join('، ')}</b> كبيرة جدًا على المتصفح، لذلك نعرض لكِ <b>الناتج الحقيقي لهذا الكود محفوظًا</b> من تشغيله على حاسب. لتجربيه بنفسك: انسخي الكود والصقيه في <b>Google Colab</b> أو Jupyter.`);
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل في Colab)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src=o.outImg;con.after(im)}b.disabled=false;done();return}
+  try{const py=await loadPy(t=>con.textContent=t);st.textContent='المفسّر جاهز ✓';
+   if(o.pkgs){con.textContent='جارٍ تحميل المكتبة '+o.pkgs.join('، ')+'…';await py.loadPackage(o.pkgs)}
+   let out='';const dec=new TextDecoder(),w={write:buf=>{out+=dec.decode(buf);return buf.length}};py.setStdout(w);py.setStderr(w);
+   const inp=el.querySelector('.stdin input'),lines=inp?inp.value.split('|').map(s=>s.trim()):[];py.setStdin({stdin:()=>{const v=lines.shift();if(v===undefined)return null;out+=v+'\n';return v}});
+   if(o.files)Object.entries(o.files).forEach(([n,t])=>{const d=n.includes('/')?n.slice(0,n.lastIndexOf('/')):'';if(d)py.FS.mkdirTree(d.startsWith('/')?d:py.FS.cwd()+'/'+d);py.FS.writeFile(n,typeof t==='string'&&t.startsWith('b64:')?Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)):t)});
+   if(o.pkgs&&o.pkgs.includes('matplotlib'))py.runPython("import matplotlib\nmatplotlib.use('Agg')\nimport warnings\nwarnings.filterwarnings('ignore')\nimport matplotlib.pyplot as _p\n_p.close('all')");
+   const g=py.globals.get('dict')();let errName=null;
+   try{await py.runPythonAsync(ta.value,{globals:g});py.runPython('import sys;sys.stdout.flush()')}
+   catch(e){const msg=String(e.message||e).trim().split('\n'),ln=[...String(e.message).matchAll(/File "<exec>", line (\d+)/g)].pop(),last=msg[msg.length-1];const el2=msg.filter(x=>/^\w+(Error|Exception|Interrupt)\b/.test(x)).pop()||last;errName=(el2.match(/^(\w+(Error|Exception|Interrupt))/)||[])[1]||'Error';out+=(ln?`السطر ${ln[1]}\n`:'')+el2;
+    if(o.pkgs&&(errName==='ModuleNotFoundError'||/loading-packages/.test(String(e.message))))throw new Error('pkg')}
+   try{g.destroy()}catch(e){}
+   con.textContent=out||(o.plot?'(رسم بياني)':'(لا يوجد ناتج مطبوع)');const oi=el.querySelector('.pyimg');if(oi)oi.remove();
+   if(o.plot&&!errName){const b64=py.runPython("import sys\n_r=''\nif 'matplotlib.pyplot' in sys.modules:\n    import matplotlib.pyplot as plt, io, base64\n    if plt.get_fignums():\n        _b=io.BytesIO(); plt.savefig(_b,format='png',dpi=80,bbox_inches='tight'); plt.close('all'); _r=base64.b64encode(_b.getvalue()).decode()\n_r");
+    if(b64){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src='data:image/png;base64,'+b64;con.after(im)}}
+   judge(out,errName)}
+  catch(e){con.innerHTML='';say(m,'i',(e&&e.message==='pkg'?'تعذّر تحميل المكتبة الآن.':'تعذّر تجهيز بايثون الآن (الاتصال بطيء أو متقطع).')+' هذا هو الناتج المتوقَّع، وجرّبي الكود لاحقًا في IDLE أو PyCharm:');
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل الفعلي)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم المتوقع';im.src=o.outImg;con.after(im)}done()}
+  finally{b.disabled=false}}};
+
+/* ---------- terminal simulator: steps [regex, output, hint, newPrompt] ---------- */
+const TERM=(o)=>(el,done)=>{let k=0,prompt=o.prompt||'PS C:\\>';
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="term"><div class="tbar"><i></i><i></i><i></i><span>${o.title||'Windows PowerShell (Administrator)'}</span></div><pre class="tout"></pre><div class="tin"><span class="tp"></span><input spellcheck="false" autocomplete="off" aria-label="اكتبي الأمر ثم Enter"></div></div>
+ <div class="row2" style="margin-top:8px"><span class="pill tstep"></span><button class="thint">تلميح</button></div><div class="msg"></div>`;
+ const out=el.querySelector('.tout'),inp=el.querySelector('input'),m=el.querySelector('.msg'),tp=el.querySelector('.tp'),ts=el.querySelector('.tstep');
+ const u=()=>{tp.textContent=prompt+' ';ts.textContent=k<o.steps.length?`الخطوة ${k+1} من ${o.steps.length}: ${o.steps[k][3]||''}`:'اكتملت الأوامر ✓';out.scrollTop=1e6};
+ out.textContent=o.banner||'';u();
+ el.querySelector('.thint').onclick=()=>{if(k>=o.steps.length)return;inp.value=o.steps[k][2];inp.focus();say(m,'i','وضعتُ الأمر في السطر، اقرئيه ثم اضغطي Enter.')};
+ inp.onkeydown=e=>{if(e.key!=='Enter')return;const v=inp.value.trim();inp.value='';if(!v)return;out.textContent+=`${prompt} ${v}\n`;
+  if(k>=o.steps.length){out.textContent+='\n';u();return}const s=o.steps[k];
+  if(s[0].test(v)){out.textContent+=(s[1]?s[1]+'\n':'');if(s[4])prompt=s[4];k++;m.className='msg';u();if(k===o.steps.length){say(m,'g',o.fin||'أحسنتِ!');done()}}
+  else{out.textContent+=(o.err||"The term is not recognized as the name of a cmdlet, or the command is incomplete.")+'\n';say(m,'b','الأمر غير متوقَّع في هذه الخطوة. انظري وصف الخطوة، أو استعيني بالتلميح.');u()}};
+ inp.onfocus=()=>{};el.querySelector('.term').onclick=()=>inp.focus()};
+
+/* tiny SVG plot: xr/yr ranges, pts [[x,y,fill,r,stroke]], paths [d-in-data-coords fn] */
+function plot(o){const W=o.W||520,H=o.H||300,P=42,[x0,x1]=o.xr,[y0,y1]=o.yr,X=x=>P+(x-x0)/(x1-x0)*(W-P-12),Y=y=>H-30-(y-y0)/(y1-y0)*(H-30-12);
+ const tk=(a,b,n)=>[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+ let s=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;margin:auto;direction:ltr" font-family="Tajawal,sans-serif"><rect x="${P}" y="12" width="${W-P-12}" height="${H-42}" fill="var(--pcs)" rx="8"/>`;
+ tk(x0,x1,o.nx||5).forEach(v=>s+=`<text x="${X(v)}" y="${H-12}" font-size="11" text-anchor="middle" fill="currentColor">${o.fx?o.fx(v):+v.toFixed(1)}</text>`);
+ tk(y0,y1,4).forEach(v=>s+=`<text x="${P-5}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="currentColor">${o.fy?o.fy(v):+v.toFixed(1)}</text><line x1="${P}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`);
+ (o.under||[]).forEach(f=>s+=f(X,Y));(o.pts||[]).forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${p[3]||5}" fill="${p[2]||'var(--main)'}" stroke="${p[4]||'#fff'}" stroke-width="1.5"/>`);(o.over||[]).forEach(f=>s+=f(X,Y));
+ if(o.xl)s+=`<text x="${W-14}" y="${H-28}" font-size="12" text-anchor="end" font-weight="700" fill="currentColor">${o.xl}</text>`;if(o.yl)s+=`<text x="${P+6}" y="26" font-size="12" font-weight="700" fill="currentColor">${o.yl}</text>`;
+ return s+'</svg>'}
+
+/* housepricedata.csv (course file, sent by the trainer) + minikeras (NumPy imitation of the Keras API) */
+const HPCSV="LotArea,OverallQual,OverallCond,TotalBsmtSF,FullBath,HalfBath,BedroomAbvGr,TotRmsAbvGrd,Fireplaces,GarageArea,AboveMedianPrice\n8450,7,5,856,2,1,3,8,0,548,1\n9600,6,8,1262,2,0,3,6,1,460,1\n11250,7,5,920,2,1,3,6,1,608,1\n9550,7,5,756,1,0,3,7,1,642,0\n14260,8,5,1145,2,1,4,9,1,836,1\n14115,5,5,796,1,1,1,5,0,480,0\n10084,8,5,1686,2,0,3,7,1,636,1\n10382,7,6,1107,2,1,3,7,2,484,1\n6120,7,5,952,2,0,2,8,2,468,0\n7420,5,6,991,1,0,2,5,2,205,0\n11200,5,5,1040,1,0,3,5,0,384,0\n11924,9,5,1175,3,0,4,11,2,736,1\n12968,5,6,912,1,0,2,4,0,352,0\n10652,7,5,1494,2,0,3,7,1,840,1\n10920,6,5,1253,1,1,2,5,1,352,0\n6120,7,8,832,1,0,2,5,0,576,0\n11241,6,7,1004,1,0,2,5,1,480,0\n10791,4,5,0,2,0,2,6,0,516,0\n13695,5,5,1114,1,1,3,6,0,576,0\n7560,5,6,1029,1,0,3,6,0,294,0\n14215,8,5,1158,3,1,4,9,1,853,1\n7449,7,7,637,1,0,3,6,1,280,0\n9742,8,5,1777,2,0,3,7,1,534,1\n4224,5,7,1040,1,0,3,6,1,572,0\n8246,5,8,1060,1,0,3,6,1,270,0\n14230,8,5,1566,2,0,3,7,1,890,1\n7200,5,7,900,1,0,3,5,0,576,0\n11478,8,5,1704,2,0,3,7,1,772,1\n16321,5,6,1484,1,0,2,6,2,319,1\n6324,4,6,520,1,0,1,4,0,240,0\n8500,4,4,649,1,0,3,6,0,250,0\n8544,5,6,1228,1,1,3,6,0,271,0\n11049,8,5,1234,2,0,3,7,0,484,1\n10552,5,5,1398,1,1,4,6,1,447,1\n7313,9,5,1561,2,0,2,6,1,556,1\n13418,8,5,1117,3,1,4,9,1,691,1\n10859,5,5,1097,1,1,3,6,0,672,0\n8532,5,6,1297,1,0,3,5,1,498,0\n7922,5,7,1057,1,0,3,5,0,246,0\n6040,4,5,0,2,0,2,6,0,0,0\n8658,6,5,1088,2,0,3,6,1,440,0\n16905,5,6,1350,1,1,2,5,2,308,1\n9180,5,7,840,1,0,2,5,0,504,0\n9200,5,6,938,1,0,3,5,0,308,0\n7945,5,6,1150,1,0,3,6,0,300,0\n7658,9,5,1752,2,0,2,6,1,576,1\n12822,7,5,1434,1,1,1,6,1,670,1\n11096,8,5,1656,2,0,3,7,0,826,1\n4456,4,5,736,2,0,2,8,0,0,0\n7742,5,7,955,1,0,3,6,0,386,0\n13869,6,6,794,2,0,3,6,0,388,1\n6240,6,6,816,1,0,3,6,1,528,0\n8472,5,5,816,1,0,2,5,0,516,0\n50271,9,5,1842,0,1,0,5,1,894,1\n7134,5,5,384,1,0,3,6,1,572,0\n10175,6,5,1425,2,0,3,7,1,576,1\n2645,8,5,970,2,1,3,7,0,480,1\n11645,7,5,860,2,1,3,7,0,565,1\n13682,10,5,1410,3,1,3,10,1,641,1\n7200,5,7,780,1,0,2,4,0,352,0\n13072,6,5,1158,1,1,3,5,0,576,0\n7200,5,7,530,1,0,3,6,0,288,0\n6442,8,5,1370,2,0,2,6,1,484,1\n10300,7,6,576,2,0,3,9,0,480,0\n9375,7,5,1057,2,1,3,8,0,645,1\n9591,8,5,1143,2,1,4,9,1,852,1\n19900,7,5,1947,2,0,3,7,1,576,1\n10665,7,5,1453,2,0,3,7,0,558,1\n4608,4,6,747,1,0,2,4,0,220,0\n15593,7,4,1304,2,0,3,7,1,667,1\n13651,7,6,2223,2,0,3,8,2,516,1\n7599,4,6,845,1,0,2,4,0,360,0\n10141,7,5,832,2,1,3,7,1,427,1\n10200,5,7,1086,1,0,3,6,0,490,0\n5790,3,6,840,2,0,3,8,0,379,0\n1596,4,5,462,1,0,2,5,0,297,0\n8475,4,7,952,1,0,2,4,0,283,0\n8635,5,5,672,1,0,2,6,0,240,0\n10778,4,5,1768,2,0,4,8,0,0,0\n10440,5,6,440,1,1,2,5,0,440,0\n13000,6,6,896,2,1,4,8,1,509,1\n4500,6,5,1237,2,0,2,5,0,405,0\n10206,8,5,1563,2,0,3,6,1,758,1\n8892,5,5,1065,1,1,3,6,0,461,0\n8530,7,5,384,2,1,3,7,1,400,1\n16059,8,5,1288,2,1,4,9,1,462,1\n11911,6,5,684,2,1,3,6,1,400,1\n3951,6,5,612,2,1,2,4,0,528,1\n8470,3,2,1013,1,0,2,6,0,0,0\n8070,4,5,990,1,0,3,5,0,0,0\n7200,4,5,0,1,0,2,4,0,420,0\n8500,5,3,1235,1,0,2,6,0,480,0\n13360,5,7,876,1,0,2,5,0,432,1\n7200,6,6,1214,2,0,4,9,1,506,0\n9337,6,5,824,2,1,3,7,0,684,1\n9765,6,8,680,2,1,3,6,1,420,1\n10264,7,5,1588,2,0,3,6,0,472,1\n10921,4,5,960,1,0,3,6,0,432,0\n10625,5,5,458,1,0,2,5,0,366,0\n9320,4,5,950,1,1,3,6,0,0,0\n10603,6,7,1610,2,0,3,6,2,480,1\n9206,6,5,741,2,1,3,7,1,476,1\n7018,5,5,0,2,0,4,8,0,410,0\n10402,7,5,1226,2,0,3,6,0,740,1\n7758,7,4,1040,1,1,4,7,2,240,1\n9375,8,5,1053,2,1,3,9,1,648,1\n10800,4,7,641,1,0,2,6,0,273,0\n6000,5,5,789,1,0,2,5,0,250,0\n8500,5,7,793,2,0,3,7,0,0,0\n11751,6,6,1844,2,0,3,7,1,546,1\n9525,6,4,994,2,0,4,7,0,325,0\n7750,7,5,384,2,1,3,7,1,400,1\n9965,7,5,1264,2,1,4,10,1,792,1\n21000,6,5,1809,2,0,3,7,2,450,1\n7259,6,8,1028,2,1,3,9,1,180,1\n3230,6,5,729,2,1,2,5,1,440,1\n11616,5,5,1092,1,0,3,6,1,288,0\n8536,5,5,1125,1,1,2,5,0,430,0\n12376,7,5,1673,3,0,5,11,2,594,1\n8461,6,5,728,2,1,3,8,1,390,1\n21453,6,5,938,1,0,1,4,2,540,1\n6060,4,5,732,1,0,3,4,0,264,0\n9464,6,7,1080,1,0,3,5,0,288,0\n7892,6,5,1199,2,0,2,5,0,530,0\n17043,6,5,1362,2,0,3,7,1,435,1\n6780,6,8,520,1,0,2,5,0,0,0\n4928,6,5,1078,2,0,2,5,1,440,0\n4388,5,7,672,1,0,3,5,1,0,0\n7590,6,5,660,1,1,3,6,1,453,0\n8973,5,7,1008,1,1,3,6,0,750,0\n14200,7,6,924,2,1,4,8,2,487,1\n12224,6,5,992,2,1,3,7,1,390,1\n7388,5,6,1063,1,0,3,7,0,624,0\n6853,8,5,1267,2,0,2,6,0,471,1\n10335,5,6,1461,2,1,3,7,1,440,1\n10400,7,6,1304,2,0,3,7,1,530,1\n10355,5,5,1214,2,0,3,5,1,318,0\n11070,7,5,1907,3,0,5,9,0,766,1\n9066,8,5,1004,2,1,3,7,2,660,1\n15426,6,5,928,2,1,3,7,0,470,1\n10500,4,5,864,1,0,3,5,1,0,0\n11645,7,5,1734,2,0,3,7,0,660,1\n8520,5,4,910,2,0,4,6,0,720,1\n10335,7,5,1490,2,0,3,6,0,577,1\n9100,5,5,1728,2,0,6,10,0,504,0\n2522,6,5,970,2,0,3,7,0,380,0\n6120,5,7,715,1,0,2,5,0,180,0\n9505,7,5,884,2,1,3,8,1,434,1\n7500,7,5,1080,1,0,3,6,0,0,0\n6240,5,4,896,1,0,3,7,0,240,0\n10356,5,6,969,1,1,3,5,0,440,0\n13891,8,5,1710,2,0,2,6,1,866,1\n14803,6,5,825,2,1,4,8,1,495,1\n13500,6,7,1602,1,0,1,4,1,564,1\n11340,6,5,1200,1,0,4,7,0,312,0\n9600,6,5,572,1,0,2,5,0,0,0\n7200,5,7,0,1,0,2,5,0,625,0\n12003,8,5,774,2,1,4,8,1,680,1\n12552,7,5,991,2,1,3,8,1,678,1\n19378,7,5,1392,2,1,4,9,1,576,1\n11120,6,6,1232,2,0,3,6,0,516,0\n13688,9,5,1572,2,1,3,10,2,726,1\n12182,7,5,1541,2,0,3,7,1,532,1\n5500,4,6,882,1,0,1,4,0,0,0\n5400,6,7,1149,2,0,3,5,0,216,0\n10106,5,7,644,2,0,4,6,0,0,0\n10708,5,5,1617,1,0,2,7,3,303,1\n10562,8,5,1582,1,1,3,8,1,789,1\n8244,7,5,840,2,1,3,7,1,440,1\n16669,8,6,1686,2,1,2,6,1,511,1\n12358,5,6,720,1,1,2,7,0,660,0\n31770,6,5,1080,1,0,3,7,2,528,1\n5306,7,7,1064,2,0,2,5,1,504,1\n10197,6,5,1362,1,1,3,6,1,504,0\n12416,6,5,1606,2,0,3,7,1,616,1\n12615,6,7,1202,2,0,4,7,1,576,1\n10029,6,5,1151,2,1,4,8,1,521,1\n13650,5,5,1052,2,0,4,8,1,451,1\n17423,9,5,2216,2,0,1,9,1,1166,1\n8520,5,6,968,1,0,2,5,0,480,0\n2117,6,5,756,2,1,3,5,1,440,1\n7588,7,6,793,1,1,4,9,1,216,1\n9060,5,6,0,1,0,3,7,1,252,0\n11426,7,5,1362,2,1,3,6,0,484,1\n7438,5,8,504,1,0,3,5,0,576,0\n22950,10,9,1107,2,1,4,12,2,840,1\n9947,7,5,1188,2,0,3,6,0,497,1\n10410,5,7,660,2,1,3,8,0,180,0\n7018,5,5,1086,0,2,2,6,2,528,0\n4923,8,5,1593,1,1,0,5,1,682,1\n10570,8,8,853,2,1,3,10,2,440,1\n7472,7,9,725,1,1,4,7,0,484,1\n9017,7,5,1431,2,0,3,6,0,666,1\n2522,7,5,970,2,0,3,7,0,380,0\n7180,5,7,864,1,0,3,5,0,352,0\n2280,6,6,855,2,1,3,7,1,440,0\n9416,7,5,1726,2,0,3,8,1,786,1\n25419,8,4,1360,2,0,4,8,1,795,1\n5520,6,6,755,1,0,5,8,0,0,0\n9591,8,5,1713,2,0,3,7,1,856,1\n8546,4,5,1121,2,0,2,5,0,440,0\n10125,6,6,1196,2,0,3,6,2,473,1\n7000,6,6,617,2,0,2,6,0,398,0\n4438,6,5,848,1,0,1,3,1,420,0\n3500,5,7,720,1,1,2,5,0,240,0\n11851,7,5,1424,2,0,3,5,0,500,1\n13673,5,5,1140,1,1,3,8,1,349,0\n12493,4,5,1100,1,0,3,6,1,312,0\n14364,7,5,1157,2,1,3,7,1,454,1\n8250,6,7,1092,1,0,3,6,0,504,0\n5604,5,6,864,1,0,2,5,0,0,0\n10420,6,5,1212,2,0,3,6,0,460,1\n8640,7,5,900,2,1,3,7,1,644,1\n13568,5,5,990,1,0,3,5,0,576,0\n10900,6,7,689,1,1,3,6,0,299,0\n10011,5,6,1070,1,0,2,6,1,447,0\n8450,7,5,1436,2,0,3,8,0,484,1\n9906,4,4,686,1,0,3,8,0,210,0\n15660,7,9,798,1,1,3,8,2,431,1\n3010,7,5,1248,2,0,2,5,0,438,1\n8990,7,5,1498,2,0,2,5,0,675,1\n8068,6,5,1010,2,1,4,8,1,390,1\n11475,6,6,713,2,1,3,6,1,434,1\n10500,4,6,864,1,0,2,4,0,576,0\n13472,10,5,2392,2,0,3,8,1,968,1\n1680,5,5,630,2,1,3,6,0,280,0\n9950,7,5,1203,2,1,4,9,1,721,1\n1869,6,6,483,1,1,2,5,0,280,0\n8521,5,5,912,1,0,3,5,1,336,0\n3182,7,5,1373,2,0,2,7,1,430,1\n8760,6,6,1194,1,0,3,6,0,312,0\n15138,8,5,1462,2,1,4,9,1,810,1\n1680,6,5,483,1,1,2,5,1,288,0\n10650,5,6,894,1,0,3,5,0,308,0\n7851,6,5,860,2,1,4,8,2,440,1\n1680,6,3,483,1,1,2,5,0,264,0\n8773,7,5,1414,2,0,3,6,0,494,1\n9453,7,7,996,2,1,3,7,0,457,1\n12030,8,5,1694,2,0,3,7,0,818,1\n8741,6,4,735,1,1,3,7,1,220,0\n9000,8,5,1566,2,0,3,7,0,750,1\n3880,5,9,686,1,0,2,4,0,0,0\n5000,5,4,540,1,0,3,6,0,352,0\n10762,6,6,626,1,1,3,6,1,288,0\n8880,7,5,948,2,1,3,8,2,463,1\n10400,7,5,1845,2,0,3,6,1,604,1\n9142,6,8,1020,2,0,4,9,0,440,0\n11310,6,5,1367,1,0,2,5,1,451,0\n11317,7,5,840,2,1,3,8,0,500,1\n159000,6,7,1444,2,0,4,7,2,389,1\n5350,3,2,728,1,0,3,6,0,0,0\n4750,8,5,1573,2,0,2,5,1,538,1\n8366,6,5,798,2,1,3,6,0,520,1\n9350,6,7,1302,2,0,3,7,0,309,0\n8400,5,6,1314,1,0,3,5,0,294,0\n8738,7,5,975,2,1,4,8,1,429,1\n8791,6,5,864,2,1,3,7,0,673,1\n8814,7,5,1604,2,1,3,8,1,660,1\n12435,7,5,963,2,1,3,7,1,564,1\n12702,5,5,0,1,0,2,4,0,308,0\n19296,6,5,1362,1,0,3,6,1,884,1\n9588,8,5,1482,2,1,3,10,1,868,1\n8471,6,7,506,1,0,3,6,1,492,0\n5500,5,7,926,1,0,3,6,0,484,0\n5232,5,5,680,1,0,2,4,0,504,0\n12090,6,6,1422,2,0,3,7,1,576,1\n11207,6,5,802,2,1,3,8,1,413,1\n8400,5,8,720,2,1,4,8,1,240,1\n6900,5,6,740,1,0,2,4,1,924,0\n7917,6,7,1143,1,1,3,6,1,504,0\n10728,8,5,1095,2,1,3,8,1,1053,1\n39104,7,7,1385,1,0,2,5,2,439,1\n11764,8,7,1152,2,1,4,9,1,671,1\n9600,6,6,1240,2,0,3,6,1,338,0\n8314,5,7,816,1,0,2,5,0,264,0\n7264,7,7,952,2,1,3,5,0,672,1\n9196,7,5,1560,2,0,3,7,0,573,1\n19138,4,5,864,1,0,2,4,0,400,0\n14450,9,5,2121,2,1,3,8,1,732,1\n10005,7,5,1160,2,1,4,8,1,505,1\n11287,7,6,807,2,1,3,7,1,575,1\n7200,6,5,1262,2,0,2,5,0,572,1\n5063,7,5,1314,2,0,2,6,1,626,1\n9612,8,5,1468,2,0,3,6,1,898,1\n8012,6,5,1575,2,0,2,5,0,529,1\n4251,7,5,625,2,1,2,5,0,528,1\n9786,6,7,912,1,1,3,7,1,440,0\n8125,4,4,858,1,0,3,5,0,0,0\n9819,5,5,882,1,0,3,5,0,280,0\n8730,6,7,698,1,0,3,7,0,384,0\n15611,8,5,1079,2,1,3,8,1,685,1\n5687,5,6,780,2,0,6,9,0,0,0\n11409,5,4,768,1,1,3,8,1,281,0\n16659,7,7,795,2,1,3,9,1,539,1\n9600,6,5,1416,1,0,3,7,2,418,1\n7937,6,6,1003,1,0,3,6,0,588,0\n13710,5,5,910,1,1,4,6,0,282,0\n7399,7,5,975,2,1,3,7,1,576,1\n11700,6,6,702,1,2,3,7,1,539,1\n14000,6,8,1092,1,0,3,6,1,300,0\n15750,5,5,1165,1,0,2,5,2,375,0\n16226,8,5,1028,2,1,4,9,1,683,1\n13704,7,5,1541,2,0,3,6,1,843,1\n9800,5,7,894,1,0,3,5,0,552,0\n18386,7,9,1470,3,0,3,10,1,870,1\n10386,8,5,2000,2,0,3,8,0,888,1\n13474,7,5,700,2,1,4,8,1,746,1\n7920,6,7,319,1,0,3,6,0,0,0\n12342,4,5,861,1,0,1,4,0,539,0\n12378,9,5,1896,2,0,3,8,3,708,1\n7685,6,5,697,2,1,3,6,1,420,1\n8000,6,6,972,1,0,2,5,1,240,0\n7800,5,7,793,1,0,3,5,1,410,0\n215245,7,5,2136,2,0,3,8,2,513,1\n9600,7,7,728,1,1,3,6,1,546,1\n7795,7,5,716,2,1,3,6,1,432,1\n13005,7,7,845,2,1,4,10,1,484,1\n9000,8,5,1088,2,1,3,8,1,1025,1\n9900,7,5,1347,2,1,4,9,1,656,1\n14115,7,5,1372,2,0,3,6,2,588,1\n16259,9,5,1249,3,1,4,9,0,840,1\n12099,8,5,1136,2,1,4,10,1,872,1\n10380,7,5,1502,2,1,4,8,1,576,1\n5820,3,8,1162,1,0,3,6,0,220,0\n11275,7,7,710,2,1,5,11,1,564,1\n5000,5,6,720,1,0,2,5,0,360,0\n10846,8,5,1719,1,1,1,6,2,473,1\n11600,6,5,1383,1,1,3,7,0,292,0\n11888,6,6,844,2,0,5,10,0,441,1\n6402,5,5,596,1,0,3,6,0,189,0\n10624,5,4,1728,2,0,6,10,0,352,0\n8176,5,6,1056,1,0,3,6,0,308,0\n10655,8,5,3206,2,0,3,7,1,880,1\n8198,7,5,1358,2,0,2,6,1,484,1\n9042,6,5,943,2,1,3,7,2,472,1\n164660,5,6,1499,2,0,3,7,2,529,1\n14157,9,5,1922,2,0,3,8,1,676,1\n9135,7,5,1536,2,0,3,7,0,532,1\n14145,7,7,1208,2,0,3,8,0,440,1\n12400,6,7,1215,1,0,3,6,0,297,0\n14191,8,5,967,2,1,4,9,0,431,1\n8400,4,4,721,1,0,2,4,0,294,0\n8544,3,4,0,2,0,2,6,0,400,0\n8849,9,5,1684,2,0,2,6,1,564,1\n2592,5,3,536,1,1,3,4,0,336,0\n6435,6,5,972,1,0,3,6,1,312,0\n12772,6,8,958,1,0,2,5,0,301,0\n17600,6,5,1478,2,0,3,6,2,498,0\n2448,7,5,764,2,1,2,6,0,474,0\n20431,9,5,1848,2,1,4,10,2,706,1\n7820,9,5,1869,2,0,2,6,1,617,1\n5271,7,5,1453,1,1,2,6,1,445,1\n9084,5,6,616,1,0,3,5,0,200,0\n8520,6,8,624,1,0,2,5,0,484,0\n8400,6,5,940,1,0,2,6,2,240,0\n11249,6,5,1200,2,0,3,6,0,521,1\n9248,6,6,1158,2,0,3,6,0,400,1\n4224,5,5,1142,1,1,3,6,1,528,0\n6930,5,4,1062,1,0,3,6,0,288,0\n12011,8,5,1086,2,1,3,7,1,592,1\n7540,6,6,888,1,0,2,5,1,470,0\n9144,5,5,883,1,0,3,8,0,240,0\n7301,7,5,0,3,0,4,7,1,672,1\n1680,6,8,483,1,1,2,5,0,264,0\n18800,6,5,796,2,1,3,6,1,566,1\n10690,5,7,672,1,0,3,6,0,468,0\n9500,6,5,1394,1,1,3,6,2,514,0\n9150,6,5,1099,1,0,3,6,1,296,1\n7800,5,6,1268,1,0,2,7,1,244,0\n9830,5,7,1063,1,0,3,7,1,576,0\n8121,6,5,953,2,1,3,7,1,460,1\n17120,4,4,0,2,0,4,7,1,680,0\n7175,6,5,744,1,0,2,4,0,264,0\n10634,5,6,608,1,0,3,5,0,270,0\n8200,7,5,847,2,1,4,8,1,434,1\n10020,1,1,683,0,1,1,4,0,0,0\n8846,5,5,870,1,0,2,5,0,576,0\n11143,8,5,1580,3,0,4,8,1,610,1\n11394,9,2,1856,1,1,1,8,1,834,1\n8123,6,5,982,2,1,3,7,1,463,1\n5000,5,6,1026,2,0,3,6,1,308,0\n7200,7,5,1293,2,0,2,5,1,572,1\n9245,7,5,939,2,1,3,8,0,639,1\n9000,6,3,784,1,0,2,5,0,360,0\n53107,6,5,1580,2,1,3,9,2,501,1\n3182,8,5,1256,2,0,2,6,1,430,1\n8410,5,3,658,1,0,5,8,0,0,0\n7200,6,6,1041,1,0,3,6,1,352,0\n9382,7,5,1468,2,0,3,6,0,577,1\n12474,10,5,1682,2,1,3,9,1,846,1\n8405,5,8,861,1,0,4,7,0,384,0\n12209,6,5,804,2,1,3,7,1,560,1\n8339,5,7,0,1,0,3,5,0,294,0\n7446,4,5,788,1,0,2,4,2,0,0\n10134,5,6,735,1,0,2,5,0,240,0\n9571,5,6,1144,1,0,3,6,0,596,0\n7200,5,5,894,1,0,2,6,0,600,0\n7590,5,5,864,2,0,4,8,1,264,1\n8967,5,2,961,1,0,2,6,0,338,0\n8125,7,5,1092,2,0,2,7,0,438,1\n14963,8,5,1260,1,1,1,4,2,500,1\n8767,7,5,1310,2,0,3,6,1,400,1\n10200,5,8,672,1,0,2,4,0,240,0\n12090,8,5,1141,2,1,4,10,1,420,1\n10364,6,5,806,2,1,3,7,1,373,1\n9991,4,4,1281,2,0,3,8,1,490,0\n10480,6,5,1064,1,0,3,6,0,240,0\n15576,6,7,840,2,0,4,8,0,308,1\n14154,7,5,1063,2,1,3,9,1,947,1\n10800,8,5,1034,2,1,3,8,1,836,1\n9571,5,3,1276,1,0,3,5,0,350,0\n34650,5,5,1056,1,0,3,5,0,572,0\n4403,7,5,1470,2,1,2,7,1,484,1\n8960,5,6,1008,1,0,2,5,1,360,0\n11228,7,5,1080,2,1,3,9,1,678,1\n8899,7,5,1340,2,0,3,6,0,396,1\n7844,6,7,672,1,1,3,6,1,440,0\n22420,6,6,1370,2,1,4,10,1,864,1\n8160,5,6,756,1,1,3,7,0,240,0\n8450,5,6,1056,1,0,3,6,1,304,0\n7060,7,5,1344,2,0,2,8,0,784,1\n16635,6,7,1602,2,0,3,8,1,529,1\n21750,5,5,988,1,0,2,4,0,520,0\n9200,8,5,1470,2,1,4,8,1,696,1\n9000,6,5,1196,1,0,2,6,1,297,0\n3378,7,8,651,1,1,3,6,2,240,0\n12800,7,5,1518,2,0,2,5,1,569,1\n8593,4,6,907,1,0,3,5,0,352,0\n6762,7,5,1208,2,0,2,6,0,628,1\n11457,6,5,1392,2,0,3,6,1,576,1\n1680,6,5,483,1,1,2,4,0,264,0\n5586,6,7,901,1,0,4,7,0,0,0\n1920,5,5,765,1,1,2,6,0,440,0\n10839,6,5,926,2,1,3,7,1,470,1\n1890,4,7,630,1,0,1,3,0,0,0\n10667,7,6,799,2,1,3,6,1,550,1\n4400,6,8,648,1,0,2,6,0,440,0\n6000,6,7,884,1,0,2,4,0,180,0\n4280,5,6,440,1,0,2,4,1,352,0\n12354,6,8,684,1,0,3,7,0,528,0\n15431,10,5,3094,2,0,2,10,2,672,1\n12108,4,4,1440,2,0,4,8,0,0,0\n6240,5,7,1078,2,0,3,8,1,360,0\n3922,7,5,1258,2,0,2,6,1,648,1\n8750,7,5,915,2,1,4,8,1,493,1\n9855,6,5,1436,1,0,3,7,1,480,0\n16492,6,6,1517,2,1,2,6,1,578,1\n11214,7,5,930,2,1,4,10,1,431,1\n8600,6,6,780,2,0,3,7,1,198,0\n6000,3,7,649,1,1,2,6,0,308,0\n5684,6,8,813,1,0,2,5,0,270,0\n70761,7,5,1533,2,0,2,5,2,576,1\n9303,6,5,872,2,1,3,7,0,422,1\n9000,8,5,768,2,1,3,6,0,676,1\n9297,5,5,1728,2,0,4,8,0,560,1\n9600,7,6,1242,1,1,3,6,1,528,1\n4571,5,5,624,1,0,4,7,0,513,0\n53227,4,6,1364,1,0,2,6,2,529,1\n5100,8,7,588,1,0,3,7,1,228,0\n7015,5,4,709,1,0,3,5,1,352,0\n8004,8,5,832,2,1,3,8,0,552,1\n7200,7,9,560,1,0,3,6,0,576,0\n8281,5,5,864,1,0,3,5,1,360,0\n11988,6,7,715,1,1,3,6,1,240,1\n8430,5,5,1040,2,0,3,5,0,0,0\n3072,7,5,1375,2,0,2,6,1,398,1\n10628,7,5,1277,1,0,2,5,1,526,1\n9480,5,7,728,1,1,3,7,2,312,0\n11428,8,5,1626,2,0,3,7,1,866,1\n9291,6,5,832,2,1,3,7,0,506,1\n6820,8,5,1488,1,1,1,4,0,528,1\n11952,7,6,808,2,1,3,8,1,534,1\n3675,6,5,547,1,0,2,5,0,525,0\n14977,8,5,1976,2,0,2,7,1,908,1\n5330,8,5,1494,2,0,2,6,0,499,1\n8480,5,6,970,1,0,2,5,0,624,0\n13125,6,5,1478,2,0,3,7,1,508,1\n13693,9,5,2153,2,1,3,9,1,694,1\n10637,8,5,1705,2,0,3,7,1,826,1\n5925,4,7,907,1,0,2,7,0,672,0\n16033,9,5,1833,2,0,3,8,1,772,1\n11846,9,5,1792,2,0,2,6,1,874,1\n2500,7,8,910,1,1,4,7,1,164,0\n4500,6,5,1216,2,0,2,5,0,402,1\n7758,5,7,999,1,0,3,6,0,264,0\n9600,5,7,1113,1,0,3,5,1,264,0\n10289,5,7,1073,1,1,3,6,0,515,0\n12243,5,6,1484,2,0,3,7,1,487,1\n10800,5,4,954,2,0,3,10,1,520,0\n1526,4,8,630,1,0,1,3,0,286,0\n2665,5,6,264,1,1,3,4,1,336,0\n9490,6,7,806,1,0,3,5,2,240,0\n15578,6,5,728,2,1,3,8,0,429,1\n7931,5,6,1269,1,1,3,6,1,308,0\n5784,5,8,190,1,0,2,4,0,273,0\n7879,4,5,720,1,0,2,4,0,0,0\n12692,8,5,3200,3,0,4,10,1,546,1\n9120,7,6,1026,2,0,4,8,0,240,1\n7800,5,7,864,1,0,3,5,0,288,0\n7535,5,7,912,1,0,2,5,0,297,0\n1890,6,5,672,1,1,3,7,0,264,0\n9803,7,5,866,2,1,3,7,0,603,1\n9170,5,7,1214,1,0,2,6,0,461,0\n15602,7,8,1501,2,0,1,6,2,484,1\n2308,6,5,855,2,1,3,6,1,440,0\n7596,5,5,960,2,0,4,10,0,400,0\n9554,8,5,777,2,1,3,8,1,471,1\n7862,6,5,1218,2,0,2,4,0,676,1\n9600,7,9,689,2,0,3,7,1,360,0\n9600,5,6,1041,1,0,3,6,0,270,0\n14559,5,7,1008,1,0,2,6,2,288,1\n6792,7,5,1368,2,0,2,6,1,474,1\n9100,5,5,864,1,0,3,5,0,624,0\n9187,6,5,1084,1,1,3,5,0,484,0\n10594,5,5,768,1,0,2,5,0,200,0\n12220,10,5,2006,2,1,3,9,1,900,1\n10448,6,6,689,2,1,3,7,1,583,0\n10208,7,5,1264,2,1,3,7,1,889,1\n9531,6,5,794,2,1,3,7,0,546,1\n10918,7,9,1276,1,1,3,9,2,282,1\n10800,4,7,0,2,0,3,7,0,0,0\n11988,6,6,1244,1,1,3,6,2,336,0\n5000,6,7,1004,2,0,3,7,2,420,0\n40094,10,5,3138,3,1,3,11,1,884,1\n11787,7,5,1379,2,1,3,8,1,834,1\n7500,7,5,1257,2,0,3,6,1,453,1\n13300,5,7,928,1,0,2,4,0,252,0\n14948,9,5,1452,2,1,3,11,1,858,1\n9098,4,7,528,1,0,2,5,0,0,0\n32668,6,3,2035,3,0,4,9,2,484,1\n10200,6,5,1461,2,0,3,5,1,600,1\n6155,6,8,611,2,0,3,6,0,502,0\n7200,5,7,0,1,0,2,5,1,392,0\n5000,1,3,0,1,0,1,2,0,0,0\n9056,8,5,707,2,1,3,6,1,403,1\n7000,5,7,1117,1,0,3,5,0,0,0\n8924,7,5,880,2,1,3,8,0,527,1\n12735,4,5,864,1,0,3,5,0,576,0\n11553,5,5,1051,1,1,3,7,1,336,0\n11423,8,5,1581,2,0,3,6,1,670,1\n14601,9,5,1838,2,0,2,8,1,765,1\n11000,8,5,969,2,1,4,8,1,648,1\n10140,7,5,1650,2,0,3,7,1,583,1\n4058,7,5,723,1,0,1,4,0,367,0\n17104,7,5,654,2,1,3,7,1,426,1\n13837,7,5,1204,2,1,4,9,0,786,1\n8737,6,7,1065,1,1,3,6,1,440,1\n7244,5,7,768,1,0,2,5,0,624,0\n8235,5,7,825,1,0,2,4,0,720,0\n9375,7,5,912,2,1,4,8,1,615,1\n4043,6,6,1069,2,0,2,4,0,440,0\n6000,5,6,928,1,0,3,5,0,288,0\n11146,8,5,1709,2,0,3,7,1,908,1\n8777,4,5,0,2,0,2,5,0,520,0\n10625,7,5,998,2,1,3,8,1,871,1\n6380,5,6,993,1,0,2,5,1,280,0\n14850,5,5,1092,1,0,2,6,1,299,0\n11040,4,6,637,1,1,3,7,0,570,0\n21872,7,5,729,2,1,3,6,1,406,1\n3196,7,5,1374,2,0,2,7,1,420,1\n11341,5,6,1392,1,1,3,5,1,528,0\n10010,5,5,1389,1,0,2,6,1,418,1\n13907,5,6,996,1,0,3,6,1,0,0\n21780,6,7,1163,2,0,4,8,1,396,1\n13346,7,5,1095,2,1,4,9,1,590,1\n6858,6,4,806,1,1,4,6,0,216,0\n11198,9,5,1122,2,1,4,11,1,656,1\n10171,7,5,1517,2,0,3,7,0,532,1\n12327,8,8,1496,1,1,1,5,1,612,1\n7032,5,5,943,1,0,2,4,2,600,0\n13101,5,5,1728,2,0,6,10,0,576,0\n7332,6,6,864,1,0,2,4,0,288,0\n13159,7,5,846,2,1,3,6,0,650,1\n9967,7,5,384,2,1,3,8,1,400,1\n10500,5,7,372,1,0,3,5,0,288,0\n8480,5,5,832,1,0,2,6,0,336,0\n6292,7,7,861,2,0,3,6,1,216,0\n11777,5,6,1164,1,0,3,6,2,564,1\n3604,7,5,689,2,0,2,5,0,540,0\n12150,5,5,1050,2,0,4,7,0,352,0\n14585,6,6,1144,1,0,3,7,2,572,1\n12704,8,5,2042,2,1,3,8,1,1390,1\n11841,6,5,816,1,0,3,5,0,0,0\n13500,10,9,1237,3,1,3,9,1,880,1\n6120,4,7,884,1,0,3,6,0,240,0\n11443,8,5,1868,2,0,2,7,2,880,1\n10267,6,7,816,1,0,2,5,0,275,0\n8740,5,6,840,1,0,2,4,0,528,0\n25095,5,8,1437,1,0,1,5,2,452,0\n9100,5,6,742,1,0,2,4,0,308,0\n8320,7,5,770,2,1,3,6,0,520,1\n13478,10,5,1722,2,1,3,10,1,842,1\n6600,5,8,816,1,0,2,4,0,816,0\n4435,6,5,848,1,0,1,4,0,420,0\n7990,5,6,924,1,0,3,5,0,280,0\n11302,8,5,1814,2,0,3,7,1,758,1\n3600,6,7,684,1,0,3,7,0,216,0\n3922,7,5,1258,0,2,2,7,1,648,1\n12984,5,6,1430,2,0,3,7,1,621,1\n1950,6,6,716,2,1,3,6,1,452,0\n10927,8,5,1058,2,1,3,8,1,736,1\n9000,6,6,780,1,1,3,6,1,544,0\n10041,8,5,908,2,1,3,8,1,506,1\n3182,7,5,600,2,1,2,4,0,480,0\n12803,7,5,1494,2,0,3,6,1,530,1\n13600,7,6,768,2,1,3,7,3,486,1\n12464,5,5,1040,1,0,3,6,0,576,0\n7800,5,8,896,3,0,3,8,0,230,1\n12168,8,6,965,2,1,4,10,2,380,1\n7943,4,5,1029,1,0,3,5,0,261,0\n11050,9,5,1440,2,1,3,8,2,736,1\n10395,6,6,1032,2,0,3,6,1,564,0\n11885,8,5,1299,2,1,3,7,1,531,1\n8402,5,5,1120,1,0,3,6,0,0,0\n1491,4,6,630,1,0,1,3,0,0,0\n8800,6,7,936,1,0,3,6,0,480,0\n7861,6,5,783,2,1,3,7,1,393,1\n7227,6,6,832,1,0,2,4,0,528,0\n11694,9,5,1822,2,0,3,9,1,774,1\n12244,8,5,1482,2,1,4,10,2,749,1\n8248,3,3,864,1,0,2,5,0,0,0\n10800,6,7,1522,2,1,4,9,1,624,1\n7064,5,6,980,1,0,3,6,0,484,0\n2117,6,5,756,2,1,2,4,1,440,1\n10400,6,5,732,1,2,4,8,1,484,1\n10000,6,6,1116,1,1,3,5,0,440,0\n12342,5,5,978,1,0,3,6,1,286,0\n9600,6,6,1156,1,0,3,7,2,364,0\n11606,5,5,1040,1,2,5,9,2,504,0\n9020,6,5,1248,1,1,3,6,0,520,1\n9000,5,6,636,1,0,3,8,0,240,0\n4590,8,5,1554,2,0,2,6,1,627,1\n11900,7,5,1386,2,0,3,6,1,544,0\n9250,5,7,1056,1,0,3,6,0,260,0\n6979,6,5,1056,0,0,0,4,0,576,0\n10896,6,7,1440,2,0,8,14,0,0,1\n6120,2,3,264,1,0,1,4,1,0,0\n6000,5,4,811,2,0,3,7,0,256,0\n8777,5,7,796,1,0,2,4,0,0,0\n3982,8,5,1520,2,0,1,7,1,648,1\n12677,8,5,1518,1,1,1,6,1,588,1\n7050,7,5,1057,2,1,3,7,1,650,1\n13860,8,7,1952,2,1,4,9,3,538,1\n10793,5,5,780,2,1,4,7,0,462,0\n9187,9,5,1766,2,1,2,7,1,478,1\n10530,6,5,981,1,1,3,5,0,576,0\n7200,5,5,0,1,0,3,7,0,420,0\n10452,6,5,1094,1,0,3,5,2,495,0\n7700,6,5,756,1,1,4,7,1,442,0\n1936,4,6,630,1,0,1,3,0,0,0\n8125,7,6,813,2,1,3,7,0,562,1\n9084,4,5,755,1,0,4,7,1,296,0\n8750,7,5,880,2,1,2,7,1,512,1\n10320,6,7,756,1,0,3,7,0,216,0\n10437,8,6,2109,2,1,2,7,1,839,1\n1680,6,5,525,1,1,3,6,0,264,0\n10007,5,7,1053,1,1,3,5,0,312,0\n7200,7,6,776,1,1,3,6,1,270,0\n17503,6,5,912,1,0,3,6,1,330,0\n9937,5,7,1486,1,0,3,7,0,480,1\n12384,7,7,793,2,1,3,7,1,550,1\n46589,8,7,1629,2,1,4,8,1,711,1\n13560,6,3,1392,1,0,2,5,2,576,0\n10012,4,5,1138,2,0,3,6,0,588,0\n20896,8,5,2077,1,1,1,8,1,1134,1\n11194,8,5,1406,2,1,3,7,1,504,1\n18450,6,5,1021,2,1,3,7,1,596,0\n8125,6,5,1408,2,0,3,7,1,575,1\n14175,5,6,1188,1,1,3,6,1,576,1\n11600,4,5,700,1,0,2,5,1,252,0\n8633,6,5,738,2,1,3,7,0,540,1\n6629,6,6,672,2,0,3,6,0,300,0\n11250,6,6,1208,1,1,3,6,1,546,1\n14442,6,7,1477,2,0,3,7,2,416,1\n9200,6,6,1136,1,0,3,5,1,384,0\n2289,6,6,855,2,1,3,7,1,440,0\n9600,4,2,1095,2,0,4,8,0,779,0\n9022,5,8,768,1,0,2,5,0,240,0\n11844,8,5,2046,2,1,3,7,1,834,1\n9945,5,5,988,1,0,3,5,0,572,0\n8012,6,5,923,2,0,2,5,1,264,0\n4500,5,5,793,1,0,3,6,0,281,0\n2887,6,5,1291,1,0,2,6,1,431,1\n11248,9,5,1626,2,0,3,7,1,702,1\n16770,7,5,1195,2,1,4,7,0,486,1\n5062,7,5,1190,2,0,3,6,1,577,1\n10207,7,6,874,3,0,3,7,0,578,1\n5105,7,5,551,2,1,2,4,0,480,0\n8089,8,6,1419,2,0,2,7,1,567,1\n7577,6,5,1362,2,0,2,6,1,460,1\n4426,6,5,848,1,0,1,3,1,420,0\n21535,10,6,2444,3,1,4,10,2,832,1\n26178,7,5,1210,2,1,4,9,2,628,1\n5400,5,6,1073,1,0,2,4,0,326,0\n6120,5,6,927,1,1,3,5,0,576,0\n13811,6,6,1112,2,0,2,5,1,551,1\n6000,5,7,616,1,0,2,4,0,205,0\n6420,5,7,980,1,0,2,6,0,308,0\n8450,5,8,894,1,0,3,5,1,336,0\n4282,7,5,1391,2,0,2,5,0,530,1\n14331,8,5,1800,2,0,3,7,1,765,1\n9600,7,5,1164,1,1,3,6,0,528,0\n12438,8,5,1234,2,1,4,10,1,666,1\n7630,5,9,360,2,0,4,8,1,672,0\n8400,7,5,1473,2,0,3,7,0,606,1\n5600,4,5,0,2,0,3,7,0,0,0\n115149,7,5,1643,2,0,2,5,2,739,1\n6240,8,5,1324,2,0,2,6,1,550,1\n9018,7,5,728,2,1,3,8,1,400,1\n7162,5,7,876,1,0,3,6,0,408,0\n4130,3,6,270,1,0,2,5,0,0,0\n8712,4,7,859,1,0,2,7,0,384,0\n4671,8,5,1228,2,0,2,5,1,472,1\n9873,4,5,960,1,0,3,6,0,576,0\n13517,6,8,725,2,1,3,6,0,475,0\n10140,6,5,1064,2,0,3,7,1,478,1\n10800,7,8,718,1,1,3,8,0,704,0\n10000,5,6,1176,1,1,3,5,1,439,0\n10542,7,5,1311,2,1,3,9,1,983,1\n9920,5,6,971,1,1,3,5,1,300,0\n6563,8,5,1742,2,0,2,5,1,564,1\n4426,6,5,848,1,0,1,3,0,420,0\n8120,4,7,864,1,0,3,5,0,463,0\n8172,4,6,941,2,0,4,7,0,548,0\n13286,9,5,1698,2,0,3,8,1,768,1\n6960,4,6,864,1,0,3,5,0,660,0\n21695,6,9,880,2,0,3,5,1,540,1\n7314,7,5,1232,2,0,2,6,0,632,1\n11475,5,5,1584,2,0,4,9,0,888,0\n6240,4,5,780,1,0,2,5,0,539,0\n5389,8,5,1595,2,0,2,5,1,608,1\n9590,7,5,868,2,0,3,6,1,438,1\n11404,7,5,1153,2,1,3,8,1,541,1\n10000,5,6,864,1,0,3,6,1,264,0\n8978,5,5,948,1,0,3,6,0,300,0\n10800,7,7,880,1,1,2,6,2,320,0\n8544,3,4,0,2,0,2,6,0,400,0\n10463,8,5,893,2,1,3,8,1,800,1\n10800,5,5,1200,3,0,3,5,0,0,1\n9313,7,5,864,2,1,3,7,0,572,1\n9600,5,7,264,2,0,2,7,0,360,0\n6768,6,8,912,1,0,3,5,0,288,0\n8450,7,5,1349,2,0,3,6,0,539,1\n12886,5,6,520,2,0,3,6,1,480,1\n5395,8,5,1337,2,0,2,5,1,462,1\n8963,8,9,1142,3,1,4,11,2,831,1\n8795,7,5,952,2,1,4,8,1,554,1\n11700,7,7,1240,1,1,4,8,1,864,1\n10593,7,5,1720,2,0,3,7,1,527,1\n8405,4,3,0,2,0,4,9,0,240,0\n8800,4,7,576,1,0,3,7,0,0,0\n7750,7,5,660,2,1,3,6,0,400,0\n9236,6,5,1479,2,0,3,6,0,576,1\n10240,8,5,1030,2,1,3,8,1,878,1\n7930,6,8,1026,1,0,3,5,0,440,0\n3230,6,5,729,2,1,3,6,0,440,1\n10769,8,5,866,2,1,3,7,0,578,1\n11616,6,5,672,2,1,3,6,1,440,0\n2280,7,5,744,2,1,3,6,0,440,1\n12257,8,5,1318,2,1,4,9,1,752,1\n9100,6,6,864,1,0,2,5,0,300,0\n6911,5,5,1145,1,0,2,5,0,440,0\n8640,7,5,756,2,1,3,7,0,614,1\n9430,8,5,1252,2,1,3,8,1,856,1\n9549,8,5,1494,1,1,2,6,1,481,1\n14587,9,5,1498,2,0,2,6,1,592,1\n10421,7,5,980,2,1,3,7,1,496,1\n12508,6,7,983,2,0,4,7,0,423,0\n9100,7,5,1860,2,0,3,8,1,484,1\n53504,8,5,1650,3,1,4,12,1,841,1\n7252,5,5,858,1,0,2,5,0,576,0\n8877,4,5,836,1,0,2,6,0,396,0\n7819,6,5,1029,1,0,3,6,1,672,0\n10150,5,5,912,1,0,2,5,0,275,0\n14226,8,5,1935,2,0,3,9,1,895,1\n4500,6,5,1204,2,0,2,5,0,412,0\n11210,7,5,1614,2,0,3,7,0,865,1\n13350,5,5,864,1,0,3,5,1,440,0\n8400,5,5,0,2,0,4,10,2,630,0\n10530,6,5,975,1,0,2,4,0,504,0\n7875,7,5,1237,2,0,3,6,1,402,1\n7153,6,5,761,2,1,3,7,0,484,1\n16285,7,5,1413,2,0,3,6,0,605,1\n9101,5,6,1097,1,0,1,4,1,602,1\n6300,6,6,742,2,0,3,9,1,0,0\n9790,6,5,1372,2,0,3,7,1,457,0\n10800,5,6,686,2,0,4,7,0,416,0\n10142,7,5,956,2,1,4,8,0,618,1\n6000,4,7,901,1,0,2,4,0,281,0\n12205,6,8,832,2,1,5,9,0,444,1\n3182,7,5,1145,2,0,2,5,1,397,0\n11333,6,5,1029,1,0,3,5,2,539,0\n9920,7,5,1117,2,1,3,8,1,455,1\n9158,8,5,1496,2,0,3,7,0,474,1\n10832,7,5,712,2,1,3,7,1,409,1\n8400,6,6,650,2,1,3,7,1,476,1\n8197,6,5,660,1,1,3,7,1,528,0\n7677,5,5,773,1,0,2,4,0,240,0\n13518,9,5,1926,3,1,4,11,2,820,1\n7200,5,7,731,1,1,3,7,2,240,1\n12798,6,5,616,2,1,4,8,0,603,1\n4800,4,7,1196,1,0,2,5,0,440,0\n8199,7,5,728,2,1,3,7,1,410,1\n13891,9,5,1734,3,1,4,12,1,1020,1\n9000,5,5,936,1,0,2,5,0,286,0\n12274,7,5,1417,2,0,3,6,0,554,1\n9750,5,5,980,2,0,3,6,0,384,0\n21384,5,6,1324,1,1,3,6,1,528,1\n13400,5,5,1024,1,0,3,6,1,484,0\n8100,5,5,849,2,0,2,11,0,360,0\n10140,6,6,1040,1,1,3,5,1,484,1\n4438,6,5,848,1,0,1,4,1,420,0\n8712,5,5,540,1,0,2,4,0,504,0\n9750,6,6,1442,1,1,4,7,0,301,0\n8248,5,7,686,1,1,3,7,0,280,0\n12137,7,5,1649,2,0,3,6,0,598,1\n11425,5,6,1008,1,0,2,4,1,275,0\n13265,8,5,1568,2,0,3,7,2,857,1\n8816,6,7,1010,1,0,3,6,0,440,0\n6371,7,5,1358,2,0,2,6,1,484,1\n7226,7,5,798,2,1,3,6,0,595,1\n6000,4,4,936,1,0,2,4,0,576,0\n12394,7,5,847,2,1,3,7,1,433,1\n9900,6,7,778,2,0,3,7,1,240,0\n11216,8,5,1489,2,0,3,7,1,776,1\n14803,10,5,2078,2,0,2,7,1,1220,1\n6130,5,6,784,1,0,2,5,0,0,0\n8529,7,5,1454,2,0,3,6,1,527,1\n28698,5,5,1013,2,1,3,7,0,538,1\n2544,7,5,600,2,1,2,4,0,480,0\n11900,6,5,1392,1,1,3,6,2,458,1\n3180,7,5,600,2,1,2,4,0,480,0\n9548,7,6,941,2,1,3,7,1,613,1\n10004,6,6,1516,1,1,3,6,0,472,1\n7875,5,6,1144,1,0,3,6,0,456,0\n9600,4,7,1067,2,0,2,4,0,436,0\n8100,5,6,1559,1,0,2,5,0,812,0\n1680,6,5,483,1,1,2,5,0,264,0\n9525,5,6,1099,1,1,3,6,0,352,0\n11767,5,6,768,1,0,3,6,0,240,0\n12155,6,8,672,2,0,4,7,0,400,0\n10440,5,8,650,2,0,3,8,1,686,0\n9020,6,7,1127,1,1,3,6,0,490,1\n8000,5,4,1800,2,0,6,10,0,0,0\n12665,5,8,876,1,1,4,7,1,720,0\n16647,5,5,1390,2,0,3,6,2,611,1\n9317,7,5,740,2,1,3,7,1,425,1\n15523,5,6,864,1,0,3,5,1,338,0\n45600,6,8,907,3,0,5,10,1,360,1\n9600,6,7,528,2,1,3,7,1,512,1\n4435,6,5,848,1,0,1,3,0,420,0\n3196,8,5,1273,2,0,2,7,1,400,1\n7128,7,5,918,2,0,4,7,2,240,1\n12095,6,6,1127,1,1,3,7,1,645,0\n17920,5,4,1763,1,1,3,6,1,454,1\n6897,5,8,1040,1,1,3,6,0,260,0\n10970,6,6,940,1,0,3,5,0,576,0\n8125,6,5,702,2,1,3,6,1,343,1\n10400,7,5,1090,2,0,3,6,1,479,0\n11029,6,7,1054,2,1,4,9,1,619,1\n7642,7,8,912,1,1,3,7,1,216,1\n11625,5,4,1039,1,1,3,6,0,504,0\n9672,6,5,1040,2,0,3,6,0,480,0\n7931,5,5,1148,1,0,3,6,0,672,0\n8640,7,5,1372,2,0,3,6,0,529,1\n8750,5,6,1002,1,0,3,5,0,902,0\n10656,8,5,1638,2,0,3,6,1,870,1\n6970,4,5,1040,1,1,3,5,0,544,0\n14762,5,6,0,2,0,2,7,1,672,1\n9938,7,5,1050,2,1,3,8,1,574,1\n6600,5,5,894,1,0,2,5,0,308,0\n8750,6,5,804,2,1,3,7,0,523,1\n8892,5,7,105,1,0,3,5,0,414,0\n12144,5,7,832,1,0,3,6,1,288,0\n5720,5,6,676,1,1,3,5,0,200,0\n9000,8,5,1184,2,1,4,11,1,550,1\n25286,4,5,1064,1,0,3,5,0,648,0\n8834,9,5,1462,2,1,4,10,1,738,1\n11782,5,7,1109,1,0,3,6,0,576,0\n7000,5,8,864,1,0,3,6,0,336,0\n7024,5,5,1090,1,1,2,5,0,450,0\n13758,7,5,1156,2,1,3,7,1,400,1\n9636,6,5,808,2,1,3,7,1,389,1\n6204,4,5,795,1,0,5,10,0,440,0\n7150,5,5,892,1,0,3,5,0,288,0\n5119,9,5,1698,2,0,2,5,1,506,1\n8393,5,5,1626,2,0,4,8,0,588,0\n16466,5,7,816,1,1,3,8,0,300,0\n15865,8,6,2217,2,0,4,8,1,621,1\n12160,6,4,1505,1,0,2,6,1,505,0\n8064,5,7,672,1,0,3,6,1,576,0\n11184,6,5,918,2,1,3,7,1,440,1\n8414,6,8,1059,1,0,3,6,0,264,0\n13284,5,5,1383,1,0,3,6,1,354,1\n7018,5,5,0,2,0,4,8,0,400,0\n7056,6,5,780,1,1,4,8,1,483,0\n8765,4,6,951,1,0,2,6,0,327,0\n7018,5,5,0,2,0,6,12,0,528,0\n12919,9,5,2330,2,1,2,11,2,820,1\n6993,5,7,912,1,0,3,6,1,288,0\n7340,4,6,858,1,0,2,4,0,684,0\n8712,5,7,992,1,0,2,5,0,756,0\n7875,7,5,783,2,1,3,8,1,393,1\n14859,7,5,1670,2,0,3,7,1,690,1\n6173,5,6,876,1,0,3,6,0,288,0\n9920,5,5,1056,1,0,3,6,0,280,0\n13501,8,5,1623,2,0,3,8,1,865,1\n11500,7,7,1017,1,1,3,6,1,180,1\n8885,5,5,864,1,0,2,5,0,484,0\n12589,6,5,742,2,1,3,8,1,390,1\n11600,5,5,1105,2,0,5,12,0,480,0\n9286,5,7,1268,1,1,3,5,0,252,0\n6120,5,7,768,1,0,3,6,0,450,0\n6270,5,6,1001,2,0,4,8,0,871,0\n3000,6,5,612,2,1,2,4,0,528,1\n2001,4,5,546,1,1,3,6,0,286,0\n9000,2,3,480,0,0,1,4,0,308,0\n17140,4,6,1134,1,0,3,6,0,284,0\n13125,7,5,1104,2,1,4,8,1,833,1\n11029,6,8,1184,1,0,3,6,1,601,1\n8462,6,5,928,2,1,3,7,0,471,1\n8777,5,7,1272,2,2,4,9,0,0,0\n10237,6,5,1316,2,0,3,6,1,397,1\n8012,6,5,1604,2,0,2,5,1,533,1\n10240,6,6,1686,2,0,3,7,1,612,1\n15611,5,6,1126,2,0,3,6,0,540,1\n11999,8,5,1181,2,1,4,10,1,656,1\n9900,7,5,832,2,1,4,9,1,486,1\n11838,8,5,1753,2,0,3,7,1,522,1\n13006,7,5,964,2,1,4,8,1,642,1\n8925,8,5,1466,2,0,3,7,0,610,1\n9100,5,6,925,1,0,2,5,0,429,0\n11670,9,5,1905,2,0,3,8,1,788,1\n8487,7,5,1500,2,0,3,6,0,570,1\n27650,7,7,585,2,0,4,9,1,505,1\n5825,4,5,600,1,0,1,5,0,528,0\n10083,7,5,1176,2,0,2,5,0,555,1\n9675,7,5,1113,2,1,3,8,1,689,1\n8760,7,5,1391,2,1,3,7,0,868,1\n24090,7,7,1032,2,0,4,10,2,349,1\n12640,6,5,1728,2,0,4,8,0,574,0\n8755,7,5,992,2,1,3,8,1,390,1\n7711,4,3,1440,2,0,4,8,0,0,0\n25000,5,4,1632,2,0,4,8,0,576,0\n14375,6,6,819,1,0,3,7,1,525,0\n8820,5,6,1088,1,0,2,7,0,456,0\n8163,5,6,1144,1,0,3,6,1,796,0\n14536,8,5,1616,2,0,3,9,1,808,1\n14006,7,5,936,2,1,3,7,1,474,1\n9360,6,7,1161,1,1,3,5,1,676,1\n7200,5,8,864,1,0,3,5,0,720,0\n7800,5,5,828,1,0,3,6,0,300,0\n7200,5,8,768,1,0,2,5,0,396,0\n11075,5,4,784,2,1,4,7,1,530,1\n9400,6,5,945,2,0,4,4,0,0,0\n7136,6,6,979,2,0,4,8,0,492,0\n1300,6,6,561,1,1,2,5,1,462,0\n7420,5,5,1057,1,0,3,6,0,576,0\n8450,7,5,1337,2,0,3,6,0,531,1\n2572,7,5,696,2,1,3,6,0,484,0\n7207,5,7,858,1,0,2,4,0,0,0\n12227,6,7,1330,2,1,4,11,1,619,1\n2308,6,6,804,2,1,3,7,1,440,0\n11923,9,5,1800,2,0,2,7,0,702,1\n11316,7,5,817,2,1,4,8,1,510,1\n10237,6,5,783,2,1,3,8,1,393,1\n9600,5,7,728,1,1,2,7,2,256,0\n7390,5,7,1098,1,0,3,6,0,260,0\n5925,3,6,600,1,0,2,6,0,0,0\n10382,6,5,588,1,0,2,6,0,264,0\n10800,4,4,720,1,1,4,6,0,0,0\n2268,7,5,764,2,0,2,6,0,474,1\n7892,6,5,918,2,0,2,5,1,264,0\n11639,7,5,1428,2,0,3,6,0,480,1\n11414,7,8,728,1,0,3,8,0,532,1\n2651,7,5,673,2,1,3,6,0,490,1\n5900,4,7,440,1,0,2,4,0,0,0\n4274,7,5,1241,1,1,1,4,0,569,1\n9450,4,5,894,1,0,3,5,0,400,0\n8816,5,6,1121,1,0,3,5,0,480,0\n12122,7,9,944,1,0,3,6,0,588,1\n12203,8,5,1225,2,1,4,8,1,676,1\n3182,7,5,1266,2,0,2,6,1,388,0\n11250,8,5,1128,2,1,4,9,1,779,1\n10125,5,5,0,2,0,4,8,0,539,0\n10880,5,5,1164,1,0,3,5,0,240,0\n5310,6,8,485,1,0,2,5,0,255,0\n10159,9,5,1930,2,1,3,8,1,606,1\n12046,6,6,848,2,1,4,8,1,551,1\n8125,7,5,770,2,1,3,6,0,614,1\n9452,8,5,1396,2,1,3,7,1,870,1\n17671,8,9,916,1,1,4,8,1,424,1\n9760,6,8,822,2,1,3,7,1,440,1\n8846,6,5,750,2,1,3,6,0,564,1\n12456,10,5,1700,2,0,3,7,1,786,1\n4712,4,7,747,1,1,3,5,0,305,0\n10659,5,6,1050,1,0,3,6,0,368,0\n11717,6,6,1442,2,0,2,6,1,615,1\n9786,3,4,1007,1,0,3,6,1,210,0\n6762,7,5,1187,2,0,2,6,0,632,1\n10206,3,3,0,1,0,2,4,0,528,0\n5400,5,6,691,1,0,2,4,0,216,0\n11957,8,5,1574,2,0,3,7,1,824,1\n11500,5,6,1680,2,0,4,8,0,528,0\n3182,7,5,1346,2,0,1,7,1,457,1\n8385,5,8,985,2,0,3,6,0,328,0\n12155,6,3,1657,2,0,3,7,1,484,1\n2217,4,4,546,1,1,3,6,0,286,0\n12118,7,5,1710,2,0,3,7,1,550,1\n6000,5,5,1008,2,0,4,7,0,0,0\n21286,5,5,720,2,0,4,7,1,312,0\n9825,5,5,0,2,0,4,8,0,0,0\n10592,6,7,602,1,1,3,7,2,180,1\n7200,5,4,1022,1,0,2,4,0,280,0\n11664,6,5,1082,1,0,2,5,1,240,0\n8400,8,6,810,2,1,3,6,0,528,1\n11883,7,5,1504,2,0,3,6,1,478,1\n5814,8,5,1220,1,0,1,4,1,565,1\n10784,7,5,384,2,1,3,7,1,402,0\n3013,7,5,1362,2,0,2,6,1,440,1\n7024,4,5,1132,1,1,2,5,0,451,1\n7406,7,5,1199,2,0,2,6,0,632,1\n9439,5,5,912,1,0,2,6,0,160,0\n3182,7,5,1346,2,0,2,7,1,437,1\n15498,8,6,1565,2,0,2,10,1,665,1\n7700,5,5,882,1,0,3,5,0,461,0\n9300,5,5,1268,1,0,3,6,2,461,1\n9520,8,5,1638,2,0,3,7,1,800,1\n9492,5,5,768,1,0,3,6,1,240,0\n1680,6,7,672,1,1,3,7,0,264,0\n7082,5,8,686,2,0,5,10,0,0,0\n15863,7,3,824,2,1,5,12,2,672,1\n14541,8,7,1338,2,1,5,10,1,796,1\n8125,7,5,1654,2,0,3,6,0,900,1\n6305,5,7,920,1,0,2,5,1,240,0\n11500,4,3,0,1,0,3,5,0,290,0\n12898,9,5,1620,2,0,2,6,1,912,1\n9240,8,5,1055,2,1,3,7,1,905,1\n1533,4,6,546,1,1,3,6,1,0,0\n1477,4,4,630,1,0,1,3,0,286,0\n13125,5,4,1134,2,0,3,8,1,484,0\n9130,6,8,800,1,1,4,7,0,484,1\n5381,6,5,1306,2,0,1,5,1,624,1\n11839,7,5,1475,2,1,4,10,1,514,1\n9600,8,5,2524,2,1,4,9,1,542,1\n13680,3,5,0,2,0,4,8,1,452,0\n16056,9,5,1992,3,1,4,11,1,716,1\n9245,5,5,990,1,0,3,5,0,672,0\n21750,5,4,0,1,0,3,9,1,336,0\n11100,4,7,0,1,0,2,6,0,308,0\n8993,7,5,1302,2,0,3,6,0,436,1\n11175,7,5,1316,2,0,3,6,1,440,1\n9500,6,6,816,1,1,4,9,1,540,1\n8562,5,6,1216,1,0,4,7,1,364,0\n11367,8,5,1065,2,1,3,7,1,586,1\n11361,6,5,1193,2,0,3,7,1,478,1\n7052,7,5,1364,2,0,2,6,1,484,1\n29959,7,6,973,2,1,3,7,1,467,1\n11308,9,5,1104,2,1,3,10,1,836,1\n11275,6,7,854,1,1,3,7,1,432,1\n4920,8,5,1338,2,0,2,6,0,582,1\n18000,3,4,894,1,0,2,6,0,1248,0\n13600,5,5,662,2,0,5,10,0,560,0\n6000,6,6,1103,1,0,2,5,1,440,0\n11000,5,6,1154,1,1,3,6,1,480,0\n14000,7,5,1306,2,1,3,7,0,533,1\n7837,6,7,799,2,1,3,7,1,380,1\n9760,6,6,780,1,1,4,7,0,442,1\n3964,6,4,942,2,1,5,10,1,576,0\n9600,5,7,845,1,0,2,4,0,576,0\n10152,5,5,1048,1,0,3,6,0,286,0\n11700,6,6,727,1,1,4,8,0,441,0\n7585,5,3,810,1,0,4,7,1,280,0\n7950,6,6,690,1,1,3,6,0,440,0\n8556,7,5,1240,2,0,2,5,0,826,1\n13125,7,6,800,1,1,3,6,2,240,1\n10800,5,8,796,2,0,3,7,1,566,1\n15870,5,5,1096,1,0,3,6,0,299,0\n4435,6,5,848,1,0,1,3,1,420,0\n8775,5,5,990,1,0,3,5,0,299,0\n11040,6,7,1258,2,0,3,5,0,528,0\n7500,5,5,1040,1,1,3,5,0,308,0\n8749,7,5,1459,2,0,3,6,1,527,1\n8800,6,6,1251,1,0,3,6,2,461,0\n13031,6,5,691,2,1,3,6,1,409,1\n9069,6,6,936,1,0,2,5,0,564,0\n1974,4,5,546,1,1,3,6,0,286,0\n10574,8,5,1082,2,1,3,9,1,1043,1\n2522,7,5,970,2,0,3,7,0,380,0\n3316,8,5,1247,1,1,1,4,1,550,1\n8544,3,4,0,2,0,2,6,0,400,0\n2160,7,5,600,2,1,2,4,0,462,0\n8400,6,5,1181,2,0,4,7,1,576,0\n9230,5,8,864,1,1,1,6,0,884,0\n5868,5,7,936,1,0,2,4,0,308,0\n9317,6,5,1314,2,0,3,6,1,440,1\n6882,6,7,684,1,1,3,7,0,0,0\n3696,8,5,1074,1,1,2,5,0,461,1\n6000,4,6,672,1,0,3,6,0,240,0\n11880,7,5,1271,2,0,3,7,1,478,0\n8400,2,5,290,1,0,1,3,0,246,0\n9758,5,5,950,1,0,3,5,0,280,0\n7000,5,7,1010,1,0,2,6,0,254,0\n8910,6,6,655,1,0,3,6,1,539,0\n2016,5,5,630,2,1,3,6,0,440,0\n12256,8,5,1463,2,1,3,9,2,712,1\n10357,7,5,910,2,0,3,6,1,719,1\n23257,7,5,868,2,1,3,9,1,422,1\n8063,6,5,924,2,1,3,7,1,463,1\n11362,8,5,1836,2,0,3,7,1,862,1\n8000,6,5,773,2,1,3,8,1,431,1\n10480,7,6,803,2,1,4,8,1,483,1\n7100,5,7,816,1,0,2,5,0,308,0\n8923,5,7,1008,1,0,2,6,0,240,0\n5400,5,7,833,1,0,2,4,0,326,0\n12085,8,5,1734,2,0,3,7,1,928,1\n7750,8,5,408,2,1,3,7,1,527,1\n9764,5,7,894,1,0,3,5,0,450,0\n13825,5,6,533,1,0,3,6,0,300,0\n7560,5,5,1040,1,0,3,6,0,286,0\n8263,6,5,1012,1,0,2,6,1,308,0\n10084,7,5,1552,2,0,3,7,0,782,1\n8926,4,3,672,1,0,3,5,0,288,0\n9405,5,9,698,1,0,2,4,0,0,0\n9125,7,5,384,2,1,3,7,1,392,1\n10434,4,5,1005,1,0,2,5,1,672,0\n3684,7,5,1373,2,0,2,7,1,660,1\n14572,7,5,1530,2,0,3,7,1,630,1\n11796,7,5,847,2,1,4,8,1,434,1\n7200,5,5,936,1,0,2,4,0,672,0\n7804,4,3,1122,2,0,4,7,2,576,0\n10712,5,5,974,1,0,3,5,0,0,0\n9900,6,4,1008,2,0,5,8,0,205,0\n9828,8,5,1128,2,1,3,8,1,466,1\n8773,6,5,916,2,1,3,7,1,460,1\n6180,6,5,960,1,0,2,5,1,180,0\n9600,6,5,1032,1,0,3,6,0,288,0\n6342,5,8,780,1,0,2,6,0,0,0\n9819,6,5,1567,2,0,2,5,2,714,1\n8731,5,5,915,1,0,3,6,1,495,0\n7350,5,7,952,1,0,2,4,0,840,0\n10304,5,7,780,2,1,4,9,1,484,1\n9965,8,5,1466,3,0,4,11,1,1052,1\n9000,5,3,1006,1,0,3,5,0,0,0\n12180,4,4,672,1,0,2,5,0,280,0\n6240,5,6,1042,1,0,3,8,1,225,0\n11200,6,5,1298,2,0,3,5,1,403,1\n12000,7,7,704,1,1,3,7,1,234,1\n5700,7,7,572,1,0,2,5,1,288,0\n9000,7,9,650,1,0,3,7,0,324,0\n8280,6,5,932,1,0,2,4,1,306,0\n17755,5,4,1466,1,1,3,6,2,528,0\n14115,6,7,1073,1,0,2,6,1,470,1\n5890,6,8,816,1,0,2,5,0,432,0\n13700,7,6,864,1,2,4,8,2,492,1\n10768,5,8,1437,2,0,3,6,1,528,1\n9350,5,8,1219,2,0,3,6,1,502,1\n5001,7,5,1314,2,0,2,6,1,626,1\n11932,8,5,1580,2,0,3,7,0,830,1\n9120,6,6,901,2,1,4,8,1,540,1\n2280,6,5,855,2,1,3,7,1,440,0\n14778,6,7,1296,1,0,3,7,1,924,1\n8724,5,5,894,1,0,3,5,1,450,0\n12900,4,4,1198,0,2,0,6,0,400,0\n16157,5,7,1360,1,1,2,5,1,588,1\n9541,7,5,1502,2,0,3,7,0,644,1\n10475,8,5,1694,2,0,3,7,0,776,1\n10852,6,5,959,2,1,3,7,1,472,1\n13728,6,7,1127,2,0,4,7,2,540,1\n35760,10,5,1930,3,1,4,10,1,807,1\n9880,6,6,1096,1,0,3,6,1,358,1\n9120,6,6,1261,1,0,3,6,1,433,0\n4017,7,5,625,2,1,2,5,0,625,1\n18030,5,6,1598,3,0,3,12,1,0,1\n16560,6,8,952,2,1,4,9,1,360,1\n10678,8,5,1683,2,1,4,9,1,541,1\n6951,5,5,876,1,0,3,5,0,264,0\n3950,6,8,818,1,0,3,5,0,210,0\n7681,5,6,731,1,1,3,7,1,186,0\n8335,5,5,0,1,0,3,5,1,0,0\n11170,7,5,1216,2,1,4,8,0,693,1\n5587,8,5,1600,2,0,2,5,1,482,1\n15623,10,5,2396,3,1,4,10,2,813,1\n10800,5,6,1120,1,0,2,5,1,720,0\n35133,5,4,1572,1,1,3,5,2,995,1\n9738,5,7,784,1,0,4,7,0,392,0\n10615,3,5,978,2,0,3,7,0,420,0\n12461,8,5,1624,2,0,2,5,1,757,1\n8935,7,5,831,2,1,3,7,0,493,1\n7500,7,5,994,2,1,3,7,1,442,1\n32463,4,4,1249,1,0,3,7,1,1356,1\n2645,8,5,776,2,1,2,5,0,492,1\n9600,5,8,702,1,0,3,6,0,250,0\n4500,6,5,1224,2,0,2,5,0,402,1\n9364,6,7,663,1,1,4,7,0,299,0\n8029,6,5,728,2,1,3,8,0,400,1\n14054,7,5,879,2,1,4,9,1,660,1\n8850,7,6,815,1,0,3,7,1,225,0\n9100,7,5,1212,2,0,3,6,0,573,1\n11235,4,5,1051,1,1,3,6,1,459,0\n9353,4,5,864,1,0,3,5,0,280,0\n10400,7,5,866,2,1,3,6,0,546,1\n6000,5,8,884,1,0,3,5,1,216,0\n9750,7,5,1630,2,0,3,6,1,451,1\n10140,5,6,1056,1,1,3,6,0,495,0\n14684,7,7,2158,2,0,3,7,1,701,1\n8900,4,4,1056,1,0,2,5,0,384,0\n9135,6,5,1682,2,0,3,7,0,544,1\n7763,5,7,931,1,0,3,6,0,506,0\n10182,8,5,1660,2,0,3,8,1,500,1\n11218,6,5,1055,2,1,3,8,1,462,1\n12134,8,7,559,2,0,4,8,0,492,1\n9340,4,6,672,1,0,2,4,0,234,0\n10246,4,9,648,0,0,0,3,0,364,0\n10205,5,5,925,1,0,3,6,0,300,0\n7094,5,5,894,1,0,3,5,0,384,0\n8930,6,5,0,2,0,4,8,0,539,0\n8640,8,5,1300,2,0,3,6,0,552,1\n6240,4,5,0,1,0,2,3,0,0,0\n1680,6,5,672,1,1,3,7,0,0,0\n7800,5,5,912,1,0,2,5,0,288,0\n8250,5,5,952,1,0,3,5,1,322,0\n10496,6,6,1040,2,0,3,7,1,315,0\n10680,5,3,2136,2,0,4,7,0,528,0\n15384,7,5,788,2,1,3,8,1,388,1\n10482,6,8,588,1,0,3,6,0,264,0\n14598,6,5,894,2,1,4,9,1,668,1\n8872,5,8,912,1,0,2,5,0,576,0\n8769,9,5,1702,1,1,1,7,1,1052,1\n7910,5,5,1075,2,0,4,7,0,404,0\n18890,5,5,1361,2,2,4,12,1,600,1\n7728,5,6,1106,1,0,3,6,0,540,0\n9842,4,5,0,2,0,2,6,0,462,0\n12160,5,5,1188,1,0,3,6,0,531,0\n8525,5,6,940,1,1,4,7,0,0,0\n13132,5,5,747,1,1,4,9,0,180,0\n2628,7,5,764,2,1,2,6,0,474,1\n12393,7,5,847,2,1,4,8,1,434,1\n13072,6,5,1141,1,1,3,6,0,484,0\n9037,8,5,1476,2,0,2,6,1,472,1\n8158,7,5,884,2,1,3,8,0,543,1\n9849,7,6,1689,2,0,3,7,0,954,1\n10625,7,6,1053,2,0,3,6,2,528,1\n13891,10,5,2076,2,1,2,7,1,850,1\n11435,8,7,792,1,0,3,7,2,400,1\n12090,6,7,585,3,1,3,7,1,477,1\n8125,7,5,756,2,1,3,6,0,615,1\n12328,6,5,1012,1,0,3,6,0,888,1\n9600,6,5,735,1,1,3,8,1,396,0\n7200,5,7,876,1,0,3,6,0,276,0\n11160,7,5,2110,2,1,3,8,2,522,1\n3136,7,5,1405,2,0,2,6,1,478,1\n9858,5,6,864,1,0,3,5,0,288,0\n17542,7,7,1192,2,1,3,9,2,518,1\n6931,7,5,746,2,1,3,7,1,397,1\n6240,6,6,884,1,0,3,6,1,560,0\n14303,8,5,1986,2,0,2,7,1,691,1\n4060,5,8,864,1,0,2,4,0,0,0\n9587,7,5,856,2,0,2,5,0,400,1\n9750,6,8,1054,1,1,3,6,0,460,0\n24682,6,5,841,2,1,3,7,1,502,1\n9600,5,6,1050,1,0,2,5,0,338,0\n11250,4,5,1104,1,0,5,8,2,304,0\n13515,6,6,764,1,0,3,8,1,520,1\n4060,6,5,1405,2,0,2,5,0,511,1\n3735,7,5,691,2,1,3,6,0,506,1\n10120,7,4,925,1,1,4,9,1,308,0\n13214,9,5,2002,2,0,3,10,1,746,1\n14100,8,9,728,3,1,4,11,2,1014,1\n11344,5,5,874,1,1,3,7,0,315,0\n23595,7,6,1332,0,1,0,4,1,586,1\n9156,6,7,1489,2,0,3,7,1,462,1\n13526,5,6,935,1,0,3,5,0,288,0\n11512,6,7,1019,1,0,2,5,1,312,1\n5362,5,6,661,2,0,3,8,1,552,0\n11345,5,5,928,2,0,4,10,0,400,0\n12936,6,6,723,1,1,3,6,1,497,0\n17871,6,5,1680,1,1,3,7,1,480,1\n9473,8,5,1128,2,1,3,7,1,577,1\n7500,4,4,698,1,0,2,6,0,528,0\n9808,7,5,1573,2,0,3,6,0,544,1\n8049,7,5,1309,2,0,2,6,1,484,1\n8800,5,7,1040,2,0,3,5,0,484,0\n9400,6,5,912,2,2,4,8,0,0,0\n9638,6,7,804,2,0,4,10,1,336,1\n6000,6,6,780,1,0,4,6,1,280,0\n9790,6,5,1328,1,1,3,6,2,528,0\n36500,5,5,1624,2,0,4,7,0,390,1\n5664,8,5,1501,2,0,2,5,1,499,1\n11065,8,5,1085,2,1,3,8,1,753,1\n14112,5,7,1152,1,0,3,6,1,484,1\n1680,5,7,630,2,1,3,6,0,264,0\n6600,5,4,994,2,0,4,11,0,432,0\n10140,7,5,832,2,1,4,8,1,528,0\n8172,5,7,864,1,0,2,5,0,572,0\n8400,5,5,1052,1,1,3,5,0,288,0\n8700,5,6,1120,2,0,3,6,0,525,0\n3675,6,5,547,2,0,2,5,0,525,0\n63887,10,5,6110,2,1,3,12,3,1418,0\n7500,5,7,1246,1,1,3,6,0,305,0\n10762,7,5,978,2,1,3,9,1,490,1\n7500,6,7,771,1,0,3,7,2,213,1\n10120,8,5,1165,2,1,4,8,1,844,1\n8688,7,5,1616,2,0,3,7,0,834,1\n3363,7,5,976,2,0,3,7,0,380,0\n13173,9,5,1652,2,0,2,6,2,840,1\n6955,7,5,1368,2,0,2,6,1,474,1\n8072,5,5,990,1,0,3,5,0,480,0\n12000,5,7,924,1,0,2,6,0,528,0\n7153,6,5,1278,2,0,3,6,0,496,1\n17500,7,8,1902,2,0,3,7,2,567,1\n8814,7,5,1274,2,0,3,6,0,508,1\n9572,8,5,1453,2,1,4,9,1,750,1\n14774,9,5,1393,2,1,4,10,1,779,1\n8190,4,6,948,1,0,3,5,1,280,0\n11075,6,5,952,2,1,4,9,2,576,1\n10226,8,5,1622,2,0,3,8,1,860,1\n4230,7,5,1352,2,0,2,5,1,466,1\n14781,8,5,1753,2,0,3,7,1,748,1\n10215,4,5,864,1,0,3,5,0,248,0\n8400,6,3,1478,1,1,3,6,2,442,0\n6627,3,6,0,1,0,2,4,0,287,0\n10186,7,5,750,2,1,3,8,1,564,1\n5330,4,7,420,1,0,2,5,0,0,0\n9986,8,5,1795,2,0,2,7,1,895,0\n3636,4,4,796,1,0,2,5,0,0,0\n4270,3,6,544,1,0,3,6,0,0,0\n6600,5,9,816,1,0,3,5,1,264,0\n10440,6,7,1510,2,0,5,8,2,520,1\n9084,7,5,935,2,1,3,8,1,462,1\n10000,8,5,1588,2,0,3,7,1,825,1\n10780,5,5,911,1,0,3,6,0,576,0\n8877,4,6,816,1,0,2,3,1,288,0\n7200,5,6,803,1,1,2,6,0,297,0\n2368,5,6,765,1,1,3,7,0,440,0\n9650,6,5,1350,2,0,2,6,1,630,1\n9246,5,5,1656,2,0,4,8,0,506,0\n4118,4,4,693,1,0,2,4,0,0,0\n13450,7,5,916,2,1,3,8,0,492,1\n9560,5,7,864,1,0,3,5,0,288,0\n8294,4,5,858,1,0,3,5,0,480,0\n13695,6,5,1114,1,0,3,6,0,576,0\n9375,8,5,1284,2,1,3,7,1,647,1\n7558,6,6,896,1,1,3,9,1,342,1\n11103,7,5,728,2,1,3,8,1,440,0\n6000,4,4,960,1,0,2,5,0,308,0\n20781,7,7,1568,2,0,3,9,1,508,1\n15306,8,5,1732,2,0,3,7,1,712,1\n16196,7,5,1482,2,0,3,5,1,514,1\n5250,8,5,684,2,0,4,8,0,0,0\n11643,5,5,1248,2,2,6,12,0,968,1\n9247,6,6,858,1,1,4,8,1,490,1\n6000,6,9,698,1,0,2,4,0,624,0\n14720,8,5,2033,2,1,4,9,1,666,1\n10316,7,5,992,2,1,3,7,1,839,1\n10192,7,6,570,3,0,4,8,1,487,1\n9477,5,5,864,1,0,3,5,0,264,0\n12537,5,6,1078,1,1,3,6,1,500,0\n2117,6,5,756,2,1,3,5,0,440,1\n16737,9,5,1980,2,0,3,8,1,770,1\n9842,5,6,612,3,1,4,8,0,621,1\n16158,7,5,1530,2,0,3,7,1,430,1\n12513,4,4,715,2,0,4,7,1,368,0\n8499,6,5,616,2,1,3,6,1,432,0\n3180,7,5,600,2,1,2,4,0,480,0\n7500,7,5,814,2,1,3,7,0,663,1\n9179,7,5,873,2,1,3,7,0,588,1\n2665,5,6,757,2,0,4,6,1,336,0\n4435,6,5,848,1,0,1,4,0,420,0\n10635,8,5,1657,2,0,3,8,1,502,1\n5400,4,6,840,1,0,2,6,0,338,0\n9600,6,6,992,1,0,3,8,1,377,1\n9750,7,6,1108,2,1,3,8,1,583,1\n11400,10,5,2633,2,1,2,8,2,804,1\n10625,7,5,1026,2,1,3,9,1,936,1\n10991,8,5,1571,2,0,3,7,1,722,1\n6292,6,5,768,1,0,2,4,0,160,0\n10998,5,5,984,2,0,3,6,0,660,0\n1953,6,5,483,1,1,2,5,0,264,0\n9735,5,5,384,2,1,3,7,0,400,1\n8212,3,3,864,1,0,2,5,0,200,0\n12925,6,7,1205,2,1,4,7,2,550,1\n7200,7,7,596,1,1,4,8,0,576,0\n25339,5,7,816,2,0,3,7,0,576,0\n9060,6,5,560,1,0,2,6,0,280,0\n5436,4,8,796,1,0,3,7,0,240,0\n16692,7,5,1392,3,1,5,12,2,564,1\n8520,6,7,714,2,0,5,10,1,216,0\n14892,9,5,1746,2,0,3,7,2,758,1\n6000,6,6,735,1,0,3,6,1,440,0\n9100,7,5,1525,2,0,3,6,0,541,1\n8944,5,5,1584,2,0,4,8,0,792,0\n7838,5,5,864,1,0,3,6,1,288,0\n10800,6,7,482,2,0,3,7,1,672,0\n4045,7,5,1356,2,0,2,6,1,648,1\n12665,8,5,1094,2,1,4,9,1,642,1\n57200,5,5,747,1,0,3,7,2,572,0\n6120,5,8,939,1,1,4,8,0,180,0\n7200,5,4,1208,1,1,3,7,0,240,0\n6171,6,6,976,2,1,3,7,1,216,0\n6000,6,7,862,1,0,3,5,1,208,0\n7415,6,5,839,2,1,3,8,1,398,1\n6762,7,5,1286,2,0,2,6,1,662,1\n15256,8,5,1485,2,0,3,6,0,754,1\n10410,3,4,672,1,0,3,6,0,936,0\n3842,8,5,1594,2,0,2,5,1,482,1\n8445,5,7,768,1,0,2,5,0,396,0\n8780,5,5,833,1,0,3,5,0,0,0\n7740,4,7,622,1,0,3,6,0,528,0\n20544,7,6,791,2,1,3,7,1,542,1\n12420,7,5,944,2,1,3,6,0,622,1\n9600,6,8,856,1,1,3,6,0,271,0\n7200,4,5,0,2,0,2,6,0,420,0\n10994,8,5,1844,2,0,2,7,1,620,1\n13053,6,7,833,1,1,4,8,1,370,1\n3635,7,5,1386,2,0,1,7,1,660,1\n11340,4,6,777,2,0,4,11,0,560,0\n16545,8,5,1284,2,1,3,7,1,1069,1\n9204,5,5,1144,1,1,3,6,0,336,0\n16381,6,5,1844,2,0,3,7,1,540,1\n11700,6,6,708,2,1,3,7,1,776,1\n4043,6,5,1069,2,0,2,4,1,440,0\n4435,6,5,848,1,0,1,3,0,420,0\n19690,6,7,697,2,0,4,8,1,432,1\n9503,5,5,1024,1,0,2,6,1,484,0\n10721,6,6,1252,1,0,3,7,0,528,0\n10944,7,5,1223,2,1,3,5,2,525,1\n10930,5,6,913,1,1,3,6,1,288,0\n7200,5,7,788,1,0,2,4,2,240,0\n12546,6,7,1440,2,0,3,7,1,467,1\n21930,5,5,732,2,1,4,7,1,372,1\n4928,6,6,958,2,0,2,5,0,440,0\n10800,4,6,656,2,0,4,5,0,216,0\n10261,6,5,936,2,1,3,8,1,451,1\n17400,5,5,1126,2,0,3,5,1,484,0\n8400,6,9,1319,1,1,3,7,1,462,1\n9000,4,6,864,1,0,3,5,0,528,0\n12444,8,5,1932,2,0,2,7,1,774,1\n7407,6,7,912,1,0,2,6,0,923,0\n11584,7,6,539,2,1,3,6,1,550,1\n11526,6,7,588,2,0,3,11,1,672,1\n4426,6,5,848,1,0,1,3,1,420,0\n11003,10,5,1017,2,1,3,10,1,812,1\n8854,6,6,952,1,0,2,4,1,192,0\n8500,7,5,1422,2,0,3,7,0,626,1\n8400,6,5,814,1,0,3,6,0,240,0\n26142,5,7,1188,1,0,3,6,0,312,0\n10000,8,5,1220,2,1,3,8,1,556,1\n11767,4,7,560,1,1,2,6,0,384,0\n1533,5,7,630,1,0,1,3,0,0,0\n9000,5,5,896,2,2,4,8,0,0,0\n9262,8,5,1573,2,0,3,7,1,840,1\n3675,5,5,547,1,0,2,5,0,525,0\n17217,5,5,1140,1,0,3,6,0,0,0\n7500,7,5,1221,2,0,2,6,0,400,1\n7917,6,5,953,2,1,3,7,1,460,1\n13175,6,6,1542,2,0,3,7,2,500,1\n9042,7,9,1152,2,0,4,9,2,252,1\n9717,5,6,1078,1,0,2,5,0,240,0\n9937,5,6,1256,1,1,3,6,0,276,0\n";
+const MINIKERAS="\"\"\"minikeras: a tiny NumPy imitation of the Keras API used in the course book.\nIt exists only because TensorFlow/Keras cannot run inside the browser.\nSequential, Dense, Dropout, regularizers.l2, compile(sgd|adam), fit -> History, evaluate, predict.\"\"\"\nimport numpy as np\n\n\nclass _L2:\n    def __init__(self, c): self.c = c\n\n\nclass regularizers:\n    @staticmethod\n    def l2(c=0.01): return _L2(c)\n\n\nclass Dense:\n    def __init__(self, units, activation=None, input_shape=None, kernel_regularizer=None):\n        self.units, self.activation, self.input_shape = units, activation, input_shape\n        self.l2 = kernel_regularizer.c if kernel_regularizer else 0.0\n\n    def build(self, n_in):\n        lim = np.sqrt(6 / (n_in + self.units))            # glorot_uniform (Keras default)\n        self.W = np.random.uniform(-lim, lim, (n_in, self.units)); self.b = np.zeros(self.units)\n        self.params = [self.W, self.b]\n        return self.units\n\n    def forward(self, x, train):\n        self.x = x; z = x @ self.W + self.b\n        if self.activation == 'relu': self.out = np.maximum(0, z)\n        elif self.activation == 'sigmoid': self.out = 1 / (1 + np.exp(-np.clip(z, -40, 40)))\n        else: self.out = z\n        return self.out\n\n    def backward(self, g):\n        if self.activation == 'relu': g = g * (self.out > 0)\n        self.grads = [self.x.T @ g / len(g) + 2 * self.l2 * self.W, g.mean(0)]\n        return g @ self.W.T\n\n\nclass Dropout:\n    def __init__(self, rate): self.rate = rate; self.params = []\n\n    def build(self, n_in): return n_in\n\n    def forward(self, x, train):\n        self.mask = (np.random.rand(*x.shape) > self.rate) / (1 - self.rate) if train else 1.0\n        return x * self.mask\n\n    def backward(self, g): return g * self.mask\n\n\nclass History:\n    def __init__(self): self.history = {'loss': [], 'accuracy': [], 'val_loss': [], 'val_accuracy': []}\n\n\nclass Sequential:\n    def __init__(self, layers):\n        self.layers = layers; n = layers[0].input_shape[0]\n        for L in layers: n = L.build(n)\n\n    def compile(self, optimizer='sgd', loss='binary_crossentropy', metrics=None):\n        self.opt = optimizer; self.lr = 0.01 if optimizer == 'sgd' else 0.001; self.t = 0\n        self.m = [[np.zeros_like(p) for p in L.params] for L in self.layers]\n        self.v = [[np.zeros_like(p) for p in L.params] for L in self.layers]\n\n    def _forward(self, x, train=False):\n        for L in self.layers: x = L.forward(x, train)\n        return x.ravel()\n\n    def _loss(self, p, y):\n        p = np.clip(p, 1e-7, 1 - 1e-7)\n        reg = sum(L.l2 * np.sum(L.W ** 2) for L in self.layers if isinstance(L, Dense))\n        return float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)) + reg)\n\n    def fit(self, X, y, batch_size=32, epochs=1, validation_data=None, verbose=1):\n        X, y = np.asarray(X, float), np.asarray(y, float); h = History()\n        for e in range(epochs):\n            idx = np.random.permutation(len(X))\n            for i in range(0, len(X), batch_size):\n                b = idx[i:i + batch_size]; g = (self._forward(X[b], True) - y[b])[:, None]\n                for L in reversed(self.layers): g = L.backward(g)\n                self.t += 1\n                for k, L in enumerate(self.layers):\n                    for j, (p, gr) in enumerate(zip(L.params, getattr(L, 'grads', []))):\n                        if self.opt == 'adam':\n                            self.m[k][j] = .9 * self.m[k][j] + .1 * gr; self.v[k][j] = .999 * self.v[k][j] + .001 * gr * gr\n                            p -= self.lr * (self.m[k][j] / (1 - .9 ** self.t)) / (np.sqrt(self.v[k][j] / (1 - .999 ** self.t)) + 1e-7)\n                        else:\n                            p -= self.lr * gr\n            l, a = self.evaluate(X, y)\n            h.history['loss'].append(l); h.history['accuracy'].append(a)\n            if validation_data is not None:\n                vl, va = self.evaluate(*validation_data)\n                h.history['val_loss'].append(vl); h.history['val_accuracy'].append(va)\n            if verbose and (e % max(1, epochs // 5) == 0 or e == epochs - 1):\n                msg = f'Epoch {e + 1}/{epochs} - loss: {l:.4f} - accuracy: {a:.4f}'\n                if validation_data is not None: msg += f' - val_loss: {vl:.4f} - val_accuracy: {va:.4f}'\n                print(msg)\n        return h\n\n    def evaluate(self, X, y, verbose=0):\n        X, y = np.asarray(X, float), np.asarray(y, float); p = self._forward(X)\n        return [round(self._loss(p, y), 4), round(float(np.mean((p > .5) == y)), 4)]\n\n    def predict(self, X):\n        return self._forward(np.asarray(X, float))[:, None]\n";
+
+/* ===== archery analogy: how a network learns (forward → loss → backprop → update) ===== */
+function simArch(el,done){
+ const K=40,AY=1.3,AX=-0.6;let wy=.2,wx=.4,lr=.5,ep=0,hits=[],hist=[],busy=false,fd=false;const seen=new Set();
+ const hitOf=()=>{const n=()=>(Math.random()-.5)*3;return [K*(wx-AX)+n(),K*(wy-AY)+n()]};
+ el.innerHTML=`${EX('رامية تتدرب على إصابة مركز الهدف. في أول رمية ستخطئ غالبًا. لكنها <b>تنظر أين وقع السهم</b>: «نزل تحت المركز وذهب يمينًا». فترفع يدها قليلًا، وتميل بكتفها قليلًا لليسار، ثم ترمي مرة أخرى… وكل رمية أقرب من التي قبلها.')}
+ ${NM('<b>الشبكة العصبية تتعلم بالطريقة نفسها تمامًا!</b> تجرب، وتقيس خطأها، وتعرف في أي اتجاه تعدّل، ثم تعدّل «وضعيتها» (الأوزان)، وتكرر.')}
+ <div class="arc-wrap">
+  <svg class="arc-scene" viewBox="0 0 640 300" aria-label="ساحة الرماية">
+   <defs><linearGradient id="arcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8ecff"/><stop offset="1" stop-color="#f4faff"/></linearGradient>
+    <linearGradient id="arcGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd18b"/><stop offset="1" stop-color="#5aa857"/></linearGradient>
+    <radialGradient id="arcShadow"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+   <rect width="640" height="300" fill="url(#arcSky)"/><circle cx="300" cy="52" r="20" fill="#ffd43b" opacity=".9"/><g fill="#fff" opacity=".85"><ellipse cx="200" cy="70" rx="34" ry="11"/><ellipse cx="222" cy="62" rx="20" ry="10"/><ellipse cx="380" cy="44" rx="28" ry="9"/></g>
+   <path d="M0 238 Q160 226 320 236 T640 232 V300 H0Z" fill="url(#arcGrass)"/>
+   <ellipse cx="92" cy="246" rx="46" ry="7" fill="url(#arcShadow)"/>
+   <g id="arcer" transform="translate(92,0)">
+    <path d="M-18 244 L-6 186 L6 186 L18 244Z" fill="#7048e8"/><rect x="-9" y="150" width="18" height="42" rx="8" fill="#7048e8"/>
+    <circle cx="0" cy="134" r="15" fill="#f1c7a6"/><path d="M-15 134a15 15 0 0 1 30 0v-4a15 15 0 0 0-30 0z" fill="#3b2a52"/><path d="M-16 132 q16 -24 32 0 v8 q-16 -10 -32 0z" fill="#3b2a52"/>
+    <g id="arcArm" transform="rotate(0 4 160)"><rect x="2" y="156" width="46" height="8" rx="4" fill="#f1c7a6"/>
+     <path d="M46 128 Q66 160 46 192" fill="none" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/><line x1="46" y1="128" x2="46" y2="192" stroke="#555" stroke-width="1.2"/>
+     <g id="arcNock"><line x1="22" y1="160" x2="70" y2="160" stroke="#5c3d1e" stroke-width="3"/><path d="M70 160l-8-5v10z" fill="#495057"/></g></g>
+   </g>
+   <g transform="translate(470,140)">
+    <rect x="-8" y="60" width="6" height="44" fill="#8b5a2b" transform="rotate(12)"/><rect x="2" y="60" width="6" height="44" fill="#8b5a2b" transform="rotate(-12)"/>
+    ${[100,80,60,40,20].map((r,i)=>`<circle r="${r*.8}" fill="${['#f8f9fa','#212529','#1c7ed6','#e03131','#ffd43b'][i]}" stroke="#adb5bd" stroke-width="1"/>`).join('')}
+    <circle r="3" fill="#212529"/><g id="arcHits"></g><g id="arcErr"></g>
+   </g>
+   <g id="arcFly" style="display:none"><line x1="-14" y1="0" x2="14" y2="0" stroke="#5c3d1e" stroke-width="3"/><path d="M14 0l-8-5v10z" fill="#495057"/><path d="M-14 0l-6-5M-14 0l-6 5" stroke="#e8590c" stroke-width="2.5"/></g>
+  </svg>
+ </div>
+ <div class="arc-tag" id="arcTagH"></div>
+ <div class="arc-steps">${[['🏹','الرمية','الشبكة تعطي جوابًا'],['📏','قياس البُعد','حساب الخطأ'],['🧭','أين أعدّل؟','الانتشار الخلفي'],['💪','تعديل الوضعية','تحديث الأوزان']].map(([i,t,s],k)=>`<div class="arc-st" data-s="${k}"><b>${i} ${t}</b><small>${s}</small></div>`).join('')}</div>
+ <div class="row2"><button class="btn" id="arcOne">🏹 رمية واحدة (بالخطوات)</button><button id="arcTen">10 رميات سريعة</button><button id="arcNew">رامية جديدة</button></div>
+ <div class="pill" id="arcInfo" style="margin-top:8px"></div>
+ <div class="arc-panel">
+  <div class="arc-g"><div class="arc-gl">💪 رفع اليد <small>(وزن 1)</small></div><div class="arc-bar"><i id="arcWy"></i><em class="arc-ok" style="left:${(AY/2.6)*100}%"></em></div></div>
+  <div class="arc-g"><div class="arc-gl">↔️ ميل الكتف <small>(وزن 2)</small></div><div class="arc-bar"><i id="arcWx"></i><em class="arc-ok" style="left:${((AX+1.3)/2.6)*100}%"></em></div></div>
+  <label class="arc-lr">حجم التعديل بعد كل رمية (معدل التعلم): <b id="arcLrV"></b><input type="range" id="arcLr" min="0.1" max="2.4" step="0.1" value="0.5" style="width:100%;direction:ltr"></label>
+  
+  <div id="arcChart"></div>
+ </div>
+ ${HOW('اضغطي «رمية واحدة» وتابعي الخطوات الأربع وهي تضيء تحت الرسم.','كرري حتى يصيب السهم المركز الأصفر 🎯. لاحظي الخط البياني: الخطأ ينزل مع كل رمية.','اضغطي «رامية جديدة»، وارفعي حجم التعديل فوق 2، ثم ارمي: ماذا يحدث؟')}
+ <ol class="xltasks"><li data-t="hit">أصيبي المركز الأصفر</li><li data-t="big">جرّبي تعديلًا كبيرًا جدًا (فوق 2) وشاهدي الرامية «تبالغ»</li></ol><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg');
+ const tag=t=>$('#arcTagH').textContent=t;
+ const phase=k=>$$('.arc-st',el).forEach(x=>x.classList.toggle('on',+x.dataset.s===k));
+ const gauges=()=>{const p=v=>Math.max(0,Math.min(100,(v+1.3)/2.6*100));$('#arcWy').style.left=p(wy-1.3)+'%';$('#arcWx').style.left=p(wx)+'%';
+  $('#arcArm').setAttribute('transform',`rotate(${Math.max(-35,Math.min(25,-(wy-AY)*22))} 4 160)`);$('#arcer').setAttribute('transform',`translate(92,0) skewX(${Math.max(-10,Math.min(10,(wx-AX)*6))})`)};
+ const S=.96,drawHits=()=>{$('#arcHits').innerHTML=hits.map(([x,y],i)=>{const a=i===hits.length-1;return `<g transform="translate(${x*S},${-y*S})" opacity="${a?1:.45}"><circle r="${a?5:3.5}" fill="#fff" stroke="#212529" stroke-width="2"/>${a?'':`<text y="-6" text-anchor="middle" font-size="9" fill="#212529">${i+1}</text>`}</g>`}).join('')};
+ const chart=()=>{if(!hist.length){$('#arcChart').innerHTML='';return}const W=300,H=90,mx=Math.max(...hist,10),pts=hist.map((v,i)=>`${20+i*(W-30)/Math.max(9,hist.length-1)},${H-14-(v/mx)*(H-24)}`).join(' ');
+  $('#arcChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:360px;margin-top:6px"><text x="${W-4}" y="10" text-anchor="end" font-size="10" fill="var(--soft)">الخطأ (بُعد السهم عن المركز)</text><line x1="20" y1="${H-14}" x2="${W-6}" y2="${H-14}" stroke="var(--line)"/><text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="var(--soft)">رقم الرمية ←</text><polyline points="${pts}" fill="none" stroke="#e8590c" stroke-width="2.5" stroke-linejoin="round"/>${hist.map((v,i)=>`<circle cx="${20+i*(W-30)/Math.max(9,hist.length-1)}" cy="${H-14-(v/mx)*(H-24)}" r="3" fill="#e8590c"/>`).join('')}</svg>`};
+ const info=(d,x,y)=>{$('#arcInfo').innerHTML=`الرمية <b>${ep}</b> · البُعد عن المركز: <b>${d.toFixed(0)}</b> ${d<9?'🎯 في المركز!':d<25?'قريب جدًا':''}`};
+ const fly=(x,y,ms)=>new Promise(r=>{const g=$('#arcFly');g.style.display='';const t0=performance.now(),sx=160,sy=160,ex=470+x*S,ey=140-y*S;
+  const f=t=>{const k=Math.min(1,(t-t0)/ms),px=sx+(ex-sx)*k,py=sy+(ey-sy)*k-60*Math.sin(Math.PI*k),ang=Math.atan2((ey-sy)-60*Math.PI*Math.cos(Math.PI*k),(ex-sx))*180/Math.PI;
+   g.setAttribute('transform',`translate(${px},${py}) rotate(${ang}) scale(${1-.35*k})`);k<1?requestAnimationFrame(f):(g.style.display='none',r())};requestAnimationFrame(f)});
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const shoot=async slow=>{const [x,y]=hitOf();ep++;phase(0);tag(slow?'① الرمية: الرامية ترمي بوضعيتها الحالية':'');await fly(x,y,slow?700:260);hits.push([x,y]);if(hits.length>12)hits.shift();drawHits();
+  const d=Math.hypot(x,y);hist.push(d);if(hist.length>30)hist.shift();info(d,x,y);chart();
+  if(slow){phase(1);tag('② قياس البُعد: كم ابتعد السهم عن المركز؟');$('#arcErr').innerHTML=`<line x1="0" y1="0" x2="${x*S}" y2="${-y*S}" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/>`;await wait(1100);
+   phase(2);tag(`③ أين أعدّل؟ ${y<-4?'السهم تحت ← أرفع يدي':y>4?'السهم فوق ← أخفض يدي':'الارتفاع مضبوط'} · ${x>4?'يمين ← أميل لليسار':x<-4?'يسار ← أميل لليمين':'الاتجاه مضبوط'}`);await wait(1500)}
+  wy-=lr*y/K;wx-=lr*x/K;
+  if(slow){phase(3);tag('④ تعديل الوضعية بقدر حجم التعديل، ثم رمية جديدة');}gauges();if(slow){await wait(900);$('#arcErr').innerHTML='';phase(-1);tag('')}
+  if(d<9&&lr<=1.2)seen.add('hit');if(lr>2&&ep>=2)seen.add('big');seen.forEach(k=>el.querySelector(`li[data-t="${k}"]`).classList.add('ok'));
+  if(seen.size===2&&!fd){fd=true;say(m,'g','رائع! هذا هو التدريب كله: <b>رمية ← قياس الخطأ ← معرفة اتجاه التعديل ← تعديل الأوزان</b>، وتكرار ذلك مرات كثيرة. والتعديل يجب أن يكون <b>معتدلًا</b>: صغيرًا جدًا = بطء، وكبيرًا جدًا = تبالغ ولا تصيب.');done()}
+  if(Math.abs(wy)>8||Math.abs(wx)>8){say(m,'b','⚠ التعديل كبير جدًا: الرامية «تبالغ» في كل مرة، فيبتعد السهم أكثر وأكثر! اضغطي «رامية جديدة» واختاري حجم تعديل أصغر.');return false}
+  else if(lr>2&&d>20)say(m,'i','لاحظي: مع التعديل الكبير تقفز الرامية من جهة إلى الجهة الأخرى ولا تستقر. هذا ما يحدث للشبكة إذا كان <b>معدل التعلم</b> كبيرًا جدًا.');
+  if(d<9&&seen.has('hit')&&!seen.has('big')&&!fd)say(m,'g','أصبتِ المركز 🎯! جرّبي الآن «رامية جديدة» مع حجم تعديل فوق 2.');return true};
+ $('#arcLr').oninput=e=>{lr=+e.target.value;$('#arcLrV').textContent=lr};$('#arcLrV').textContent=lr;
+ $('#arcOne').onclick=async()=>{if(busy)return;$('.arc-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});busy=true;$('#arcOne').disabled=$('#arcTen').disabled=true;await shoot(true);busy=false;$('#arcOne').disabled=$('#arcTen').disabled=false};
+ $('#arcTen').onclick=async()=>{if(busy)return;$('.arc-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});busy=true;$('#arcOne').disabled=$('#arcTen').disabled=true;for(let i=0;i<10;i++){if(!(await shoot(false)))break;await wait(120)}busy=false;$('#arcOne').disabled=$('#arcTen').disabled=false};
+ $('#arcNew').onclick=()=>{if(busy)return;wy=(Math.random()<.5?.1:2.4);wx=(Math.random()<.5?.5:-1.7);ep=0;hits=[];hist=[];$('#arcErr').innerHTML='';drawHits();chart();gauges();$('#arcInfo').textContent='رامية جديدة بوضعية عشوائية. ارمي!';m.className='msg'};
+ gauges();drawHits();$('#arcInfo').textContent='جاهزة. اضغطي «رمية واحدة».'}
+
+const ARCMAP=`<div class="arc-map">${[['🏹','الرامية','الشبكة العصبية'],['💪','ميل الكتف ورفع اليد','الأوزان Weights'],['🎯','الرمية','التغذية الأمامية: الشبكة تعطي جوابها'],['📏','بُعد السهم عن المركز','الخطأ Loss'],['🧭','«أرفع يدي؟ أميل يسارًا؟»','الانتشار الخلفي: معرفة اتجاه التعديل لكل وزن'],['🎚️','حجم التعديل في كل مرة','معدل التعلم Learning rate'],['🔁','جولة رمي كاملة','دورة تدريب Epoch'],['🏆','رامية تصيب المركز دائمًا','نموذج مدرَّب']].map(([i,a,b])=>`<div class="arc-c"><span class="arc-i">${i}</span><div><b>${a}</b><small>= ${b}</small></div></div>`).join('')}</div>`;
+
+/* ===== Deep Learning lab · part 1: intro, frameworks, ANN ===== */
+const ARTD=(bg,inner)=>`<svg class="art" viewBox="0 0 300 150"><rect width="300" height="150" fill="${bg}"/>${inner}</svg>`;
+const NETART=(c1,c2)=>{const L=[[40,[40,75,110]],[120,[25,58,92,125]],[200,[25,58,92,125]],[270,[75]]];let s='';for(let i=0;i<L.length-1;i++)L[i][1].forEach(y1=>L[i+1][1].forEach(y2=>s+=`<line x1="${L[i][0]}" y1="${y1}" x2="${L[i+1][0]}" y2="${y2}" stroke="${c2}" stroke-width="1.4" opacity=".6"/>`));L.forEach(([x,ys])=>ys.forEach(y=>s+=`<circle cx="${x}" cy="${y}" r="9" fill="${c1}"/>`));return s};
+
+/* activation functions & vanishing gradient */
+function simAct(el,done){const F={sigmoid:[x=>1/(1+Math.exp(-x)),x=>{const s=1/(1+Math.exp(-x));return s*(1-s)}],tanh:[Math.tanh,x=>1-Math.tanh(x)**2],ReLU:[x=>Math.max(0,x),x=>x>0?1:0],'Leaky ReLU':[x=>x>0?x:.1*x,x=>x>0?1:.1],Step:[x=>x>=0?1:0,()=>0]};let f='sigmoid',L=5,fd=false;const seen=new Set();
+ el.innerHTML=`${EX('كل عصبون يحسب رقمًا، ثم يمرّره على <b>«بوّاب»</b> يقرر: هل أمرّر هذا الرقم كما هو؟ أصغّره؟ أوقفه؟ مثل بوّاب المبنى: يُدخل بعض الزوار ويمنع غيرهم.')} ${NM('هذا البوّاب اسمه <b>دالة التنشيط</b>. أشهرها: <b>ReLU</b> (تمرّر الموجب وتوقف السالب) و<b>sigmoid</b> (تحوّل أي رقم إلى نسبة بين 0 و1).')} ${HOW('اضغطي على اسم كل دالة وشاهدي شكلها (الخط المتصل).','الخط المتقطع يوضح «قوة رسالة التصحيح» التي ترجع للعصبون وقت التدريب.','اختاري <b>sigmoid</b> وارفعي عدد الطبقات إلى 10، ثم جرّبي <b>ReLU</b> وقارني الرقم الملوّن.')}
+ <div class="row2">${Object.keys(F).map(k=>`<button class="chip ${k===f?'on':''}" data-f="${k}">${k}</button>`).join('')}</div><div id="ap"></div>
+ <label>عدد الطبقات: <b id="lv"></b><input type="range" id="al" min="1" max="20" value="5" style="width:100%;direction:ltr"></label><div id="ag" class="pill"></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{const [g,d]=F[f];let p1='',p2='';for(let x=-6;x<=6.01;x+=.1){p1+=(p1?'L':'M')+x.toFixed(2)+' '+Math.max(-1.6,Math.min(6,g(x))).toFixed(3);p2+=(p2?'L':'M')+x.toFixed(2)+' '+d(x).toFixed(3)}
+  el.querySelector('#ap').innerHTML=plot({xr:[-6,6],yr:[-1.5,f==='ReLU'||f==='Leaky ReLU'?6:1.5],nx:6,under:[(X,Y)=>[[p1,'var(--main)',3.5],[p2,'var(--acc)',2.5]].map(([p,c,w])=>`<path d="${p.replace(/([ML])([\d.-]+) ([\d.-]+)/g,(q,cc,x,y)=>cc+X(+x).toFixed(1)+' '+Y(+y).toFixed(1))}" fill="none" stroke="${c}" stroke-width="${w}" ${c==='var(--acc)'?'stroke-dasharray="6 4"':''}/>`).join('')]})+`<p style="text-align:center;font-size:14px"><span style="color:var(--main)">━</span> الدالة &nbsp; <span style="color:var(--acc)">╍</span> قوة رسالة التصحيح (الميل)</p>`;
+  const mx=Math.max(...[...Array(121)].map((_,i)=>d(-6+i*.1))),r=mx**L;el.querySelector('#lv').textContent=L;
+  el.querySelector('#ag').innerHTML=`قوة رسالة التصحيح بعد ${L} طبقات: <b>${r<1e-4?'تقريبًا صفر ('+r.toExponential(1)+')':r.toFixed(4)}</b> ${r<.01?'😟 ضاعت الرسالة':'😊 وصلت'}`;
+  seen.add(f);if(f==='sigmoid'&&L>=10)seen.add('vanish');
+  if(seen.has('vanish')&&seen.has('ReLU')&&!fd){fd=true;say(m,'g','لاحظتِ؟ مع sigmoid صار الرقم صغيرًا جدًا! مثل لعبة <b>«الهمس»</b>: كل طالبة تهمس الكلمة لمن بعدها بصوت أضعف، فلا تصل لآخر الصف. هذا اسمه <b>تلاشي الانحدار</b>: التصحيح يضعف حتى لا تتعلم الطبقات الأولى. أما <b>ReLU</b> فتوصل الرسالة كاملة، ولهذا هي الأكثر استخدامًا في الطبقات المخفية.');done()}
+  else if(!fd)say(m,'i','الخطوة التالية: sigmoid مع 10 طبقات أو أكثر، ثم ReLU.')};
+ $$('[data-f]',el).forEach(b=>b.onclick=()=>{f=b.dataset.f;$$('[data-f]',el).forEach(x=>x.classList.toggle('on',x===b));draw()});el.querySelector('#al').oninput=e=>{L=+e.target.value;draw()};draw()}
+
+/* gradient descent: walking down a foggy mountain */
+function simGD(el,done){let lr=.1,w=-4,path=[],fd=false;const seen=new Set(),Lf=w=>(w-3)**2/4+.5,dL=w=>(w-3)/2;
+ el.innerHTML=`${EX('تذكّري الرامية: كل رمية تعدّل وضعيتها قليلًا لتقترب من المركز. وهذا نفسه بشكل آخر: أنتِ على جبل والضباب كثيف، وتريدين النزول إلى الوادي. لا ترين إلا الأرض تحت قدميك، فتمشين دائمًا <b>للأسفل</b>. لو خطواتك صغيرة جدًا تتأخرين، ولو كبيرة جدًا قد تقفزين للجهة الثانية!')} ${NM('الوادي = <b>أقل خطأ</b> للشبكة. والنزول خطوة خطوة اسمه <b>الانحدار الاشتقاقي</b>. وطول الخطوة اسمه <b>معدل التعلم</b>.')} ${HOW('اضغطي «10 خطوات» وشاهدي النقطة الحمراء تنزل.','غيّري طول الخطوة (المؤشر) واضغطي «من البداية» ثم «10 خطوات» مرة أخرى.','حاولي أن تصلي للوادي، ثم جرّبي خطوة كبيرة جدًا (فوق 4) وشاهدي ماذا يحدث.')}
+ <label>طول الخطوة (معدل التعلم): <b id="gv"></b><input type="range" id="gl" min="0.02" max="4.4" step="0.02" value="0.1" style="width:100%;direction:ltr"></label>
+ <div class="row2"><button class="btn" id="gs">10 خطوات</button><button id="gr">من البداية</button></div><div id="gp"></div><div id="gi" class="pill"></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{el.querySelector('#gv').textContent=lr;let c='';for(let x=-5;x<=11;x+=.1)c+=(c?'L':'M')+x.toFixed(1)+' '+Lf(x).toFixed(3);
+  el.querySelector('#gp').innerHTML=plot({xr:[-5,11],yr:[0,18],xl:'الوزن w',yl:'الخطأ',under:[(X,Y)=>`<path d="${c.replace(/([ML])([\d.-]+) ([\d.-]+)/g,(q,cc,x,y)=>cc+X(+x).toFixed(1)+' '+Y(Math.min(18,+y)).toFixed(1))}" fill="none" stroke="var(--main)" stroke-width="3"/>`+path.map((p,i)=>i?`<line x1="${X(Math.max(-5,Math.min(11,path[i-1])))}" y1="${Y(Math.min(18,Lf(path[i-1])))}" x2="${X(Math.max(-5,Math.min(11,p)))}" y2="${Y(Math.min(18,Lf(p)))}" stroke="var(--acc)" stroke-width="2"/>`:'').join('')],pts:[[Math.max(-5,Math.min(11,w)),Math.min(18,Lf(w)),'#e03131',8]]});
+  el.querySelector('#gi').innerHTML=`الخطأ الآن = <b>${Lf(w).toFixed(2)}</b> ${Lf(w)<.55?'✅ في الوادي':''}`};
+ el.querySelector('#gl').oninput=e=>{lr=+e.target.value;draw()};el.querySelector('#gr').onclick=()=>{w=-4;path=[];m.className='msg';draw()};
+ el.querySelector('#gs').onclick=()=>{path=[w];for(let i=0;i<10;i++){w-=lr*dL(w);path.push(w)}draw();const e=Lf(w);
+  const k=Math.abs(w)>40||e>Lf(-4)?'div':e<.55?'ok':lr<.2?'slow':'osc';seen.add(k);
+  say(m,k==='ok'?'g':'i',{ok:'وصلتِ إلى الوادي!',slow:'خطوات صغيرة جدًا: آمنة لكنها بطيئة، تحتاج خطوات كثيرة.',osc:'تتأرجحين حول الوادي: الخطوة كبيرة قليلًا.',div:'⚠ تباعدتِ! الخطوة كبيرة جدًا فقفزتِ إلى الجبل المقابل أعلى من قبل.'}[k]);
+  if(seen.has('ok')&&seen.has('div')&&!fd){fd=true;say(m,'g','ممتاز! الخلاصة: خطوة <b>صغيرة جدًا</b> = تدريب بطيء، وخطوة <b>كبيرة جدًا</b> = تضيع الشبكة. ولهذا توجد أدوات مثل <b>Adam</b> تختار طول الخطوة المناسب تلقائيًا.');done()}};draw()}
+
+/* MLP playground (tiny, from scratch) */
+function simMLP(el,done){const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(11);
+ const DS={xor:{n:'زوايا متقابلة (XOR)',g:()=>[...Array(120)].map(()=>{const x=rnd()*2-1,y=rnd()*2-1;return [x,y,(x>0)!==(y>0)?1:0]})},circle:{n:'دائرة في الوسط',g:()=>[...Array(150)].map(()=>{const x=rnd()*2-1,y=rnd()*2-1;return [x,y,x*x+y*y<.42?1:0]})},line:{n:'يكفيها خط واحد',g:()=>[...Array(100)].map(()=>{const x=rnd()*2-1,y=rnd()*2-1;return [x,y,x+y>.1?1:0]})}};
+ let ds='xor',D=DS.xor.g(),H=0,act='tanh',lr=.5,net,ep=0,fd=false;const ok=new Set();
+ const A={tanh:[Math.tanh,y=>1-y*y],relu:[x=>Math.max(0,x),y=>y>0?1:0],sigmoid:[x=>1/(1+Math.exp(-x)),y=>y*(1-y)]},sg=x=>1/(1+Math.exp(-x));
+ const init=()=>{const r=()=>(rnd()-.5)*2;net=H?{W1:[...Array(H)].map(()=>[r(),r()]),b1:Array(H).fill(0).map(()=>r()*.1),W2:Array(H).fill(0).map(r),b2:0}:{w:[r(),r()],b:0};ep=0};
+ const fwd=(x,y)=>{if(!H)return {o:sg(net.w[0]*x+net.w[1]*y+net.b)};const h=net.W1.map((w,i)=>A[act][0](w[0]*x+w[1]*y+net.b1[i]));return {h,o:sg(h.reduce((a,v,i)=>a+v*net.W2[i],0)+net.b2)}};
+ const train=n=>{for(let e=0;e<n;e++){const g=H?{W1:net.W1.map(()=>[0,0]),b1:Array(H).fill(0),W2:Array(H).fill(0),b2:0}:{w:[0,0],b:0};
+   for(const [x,y,t] of D){const f=fwd(x,y),d=f.o-t;if(!H){g.w[0]+=d*x;g.w[1]+=d*y;g.b+=d;continue}
+    f.h.forEach((hv,i)=>{g.W2[i]+=d*hv;const dh=d*net.W2[i]*A[act][1](hv);g.W1[i][0]+=dh*x;g.W1[i][1]+=dh*y;g.b1[i]+=dh});g.b2+=d}
+   const k=lr/D.length;if(!H){net.w=net.w.map((v,i)=>v-k*g.w[i]);net.b-=k*g.b}else{net.W1=net.W1.map((w,i)=>[w[0]-k*g.W1[i][0],w[1]-k*g.W1[i][1]]);net.b1=net.b1.map((v,i)=>v-k*g.b1[i]);net.W2=net.W2.map((v,i)=>v-k*g.W2[i]);net.b2-=k*g.b2}ep++}};
+ const stats=()=>{let L=0,c=0;D.forEach(([x,y,t])=>{const o=fwd(x,y).o;L-=t*Math.log(o+1e-9)+(1-t)*Math.log(1-o+1e-9);if((o>.5?1:0)===t)c++});return [L/D.length,c/D.length]};
+ el.innerHTML=`${EX('على أرضية الفصل نقاط <b style="color:#e8590c">برتقالية</b> في زاويتين متقابلتين، ونقاط <b style="color:#1c7ed6">زرقاء</b> في الزاويتين الأخريين. معك <b>شريط لاصق مستقيم واحد</b>. هل تقدرين تفصلين البرتقالي عن الأزرق؟ <b>لا!</b> تحتاجين <b>خطين</b>.')} ${NM('العصبون الواحد (البيرسبترون) لا يرسم إلا <b>خطًا واحدًا</b>. لما نضيف <b>طبقة مخفية</b> فيها عدة عصبونات، يصير عند الشبكة عدة خطوط تفصل بها. هذه المسألة اسمها <b>XOR</b>.')} ${HOW('اتركي «عصبونات الطبقة المخفية» على <b>0</b> واضغطي «درّبي». ستبقى الألوان مختلطة.','ارفعي العصبونات إلى <b>4</b> واضغطي «درّبي» مرة أو مرتين. لون الخلفية سيطابق النقاط.','اختاري «دائرة في الوسط» وحلّيها بالطريقة نفسها.')} <p class="mini">لون الخلفية = ما تتوقعه الشبكة. كلما طابق لون النقاط، كانت الشبكة أذكى.</p>
+ <div class="row2">${Object.entries(DS).map(([k,v])=>`<button class="chip ${k===ds?'on':''}" data-d="${k}">${v.n}</button>`).join('')}</div>
+ <div class="row" style="align-items:start;margin-top:6px"><div style="flex:1;min-width:230px">
+  <label>عصبونات الطبقة المخفية: <b id="hv"></b><input type="range" id="hh" min="0" max="8" value="0" style="width:100%;direction:ltr"></label>
+  <label>دالة التنشيط: <select id="aa"><option>tanh</option><option>relu</option><option>sigmoid</option></select></label>
+  <label style="display:block">معدل التعلم: <b id="rv"></b><input type="range" id="rr" min="0.05" max="2" step="0.05" value="0.5" style="width:100%;direction:ltr"></label>
+  <div class="row2" style="margin-top:6px"><button class="btn" id="tt">▶ درّبي 300 دورة</button><button id="ti">أوزان جديدة</button></div><div id="ts" class="pill" style="margin-top:6px"></div><div id="tn" style="margin-top:6px"></div></div>
+  <canvas id="tc" width="240" height="240" style="width:240px;height:240px;border-radius:12px;border:2px solid var(--line)"></canvas></div>
+ <ol class="xltasks"><li data-t="0">الزوايا المتقابلة بـ 0 عصبونات: لاحظي أن الدقة لا تتجاوز 75%</li><li data-t="1">الزوايا المتقابلة بطبقة مخفية: دقة 95% فأكثر</li><li data-t="2">الدائرة بطبقة مخفية: دقة 95% فأكثر</li></ol><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),cv=$('#tc').getContext('2d'),m=$('.msg');
+ const draw=()=>{const im=cv.createImageData(60,60);for(let j=0;j<60;j++)for(let i=0;i<60;i++){const o=fwd(i/30-1+1/60,1-j/30-1/60).o,p=(j*60+i)*4;im.data[p]=40+o*200;im.data[p+1]=110+(1-Math.abs(o-.5)*2)*60;im.data[p+2]=230-o*190;im.data[p+3]=120}
+  const t=document.createElement('canvas');t.width=60;t.height=60;t.getContext('2d').putImageData(im,0,0);cv.imageSmoothingEnabled=true;cv.clearRect(0,0,240,240);cv.drawImage(t,0,0,240,240);
+  D.forEach(([x,y,c])=>{cv.beginPath();cv.arc((x+1)*120,(1-y)*120,4,0,7);cv.fillStyle=c?'#e8590c':'#1c7ed6';cv.fill();cv.strokeStyle='#fff';cv.stroke()});
+  const [L,a]=stats();$('#ts').innerHTML=`الدورة ${ep} · الخسارة ${L.toFixed(3)} · الدقة <b>${(a*100).toFixed(0)}%</b>`;$('#hv').textContent=H;$('#rv').textContent=lr;
+  $('#tn').innerHTML=`<svg viewBox="0 0 220 90" style="width:220px">${H?[...Array(H)].map((_,i)=>{const y=10+i*(70/Math.max(1,H-1));return [20,30].map(y0=>`<line x1="20" y1="${y0+15}" x2="110" y2="${H>1?y:45}" stroke="var(--line)"/>`).join('')+`<line x1="110" y1="${H>1?y:45}" x2="200" y2="45" stroke="var(--line)"/><circle cx="110" cy="${H>1?y:45}" r="6" fill="var(--main)"/>`}).join(''):'<line x1="20" y1="35" x2="200" y2="45" stroke="var(--line)"/><line x1="20" y1="55" x2="200" y2="45" stroke="var(--line)"/>'}<circle cx="20" cy="35" r="7" fill="var(--soft)"/><circle cx="20" cy="55" r="7" fill="var(--soft)"/><circle cx="200" cy="45" r="8" fill="var(--acc)"/></svg>`;
+  if(ep>=300){if(ds==='xor'&&!H&&a<.8)ok.add(0);if(ds==='xor'&&H&&a>=.95)ok.add(1);if(ds==='circle'&&H&&a>=.95)ok.add(2)}ok.forEach(i=>el.querySelector(`li[data-t="${i}"]`).classList.add('ok'));
+  if(ok.size===3&&!fd){fd=true;say(m,'g','أحسنتِ! كل عصبون في <b>الطبقة المخفية</b> يرسم خطًا، ثم تجمع الشبكة هذه الخطوط في شكل واحد. لهذا نضيف طبقات مخفية: لتحل مسائل لا يكفيها خط واحد. الشبكة بهذا الشكل اسمها <b>الشبكة متعددة الطبقات MLP</b>.');done()}};
+ $$('[data-d]',el).forEach(b=>b.onclick=()=>{ds=b.dataset.d;D=DS[ds].g();$$('[data-d]',el).forEach(x=>x.classList.toggle('on',x===b));init();draw()});
+ $('#hh').oninput=e=>{H=+e.target.value;init();draw()};$('#aa').onchange=e=>{act=e.target.value;init();draw()};$('#rr').oninput=e=>{lr=+e.target.value;draw()};$('#ti').onclick=()=>{init();draw()};
+ $('#tt').onclick=()=>{let k=0;const b=$('#tt');b.disabled=true;const go=()=>{train(30);k+=30;draw();if(k<300)requestAnimationFrame(go);else b.disabled=false};go()};init();draw()}
+
+const D1={id:'intro',title:'مدخل إلى التعلم العميق',sub:'الفصلان الأول والثاني: تاريخ التعلم العميق ومفهومه ومجالاته، الفرق بينه وبين تعلم الآلة، تحدياته وتطبيقاته، وأطر PyTorch وTensorFlow وKeras',color:'#7048e8',soft:'light-dark(#efeafe,#221a47)',
+ art:ARTD('#ece6ff',NETART('#7048e8','#9775fa')),
+ stages:[
+ {n:'لماذا «عميق»؟',g:'تفهمين معنى العمق وتاريخ التعلم العميق.',b:[
+  ['طبقات فوق طبقات',T(`<p style="margin-top:0">كيف تتعرفين على وجه صديقتك؟ عيناك لا تريان «وجهًا» مباشرة: الدماغ يلتقط أولًا <b>خطوطًا وحوافًا</b>، ثم يجمعها في <b>أشكال</b> (عين، أنف)، ثم في <b>وجه</b> ثم في <b>«هذه نورة!»</b>. التعلم العميق يحاكي ذلك بـ<b>طبقات كثيرة</b> من العصبونات: كل طبقة تبني على ما فهمته التي قبلها. «العميق» يعني <b>كثرة الطبقات</b>، لا صعوبة الفكرة.</p>`)],
+  ['محطات التاريخ',ORDER('رتّبي محطات تاريخ التعلم العميق كما في الملزمة:',['ماكولوتش وبيتس: أول نموذج رياضي للعصبون (1943)','روزنبلات: البيرسبترون (1958)','مينسكي وبابرت: كتاب Perceptrons يبيّن حدود الطبقة الواحدة (1969)','هينتون وزملاؤه: الانتشار الخلفي لتدريب الشبكات متعددة الطبقات (1986)','AlexNet تفوز بمسابقة ImageNet فينطلق عصر التعلم العميق (2012)'])],
+  BACK('درّبتِ بيرسبترون لجنة التوظيف وقروض البنك في مختبر خوارزميات الذكاء الاصطناعي؛ التعلم العميق يكدّس آلاف هذه العصبونات في طبقات.',C.aia)]},
+ {n:'كيف تتعلم الشبكة؟',g:'تفهمين فكرة التدريب كلها من لعبة الرماية.',b:[
+  ['لعبة الرماية',simArch,'w'],
+  ['من الرماية إلى الشبكة',T(`<p style="margin-top:0">احفظي هذه الخريطة؛ سنعود إليها في كل المختبر:</p>${ARCMAP}`)],
+  ['ثبّتي الفكرة',MATCH('طابقي ما تفعله الرامية بما تفعله الشبكة:',[['بُعد السهم عن المركز','الخطأ Loss'],['ميل الكتف ورفع اليد','الأوزان'],['معرفة: أرفع يدي أم أخفضها؟','الانتشار الخلفي'],['حجم التعديل بعد كل رمية','معدل التعلم'],['جولة رمي كاملة','دورة تدريب Epoch']])]]},
+ {n:'تعلم الآلة أم التعلم العميق؟',g:'تختارين بين تعلم الآلة التقليدي والتعلم العميق بحسب المسألة.',b:[
+  ['ما الفرق؟',T(`${EX('تريدين نموذجًا يفرّق بين صور <b>القطط والكلاب</b>.<br>• في <b>تعلم الآلة التقليدي</b> أنتِ من تقول له بماذا يهتم: «انظر لشكل الأذن، وطول الذيل، وحجم الجسم».<br>• في <b>التعلم العميق</b> تعطينه آلاف الصور فقط، وهو يكتشف بنفسه ما الذي يهم.')}
+<p><b>متى أختار التعلم العميق؟</b> لما تكون البيانات <b>ضخمة</b> وصعبة الوصف: صور، أصوات، كلام، ترجمة.<br><b>ومتى يكفي التقليدي؟</b> لما تكون البيانات <b>جدولًا صغيرًا</b> مرتبًا، أو نحتاج أن نشرح كل قرار بسهولة.</p>`)],
+  ['أيهما يناسب؟',SORT('ضعي كل مسألة في المكان المناسب:',[['ml','تعلم الآلة التقليدي يكفي'],['dl','التعلم العميق أنسب']],[['جدول بيانات 500 عميلة بعشرة أعمدة','ml'],['تعرف الوجوه في ملايين الصور','dl'],['تحويل الكلام إلى نص','dl'],['نموذج يجب شرح كل قرار فيه للعميلة بسهولة','ml'],['جهاز بسيط بلا وحدة معالجة رسومية GPU','ml'],['ترجمة آلية بين العربية والإنجليزية','dl']])],
+  ['الفرق الجوهري',MCQS([['في تعلم الآلة التقليدي نستخرج الخصائص Features يدويًا، أما في التعلم العميق:',['تتعلم الشبكة الخصائص بنفسها من البيانات الخام','لا توجد خصائص','نستخرجها مرتين'],0],['من عيوب التعلم العميق:',['يحتاج بيانات ضخمة وحوسبة عالية ويصعب تفسيره','لا يعمل على الصور','دقته منخفضة دائمًا'],0]])],
+  ['التطبيقات',MATCH('طابقي التطبيق بما يفعله التعلم العميق فيه:',[['المساعد الافتراضي (Google Assistant)','يفهم الكلام ويرد بصوت طبيعي'],['الرعاية الصحية','يكتشف الأورام في صور الأشعة'],['كشف الاحتيال','يرصد عملية بنكية غير معتادة لحظة حدوثها'],['تجميع الأخبار','يصنف الأخبار ويرصد الأخبار المزيفة']])]]},
+ {n:'أطر التعلم العميق',g:'تميزين PyTorch وTensorFlow وKeras.',b:[
+  ['ما هو الإطار؟',T(`${EX('بدل ما تصنعين الفرن والخلاط بنفسك قبل أن تطبخي، تشترين أدوات مطبخ جاهزة وتبدئين الطبخ مباشرة.')}${NM('<b>إطار التعلم العميق</b> = أدوات برمجية جاهزة لبناء الشبكات بأسطر قليلة. أشهرها ثلاثة: <b>TensorFlow</b> و<b>Keras</b> و<b>PyTorch</b>. وأسهلها للمبتدئات <b>Keras</b>.')}`)],
+  ['ثلاثة أطر',MATCH('طابقي كل إطار بوصفه:',[['TensorFlow','إطار Google الشامل للإنتاج والنشر على الخوادم والجوال'],['Keras','واجهة عالية المستوى سهلة للمبتدئين، مدمجة في TensorFlow'],['PyTorch','إطار Meta المحبوب في البحث العلمي لمرونته']])],
+  ['اختاري',MCQ('متدربة مبتدئة تريد بناء أول شبكة بأقل عدد من الأسطر:',['Keras: model = Sequential([...]) ثم compile ثم fit','كتابة كل شيء بلغة C','PyTorch مع كتابة حلقة التدريب يدويًا'],0,'وفي المختبر نبني الشبكات من الصفر بـ NumPy لنفهم ما يحدث داخل Keras، لأن TensorFlow لا تعمل داخل المتصفح.')]]}]};
+
+const D2={id:'ann',title:'الشبكات العصبية أمامية التغذية',sub:'الفصل الثالث: البيرسبترون والشبكة متعددة الطبقات، دوال التنشيط، الانحدار الاشتقاقي، دوال الخطأ، الانتشار الخلفي، تهيئة الأوزان',color:'#1971c2',soft:'light-dark(#e4f0fb,#12263d)',
+ art:ARTD('#dfeefc',NETART('#1971c2','#74c0fc')),
+ stages:[
+ {n:'البيرسبترون بالبايثون',g:'تنفّذين بيرسبترون بوابة AND من الصفر بمكتبة NumPy.',b:[
+  ['مثال الملزمة: بوابة AND',RUN({task:'بوابة AND مثل شرط حضور الحفلة: «تحضرين إذا خلصتِ واجبك <b>و</b> أذن أهلك». لازم الشرطان معًا (1 و1) حتى يكون الجواب 1. هذا كود الملزمة لعصبون يتعلم هذا الشرط. <b>1)</b> اضغطي «تشغيل». <b>2)</b> غيّري السطر y إلى <code dir="ltr">[0, 1, 1, 1]</code> (يكفي شرط واحد = OR) وشغّلي مرة أخرى.',pkgs:['numpy'],rows:20,code:`import numpy as np
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([0, 0, 0, 1])            # AND
+
+w = np.zeros(2); b = 0.0; lr = 0.1
+step = lambda z: 1 if z >= 0 else 0
+
+for epoch in range(20):
+    errors = 0
+    for xi, target in zip(X, y):
+        pred = step(np.dot(w, xi) + b)
+        err = target - pred
+        w += lr * err * xi           # قاعدة البيرسبترون
+        b += lr * err
+        errors += abs(err)
+    if errors == 0:
+        print('تعلّمت في الدورة', epoch + 1)
+        break
+
+print('w =', w, ' b =', round(b, 2))
+print('predictions:', [step(np.dot(w, xi) + b) for xi in X])`,out:'تعلّمت في الدورة 4\nw = [0.2 0.1]  b = -0.2\npredictions: [0, 0, 0, 1]',check:o=>/\[0, 1, 1, 1\]/.test(o),hint:'غيّري سطر y إلى np.array([0, 1, 1, 1]) ونفّذي.',ok:'تعلّم OR أيضًا! والآن جرّبي <code dir="ltr">[0, 1, 1, 0]</code> (XOR): لن يتعلمها أبدًا، وستعرفين السبب في المرحلة التالية.'}),'w'],
+  BACK('كتبتِ قاعدة البيرسبترون نفسها بيديك في مختبر خوارزميات الذكاء الاصطناعي (مثال AND والانحياز).',C.aia)]},
+ {n:'ملعب الشبكة العصبية',g:'تكتشفين بنفسك لماذا نضيف طبقات مخفية.',b:[
+  ['خط واحد لا يكفي',simMLP,'w'],
+  FIX('«إذا كانت المشكلة التصنيف الثنائي، فستحتوي طبقة الإخراج على خليتين عصبيتين»','الأشيع في التصنيف الثنائي: <b>عصبون واحد</b> بدالة sigmoid يعطي احتمال الفئة 1، كما في تطبيق الملزمة نفسه <code dir="ltr">Dense(1, activation=\'sigmoid\')</code>. خليتان مع softmax صحيحتان أيضًا لكنهما مكافئتان','حتى لا تتعارض الفقرة النظرية مع الكود العملي في الفصل نفسه.')]},
+ {n:'دوال التنشيط',g:'تتعرفين على «بوّاب» العصبون وأشهر أنواعه.',b:[
+  ['بوّاب العصبون',simAct,'w'],
+  ['أين أستخدمها؟',MATCH('طابقي:',[['ReLU','الطبقات المخفية في معظم الشبكات الحديثة'],['sigmoid','عصبون الإخراج في التصنيف الثنائي (احتمال بين 0 و1)'],['softmax','إخراج التصنيف متعدد الفئات (احتمالات مجموعها 1)'],['Step','البيرسبترون الأصلي (0 أو 1 فقط، لا يصلح للانتشار الخلفي)']])]]},
+ {n:'الانحدار الاشتقاقي والانتشار الخلفي',g:'تفهمين كيف تتعلم الشبكة من أخطائها خطوة بخطوة.',b:[
+  ['النزول في الضباب',simGD,'w'],
+  ['الانتشار الخلفي',T(`${EX('ثلاث أخوات طبخن الكبسة معًا: الأولى غسلت الرز، والثانية أضافت البهارات، والثالثة أضافت الملح. الأهل قالوا: <b>«الكبسة مالحة!»</b><br>نرجع للخلف: الثالثة تقلل الملح كثيرًا (هي السبب الأكبر)، والثانية تراجع البهارات قليلًا، والأولى تقريبًا لا تغيّر شيئًا. <b>كل واحدة تصحح بقدر دورها في الخطأ.</b>')} ${NM('مثل الرامية التي تسأل «أرفع يدي أم أخفضها؟»، هذا هو <b>الانتشار الخلفي Backpropagation</b>: الشبكة تقارن جوابها بالجواب الصحيح، ثم ترجع من الآخر للأول وتعدّل كل وزن بقدر مسؤوليته عن الخطأ. وتكرر هذا آلاف المرات حتى تتقن.')}`)],
+  ['شبكة XOR من الصفر',RUN({task:'هذه شبكة صغيرة تتعلم مسألة «الزوايا المتقابلة» XOR. لا تقلقي من طول الكود؛ المهم أن تلاحظي: <b>1)</b> اضغطي «تشغيل». <b>2)</b> شاهدي رقم الخطأ <b>loss</b> وهو ينقص مع كل جولة. <b>3)</b> في الأخير قارني التوقعات بالجواب الصحيح [0, 1, 1, 0].',pkgs:['numpy'],rows:24,code:`import numpy as np
+np.random.seed(1)
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y = np.array([[0], [1], [1], [0]])                 # XOR
+
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+W1 = np.random.randn(2, 4); b1 = np.zeros((1, 4))  # تهيئة عشوائية
+W2 = np.random.randn(4, 1); b2 = np.zeros((1, 1))
+lr = 1.0
+
+for epoch in range(5000):
+    # 1) التغذية الأمامية
+    h = np.tanh(X @ W1 + b1)
+    out = sigmoid(h @ W2 + b2)
+    # 2) الانتشار الخلفي: من الإخراج إلى الإدخال
+    d_out = out - y
+    d_h = (d_out @ W2.T) * (1 - h ** 2)
+    # 3) تحديث الأوزان
+    W2 -= lr * h.T @ d_out / 4;  b2 -= lr * d_out.mean(0)
+    W1 -= lr * X.T @ d_h / 4;    b1 -= lr * d_h.mean(0)
+    if epoch % 1000 == 0:
+        loss = -np.mean(y * np.log(out) + (1 - y) * np.log(1 - out))
+        print('epoch', epoch, 'loss', round(loss, 4))
+
+print('predictions:', out.round(2).ravel())`,out:"epoch 0 loss 1.1836\nepoch 1000 loss 0.0025\nepoch 2000 loss 0.0012\nepoch 3000 loss 0.0008\nepoch 4000 loss 0.0006\npredictions: [0. 1. 1. 0.]"}),'w'],
+  ['تهيئة الأوزان',MCQS([['لماذا لا نبدأ بكل الأوزان أصفارًا؟',['لأن كل العصبونات ستتعلم الشيء نفسه تمامًا (تماثل) فكأنها عصبون واحد','لأن الصفر غير مسموح في بايثون','لأن التدريب سيكون أسرع'],0],['تهيئة He وXavier تختار أوزانًا عشوائية بمقياس مناسب لعدد المدخلات حتى:',['لا تتلاشى الإشارة ولا تنفجر عبر الطبقات','تصبح كل الأوزان متساوية','نحذف الانحياز'],0]])]]}]};
+
+/* ===== Deep Learning lab · part 2: training problems, Keras, CNN ===== */
+
+/* convolution stepper on a 7x7 image */
+function simConv(el,done){const I=[[0,0,0,0,0,0,0],[0,0,0,9,9,0,0],[0,0,0,9,9,0,0],[0,0,0,9,9,0,0],[0,0,0,9,9,0,0],[0,0,0,9,9,0,0],[0,0,0,0,0,0,0]];
+ const K={'حافة رأسية':[[1,0,-1],[1,0,-1],[1,0,-1]],'حافة أفقية':[[1,1,1],[0,0,0],[-1,-1,-1]],'تنعيم':[[1,1,1],[1,1,1],[1,1,1]]};let kn='حافة رأسية',pos=0,fd=false;const seen=new Set();
+ el.innerHTML=`${EX('تبحثين في صورة جماعية عن صديقتك: ما تنظرين للصورة كلها مرة واحدة، بل تمررين عينك <b>جزءًا جزءًا</b> وتسألين: «هل هي هنا؟».')} ${NM('الكمبيوتر يرى الصورة <b>جدول أرقام</b> (0 = فاتح، 9 = غامق). و<b>الالتفاف</b> = مربع صغير 3×3 اسمه <b>النواة</b>، يمر على الصورة مكانًا مكانًا ويسأل: «هل هنا الشكل الذي أبحث عنه؟». الجواب رقم: كبير = نعم، صفر = لا.')} ${HOW('الصورة هنا خط عمودي (مثل الرقم 1). اضغطي «الموقع التالي» عدة مرات، وشاهدي المربع البرتقالي يتحرك.','لاحظي الجدول الثالث يمتلئ: الأخضر والأحمر = «وجدت حافة»، والأبيض = «لا شيء هنا».','اضغطي «أكملي الكل»، ثم اختاري نواة أخرى من الأزرار وقارني.')}
+ <div class="row2">${Object.keys(K).map(k=>`<button class="chip ${k===kn?'on':''}" data-k="${k}">${k}</button>`).join('')}</div>
+ <div class="row" style="align-items:start;margin-top:8px"><div><b>الصورة</b><table class="mini" id="ci" dir="ltr"></table></div><div><b>النواة (العدسة)</b><table class="mini" id="ck" dir="ltr"></table></div><div><b>النتيجة</b><table class="mini" id="cf" dir="ltr"></table></div></div>
+ <div class="row2" style="margin-top:6px"><button class="btn" id="cs">الموقع التالي ←</button><button id="ca">أكملي الكل</button></div><div id="cc" class="console" dir="ltr" style="text-align:left;margin-top:6px;font-size:13px"></div><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg');let F=[];
+ const val=(r,c)=>{const k=K[kn];let s=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=I[r+i][c+j]*k[i][j];return s};
+ const draw=()=>{const r=Math.floor(pos/5),c=pos%5,k=K[kn];
+  $('#ci').innerHTML=I.map((row,i)=>`<tr>${row.map((v,j)=>`<td style="background:${v?'#343a40':'#f1f3f5'};color:${v?'#fff':'#868e96'};${i>=r&&i<r+3&&j>=c&&j<c+3?'outline:3px solid #f59f00;outline-offset:-3px':''}">${v}</td>`).join('')}</tr>`).join('');
+  $('#ck').innerHTML=k.map(row=>`<tr>${row.map(v=>`<td style="background:${v>0?'#d3f9d8':v<0?'#ffe3e3':'#fff'};color:#1b1b2b">${v}</td>`).join('')}</tr>`).join('');
+  const mx=Math.max(1,...F.map(Math.abs));$('#cf').innerHTML=[0,1,2,3,4].map(i=>`<tr>${[0,1,2,3,4].map(j=>{const n=i*5+j,v=F[n];return `<td style="background:${v===undefined?'#fff':v>0?`rgba(43,138,62,${Math.abs(v)/mx})`:v<0?`rgba(224,49,49,${Math.abs(v)/mx})`:'#f8f9fa'};color:#1b1b2b;${n===pos?'outline:3px solid #f59f00;outline-offset:-3px':''}">${v===undefined?'·':v}</td>`}).join('')}</tr>`).join('');
+  const terms=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(I[r+i][c+j]&&k[i][j])terms.push(`${I[r+i][c+j]}×${k[i][j]}`);$('#cc').textContent=`(${r}, ${c}): ${terms.join(' + ')||'0'} = ${val(r,c)}`};
+ const step=()=>{F[pos]=val(Math.floor(pos/5),pos%5);draw();if(F.filter(v=>v!==undefined).length===25){seen.add(kn);
+   say(m,seen.size>=2?'g':'i',kn==='حافة رأسية'?'لاحظي: النتيجة تضيء فقط عند <b>طرفي</b> الخط العمودي، وتبقى صفرًا في الفراغ. يعني النواة «وجدت» الحواف العمودية! جرّبي الآن «حافة أفقية».':kn==='حافة أفقية'?'هذه النواة تبحث عن الخطوط <b>الأفقية</b>، لذلك أضاءت فقط عند أعلى الخط وأسفله.':'نواة التنعيم تجمع ما حولها، فتجعل الصورة «ناعمة» وتخفف التشويش، لكنها لا تبحث عن حواف.');
+   if(seen.size>=2&&!fd){fd=true;say(m,'g','رائع! وهنا الجميل: في الشبكة الالتفافية <b>CNN</b> نحن لا نكتب أرقام النواة بأيدينا. <b>الشبكة تتعلمها بنفسها</b> من الصور، وتستخدم عشرات النوى: واحدة للخطوط، وأخرى للزوايا، وأخرى للألوان…');done()}}else pos++;draw()};
+ $('#cs').onclick=step;$('#ca').onclick=()=>{while(F.filter(v=>v!==undefined).length<25){F[pos]=val(Math.floor(pos/5),pos%5);if(pos<24)pos++}pos=24;step()};
+ $$('[data-k]',el).forEach(b=>b.onclick=()=>{kn=b.dataset.k;F=[];pos=0;$$('[data-k]',el).forEach(x=>x.classList.toggle('on',x===b));m.className='msg';draw()});draw()}
+
+/* max pooling */
+function simPool(el,done){const M=[[1,3,2,0],[4,6,1,1],[0,2,9,4],[1,1,3,7]];let mode='max',fd=false;const seen=new Set();
+ el.innerHTML=`${EX('المدرّسة تريد تقريرًا قصيرًا عن الفصل. بدل أن تكتب درجات كل الطالبات، تكتب <b>أعلى درجة في كل مجموعة</b> فقط. التقرير صار أصغر، لكن المهم ما زال فيه.')} ${NM('هذا <b>التجميع Pooling</b>: كل مربع ملوّن (4 أرقام) يتلخص في رقم واحد. <b>Max</b> يأخذ الأكبر، و<b>Average</b> يأخذ المتوسط. فتصغر الصورة وتبقى أهم المعلومات.')} ${HOW('قارني كل لون في الجدول الكبير بالرقم الذي يقابله في الجدول الصغير.','اضغطي «Average Pooling» ولاحظي كيف تغيرت الأرقام.')}
+ <div class="row2"><button class="chip on" data-p="max">Max Pooling</button><button class="chip" data-p="avg">Average Pooling</button></div><div class="row" style="align-items:center;margin-top:8px"><table class="mini" id="pi" dir="ltr"></table><b style="font-size:24px">←</b><table class="mini" id="po" dir="ltr"></table></div><div class="msg"></div>`;
+ const C=['#ffe3e3','#d3f9d8','#d0ebff','#fff3bf'],m=el.querySelector('.msg');
+ const draw=()=>{el.querySelector('#pi').innerHTML=M.map((r,i)=>`<tr>${r.map((v,j)=>`<td style="background:${C[Math.floor(i/2)*2+Math.floor(j/2)]};color:#1b1b2b">${v}</td>`).join('')}</tr>`).join('');
+  const o=[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>{const q=[M[2*a][2*b],M[2*a][2*b+1],M[2*a+1][2*b],M[2*a+1][2*b+1]];return mode==='max'?Math.max(...q):q.reduce((x,y)=>x+y)/4});
+  el.querySelector('#po').innerHTML=`<tr><td style="background:${C[0]};color:#1b1b2b">${o[0]}</td><td style="background:${C[1]};color:#1b1b2b">${o[1]}</td></tr><tr><td style="background:${C[2]};color:#1b1b2b">${o[2]}</td><td style="background:${C[3]};color:#1b1b2b">${o[3]}</td></tr>`;
+  seen.add(mode);say(m,seen.size===2?'g':'i',seen.size===2?'من 16 رقمًا إلى 4 فقط! والأشهر <b>Max</b>: يهمه «هل ظهر الشكل في هذا المربع؟» لا مكانه بالضبط. لذلك تتعرف الشبكة على القطة حتى لو تحركت قليلًا في الصورة.':'جرّبي النوع الآخر.');if(seen.size===2&&!fd){fd=true;done()}};
+ $$('[data-p]',el).forEach(b=>b.onclick=()=>{mode=b.dataset.p;$$('[data-p]',el).forEach(x=>x.classList.toggle('on',x===b));draw()});draw()}
+
+/* output size calculator */
+function simSize(el,done){let n=28,f=3,p=0,s=1,fd=false;const seen=new Set();
+ el.innerHTML=`${EX('لو مرّرتِ مسطرة عرضها 3 سم على ورقة عرضها 7 سم، كم مكانًا تقف فيه؟ 5 أماكن فقط، لأنها لا تخرج عن الورقة. لذلك <b>النتيجة أصغر من الصورة</b>.')} <p>شيئان يغيّران الحجم:<br>• <b>الحشو Padding</b>: إطار أصفار نضيفه حول الصورة، مثل هامش الورقة، حتى لا تصغر.<br>• <b>الخطوة Stride</b>: كم مربعًا تقفز العدسة كل مرة. القفز بخطوتين = نتيجة أصغر بالنصف.</p> <p class="mini">القانون في الملزمة: <b dir="ltr">⌊(n + 2p − f) / s⌋ + 1</b> والحاسبة تحسبه عنك.</p> ${HOW('غيّري «الحشو» حتى يصبح الناتج بحجم الصورة نفسه.','ثم أرجعي الحشو، واجعلي «الخطوة» 2، ولاحظي أن الناتج صار نصف الصورة تقريبًا.')}
+ ${[['n','حجم الصورة (n)',5,64,1,n],['f','حجم العدسة (f)',1,7,2,f],['p','الحشو (p)',0,3,1,p],['s','الخطوة (s)',1,3,1,s]].map(([k,l,a,b,st,v])=>`<label style="display:block">${l}: <b id="z${k}v">${v}</b><input type="range" data-z="${k}" min="${a}" max="${b}" step="${st}" value="${v}" style="width:100%;direction:ltr"></label>`).join('')}
+ <div class="tag" id="zr" style="display:block;padding:12px;font-size:18px"></div><ol class="xltasks"><li data-t="a">ناتج بحجم الصورة نفسه</li><li data-t="b">ناتج بنصف الحجم تقريبًا (بالخطوة 2)</li></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{const ex=(n+2*p-f)/s+1,o=Math.floor((n+2*p-f)/s)+1;el.querySelector('#zr').innerHTML=`<span dir="ltr">⌊(${n} + 2×${p} − ${f}) / ${s}⌋ + 1 = <b>${o}</b></span>${Number.isInteger(ex)?'':`<div style="font-size:14px">الناتج فيه كسور (${ex.toFixed(2)})، فنقرّبه للأقل لأن العدسة لا تخرج عن حافة الصورة.</div>`}`;['n','f','p','s'].forEach(k=>el.querySelector(`#z${k}v`).textContent={n,f,p,s}[k]);
+  if(o===n)seen.add('a');if(s===2&&Math.abs(o-n/2)<=1.5)seen.add('b');seen.forEach(k=>el.querySelector(`li[data-t="${k}"]`).classList.add('ok'));
+  if(seen.size===2&&!fd){fd=true;say(m,'g','ممتاز! الخلاصة: مع عدسة 3 يكفي حشو 1 ليبقى الحجم كما هو (في Keras اسمه <code dir="ltr">padding="same"</code>)، والخطوة 2 تصغّر الصورة للنصف.');done()}};
+ $$('[data-z]',el).forEach(i=>i.oninput=()=>{({n:()=>n=+i.value,f:()=>f=+i.value,p:()=>p=+i.value,s:()=>s=+i.value})[i.dataset.z]();draw()});draw()}
+
+const D3={id:'training',title:'تدريب الشبكات ومشكلاتها',sub:'الفصل الثالث (2): مشكلات التصميم والتدريب والتقييم، التنظيم L2 والإسقاط Dropout والإيقاف المبكر، وتطبيق الملزمة بـ Keras: أسعار المنازل',color:'#e8590c',soft:'light-dark(#fff0e4,#3a200c)',
+ art:ARTD('#ffeadb',`<path d="M30 30Q80 140 150 100T270 120" fill="none" stroke="#e8590c" stroke-width="5"/><path d="M30 40Q90 120 150 90T270 50" fill="none" stroke="#1971c2" stroke-width="5" stroke-dasharray="8 5"/>`),
+ stages:[
+ {n:'تشخيص مشكلات التدريب',g:'تفهمين أشهر مشكلات التدريب وكيف نعالجها.',b:[
+  ['أشهر مشكلة: الحفظ بدل الفهم',T(`${EX('طالبة حفظت أسئلة اختبارات السنوات الماضية <b>بأرقامها</b> دون أن تفهمها. في التمارين تجيب 100%! لكن في الاختبار الحقيقي جاءت أسئلة جديدة… فرسبت.')}
+${NM('هذا اسمه <b>فرط التكيف Overfitting</b>: الشبكة «تحفظ» بيانات التدريب بدل أن تفهمها، فتفشل مع البيانات الجديدة.')}
+<p><b>كيف نكشفه؟</b> نخبّئ جزءًا من البيانات اسمه <b>بيانات التحقق</b> (مثل اختبار تجريبي). إذا كانت الشبكة ممتازة في التدريب وضعيفة في التحقق، فهي تحفظ ولا تفهم.</p>
+<p><b>كيف نعالجه؟</b><br>• <b>Dropout</b>: نُغيّب بعض العصبونات عشوائيًا أثناء التدريب (المثال التالي).<br>• <b>تنظيم L2</b>: نمنع الأوزان من أن تكبر كثيرًا.<br>• <b>الإيقاف المبكر</b>: نوقف التدريب لحظة يبدأ خطأ التحقق بالارتفاع.<br>• <b>بيانات أكثر</b>.</p>`)],
+  ['المشكلة والحل',MATCH('طابقي كل مشكلة بحلها كما في الملزمة:',[['فرط التكيف Overfitting','Dropout وتنظيم L2 وجمع بيانات أكثر'],['تلاشي الانحدار في شبكة عميقة','ReLU وBatch Normalization، وLSTM في الشبكات المتكررة'],['التدريب لا يتقارب أو بطيء جدًا','تجربة معدلات تعلم مختلفة والمحسّن Adam'],['بيانات قليلة','زيادة البيانات Augmentation أو التعلم بالنقل Transfer Learning'],['خسارة التحقق بدأت ترتفع','الإيقاف المبكر Early Stopping']])],
+  ['الإسقاط بمثال الفريق',T(`${EX('في مشروع جماعي، لو كل مرة تعتمد المجموعة على طالبة واحدة شاطرة، فلن تتعلم البقية. لكن لو غابت طالبة مختلفة كل أسبوع بشكل عشوائي، تضطر الكل يتعلم ويشارك. ويوم العرض النهائي تحضر المجموعة كاملة وهي أقوى.')} ${NM('هذا <b>Dropout(0.3)</b>: في كل جولة تدريب «يغيب» 30% من العصبونات عشوائيًا، فلا تعتمد الشبكة على عصبون واحد. وعند الاستخدام الحقيقي تعمل كل العصبونات.')}`)],
+  ['اقرئي المنحنى',MCQS([['خسارة التدريب تنخفض باستمرار، وخسارة التحقق تنخفض ثم ترتفع. هذا:',['فرط تكيف بدأ عند نقطة الارتفاع، فنوقف التدريب عندها','نموذج ممتاز','ضبط ناقص'],0],['لماذا لا تكفي Accuracy وحدها مع بيانات غير متوازنة؟',['لأن نموذجًا يتوقع الفئة الأكبر دائمًا يحصل على دقة عالية دون فائدة','لأنها بطيئة','لأنها لا تعمل مع الشبكات'],0]])],
+  BACK('الضبط الزائد والناقص ومصفوفة الالتباس تعلمتِها في مختبر تعلم الآلة؛ الشبكات العميقة تتعرض لها أكثر لكثرة أوزانها.',C.ml)]},
+ {n:'تطبيق الملزمة بـ Keras',g:'تشغّلين تطبيق الملزمة على ملف أسعار المنازل خطوة بخطوة.',b:[
+  ['تجهيز البيانات',RUN({task:'<b>الهدف:</b> شبكة تنظر لمواصفات البيت (المساحة، الجودة، عدد الغرف والحمامات، الكراج…) وتتوقع: هل سعره <b>غالٍ</b> (1) أو <b>عادي</b> (0)؟ في الملف 1460 بيتًا.<br><b>هذه الخطوة تجهّز البيانات:</b> <b>1)</b> نقرأ الملف. <b>2)</b> نفصل المواصفات X عن الجواب Y. <b>3)</b> نجعل كل الأرقام بين 0 و1 حتى لا تطغى المساحة الكبيرة على عدد الغرف. <b>4)</b> نقسم البيوت: 70% للتدريب، و15% للتحقق، و15% للاختبار النهائي.<br>اضغطي «تشغيل» ولاحظي أعداد كل قسم في السطر الأخير.',files:{'housepricedata.csv':HPCSV,'minikeras.py':MINIKERAS},pkgs:['pandas','scikit-learn','matplotlib'],rows:20,code:"import pandas as pd\nimport numpy as np\nfrom sklearn import preprocessing\nfrom sklearn.model_selection import train_test_split\nnp.random.seed(7)\n\ndf = pd.read_csv('housepricedata.csv')\ndataset = df.values\nX = dataset[:, 0:10]\nY = dataset[:, 10]\nX_scale = preprocessing.MinMaxScaler().fit_transform(X)\nX_train, X_val_and_test, Y_train, Y_val_and_test = train_test_split(X_scale, Y, test_size=0.3, random_state=7)\nX_val, X_test, Y_val, Y_test = train_test_split(X_val_and_test, Y_val_and_test, test_size=0.5, random_state=7)\n\nprint(df.head())\nprint(X_scale[:2].round(3))\nprint(X_train.shape, X_val.shape, X_test.shape, Y_train.shape, Y_val.shape, Y_test.shape)",out:"LotArea  OverallQual  OverallCond  ...  Fireplaces  GarageArea  AboveMedianPrice\n0     8450            7            5  ...           0         548                 1\n1     9600            6            8  ...           1         460                 1\n2    11250            7            5  ...           1         608                 1\n3     9550            7            5  ...           1         642                 0\n4    14260            8            5  ...           1         836                 1\n\n[5 rows x 11 columns]\n[[0.033 0.667 0.5   0.14  0.667 0.5   0.375 0.5   0.    0.386]\n [0.039 0.556 0.875 0.207 0.667 0.    0.375 0.333 0.333 0.324]]\n(1022, 10) (219, 10) (219, 10) (1022,) (219,) (219,)"}),'w'],
+  ['الشبكة في Keras',CODE([["from keras.models import Sequential","استيراد النموذج المتسلسل: طبقات فوق بعضها."],["from keras.layers import Dense","طبقة كاملة الاتصال."],["model = Sequential([","نبدأ قائمة الطبقات."],["    Dense(32, activation='{{relu¦sigmoid¦softmax}}', input_shape=(10,)),","طبقة مخفية 32 عصبونًا بدالة ReLU، ومدخلاتها 10 خصائص للمنزل."],["    Dense(32, activation='relu'),","طبقة مخفية ثانية."],["    Dense({{1¦10¦32}}, activation='{{sigmoid¦relu¦softmax}}'),","عصبون إخراج واحد بدالة sigmoid: احتمال أن يكون السعر فوق المتوسط."],["])",""],["model.compile(optimizer='sgd', loss='{{binary_crossentropy¦mse¦categorical_crossentropy}}', metrics=['accuracy'])","دالة خسارة التصنيف الثنائي."],["hist = model.fit(X_train, Y_train, batch_size=32, epochs={{100¦1¦10000}}, validation_data=(X_val, Y_val))","100 دورة بدفعات من 32 مع بيانات تحقق."],["model.evaluate(X_test, Y_test)[1]","العنصر [1] هو الدقة، و[0] الخسارة."]],{intro:'أكملي الفراغات في كود الملزمة (شبكة ثلاث طبقات Dense):'})],
+  FIX('«X_val, X_test, Y_val, Y_test = train_test_split(X_val_and_test, X_val_and_test, test_size=0.5)»','<code dir="ltr">train_test_split(X_val_and_test, <b>Y_val_and_test</b>, test_size=0.5)</code>','بالصيغة المطبوعة يصبح Y_val وY_test نسخًا من الخصائص X لا من الأهداف، فيفشل التدريب أو يعطي نتائج بلا معنى.'),
+  ['النموذج الأول',RUN({task:'نبني الشبكة ونعلّمها 100 جولة. اضغطي «تشغيل» وانتظري ثواني، ثم لاحظي: <b>loss</b> (الخطأ) ينقص، و<b>accuracy</b> (الدقة) تزيد. وفي الأخير الرسم: خطان ينزلان معًا = الشبكة تتعلم جيدًا. ✔ دقتها على بيوت لم ترها: قرابة 89%.<p class="mini">ملاحظة: Keras لا تعمل داخل المتصفح، فاستخدمنا نسخة مصغرة لها الأوامر نفسها. في Colab غيّري سطر الاستيراد فقط إلى <code dir="ltr">from keras.models import Sequential</code> و<code dir="ltr">from keras.layers import Dense</code>.</p>',files:{'housepricedata.csv':HPCSV,'minikeras.py':MINIKERAS},pkgs:['pandas','scikit-learn','matplotlib'],plot:1,rows:24,code:"import pandas as pd\nimport numpy as np\nfrom sklearn import preprocessing\nfrom sklearn.model_selection import train_test_split\nnp.random.seed(7)\n\ndf = pd.read_csv('housepricedata.csv')\ndataset = df.values\nX = dataset[:, 0:10]\nY = dataset[:, 10]\nX_scale = preprocessing.MinMaxScaler().fit_transform(X)\nX_train, X_val_and_test, Y_train, Y_val_and_test = train_test_split(X_scale, Y, test_size=0.3, random_state=7)\nX_val, X_test, Y_val, Y_test = train_test_split(X_val_and_test, Y_val_and_test, test_size=0.5, random_state=7)\nfrom minikeras import Sequential, Dense      # في Colab: from keras.models / keras.layers\n\nmodel = Sequential([\n    Dense(32, activation='relu', input_shape=(10,)),\n    Dense(32, activation='relu'),\n    Dense(1, activation='sigmoid'),\n])\nmodel.compile(optimizer='sgd', loss='binary_crossentropy', metrics=['accuracy'])\nhist = model.fit(X_train, Y_train, batch_size=32, epochs=100, validation_data=(X_val, Y_val))\nprint('test accuracy =', model.evaluate(X_test, Y_test)[1])\n\nimport matplotlib.pyplot as plt\nplt.plot(hist.history['loss'])\nplt.plot(hist.history['val_loss'])\nplt.title('Model loss'); plt.ylabel('Loss'); plt.xlabel('Epoch')\nplt.legend(['Train', 'Val'], loc='upper right')",out:"Epoch 1/100 - loss: 0.6948 - accuracy: 0.5068 - val_loss: 0.6961 - val_accuracy: 0.5068\nEpoch 21/100 - loss: 0.5804 - accuracy: 0.8053 - val_loss: 0.5793 - val_accuracy: 0.8219\nEpoch 41/100 - loss: 0.4101 - accuracy: 0.8415 - val_loss: 0.3959 - val_accuracy: 0.8539\nEpoch 61/100 - loss: 0.3289 - accuracy: 0.8679 - val_loss: 0.3052 - val_accuracy: 0.8858\nEpoch 81/100 - loss: 0.2993 - accuracy: 0.8748 - val_loss: 0.2749 - val_accuracy: 0.8904\nEpoch 100/100 - loss: 0.2825 - accuracy: 0.8826 - val_loss: 0.2619 - val_accuracy: 0.8904\ntest accuracy = 0.8858"}),'w'],
+  ['النموذج الثاني والثالث',RUN({task:'نقارن شبكتين:<br>• <b>الثانية</b> كبيرة جدًا، فتحفظ بيانات التدريب (تذكري طالبة الأسئلة المحفوظة).<br>• <b>الثالثة</b> بالحجم نفسه لكن أضفنا لها العلاج: L2 وDropout.<br>اضغطي «تشغيل» وانتظري قرابة نصف دقيقة، ثم قارني الرسمين: في الثانية يبتعد الخطان عن بعض (حفظ)، وفي الثالثة يبقيان متقاربين (فهم).<p class="mini">في الملزمة كل طبقة فيها 1000 عصبون؛ صغّرناها إلى 128 لتعمل بسرعة في المتصفح، والفكرة نفسها.</p>',files:{'housepricedata.csv':HPCSV,'minikeras.py':MINIKERAS},pkgs:['pandas','scikit-learn','matplotlib'],plot:1,rows:22,code:"import pandas as pd\nimport numpy as np\nfrom sklearn import preprocessing\nfrom sklearn.model_selection import train_test_split\nnp.random.seed(7)\n\ndf = pd.read_csv('housepricedata.csv')\ndataset = df.values\nX = dataset[:, 0:10]\nY = dataset[:, 10]\nX_scale = preprocessing.MinMaxScaler().fit_transform(X)\nX_train, X_val_and_test, Y_train, Y_val_and_test = train_test_split(X_scale, Y, test_size=0.3, random_state=7)\nX_val, X_test, Y_val, Y_test = train_test_split(X_val_and_test, Y_val_and_test, test_size=0.5, random_state=7)\nfrom minikeras import Sequential, Dense, Dropout, regularizers\nimport matplotlib.pyplot as plt\nU = 128                                    # 1000 في الملزمة\nL2 = regularizers.l2(0.01)\n\nmodel_2 = Sequential([Dense(U, activation='relu', input_shape=(10,)), Dense(U, activation='relu'),\n                      Dense(U, activation='relu'), Dense(U, activation='relu'), Dense(1, activation='sigmoid')])\nmodel_2.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])\nhist_2 = model_2.fit(X_train, Y_train, batch_size=32, epochs=100, validation_data=(X_val, Y_val), verbose=0)\n\nmodel_3 = Sequential([Dense(U, activation='relu', kernel_regularizer=L2, input_shape=(10,)), Dropout(0.3),\n                      Dense(U, activation='relu', kernel_regularizer=L2), Dropout(0.3),\n                      Dense(U, activation='relu', kernel_regularizer=L2), Dropout(0.3),\n                      Dense(U, activation='relu', kernel_regularizer=L2), Dropout(0.3),\n                      Dense(1, activation='sigmoid', kernel_regularizer=L2)])\nmodel_3.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])\nhist_3 = model_3.fit(X_train, Y_train, batch_size=32, epochs=100, validation_data=(X_val, Y_val), verbose=0)\n\nfor name, h in [('model_2', hist_2), ('model_3', hist_3)]:\n    print(name, 'train acc', h.history['accuracy'][-1], '| val acc', h.history['val_accuracy'][-1],\n          '| train loss', round(h.history['loss'][-1], 3), '| val loss', round(h.history['val_loss'][-1], 3))\n\nplt.figure(figsize=(9, 3))\nfor i, (h, t) in enumerate([(hist_2, 'Model 2 (overfit)'), (hist_3, 'Model 3 (L2 + Dropout)')]):\n    plt.subplot(1, 2, i + 1); plt.plot(h.history['loss']); plt.plot(h.history['val_loss'])\n    plt.title(t); plt.ylim(0, 1.2); plt.legend(['Train', 'Val'])",out:"model_2 train acc 0.9658 | val acc 0.9132 | train loss 0.084 | val loss 0.252\nmodel_3 train acc 0.8943 | val acc 0.9041 | train loss 0.406 | val loss 0.389"}),'w']]}]};
+
+const D4={id:'cnn',title:'الشبكات العصبية الالتفافية CNN',sub:'الفصل الرابع: مفهوم CNN ومعماريتها، السمات الثلاث المميزة، عامل الالتفاف وأجزاء طبقته، طبقة التجميع، وتطبيق تصنيف الصور',color:'#2b8a3e',soft:'light-dark(#e6f6ea,#12301b)',
+ art:ARTD('#e3f6e7',`${[0,1,2,3].map(i=>`<rect x="${30+i*14}" y="${30+i*8}" width="70" height="70" fill="#fff" stroke="#2b8a3e" stroke-width="3"/>`).join('')}<rect x="150" y="45" width="40" height="40" fill="#2b8a3e"/><rect x="210" y="55" width="20" height="20" fill="#2b8a3e"/><rect x="250" y="35" width="10" height="70" fill="#f59f00"/>`),
+ stages:[
+ {n:'عامل الالتفاف',g:'تحسبين خريطة الخصائص بنواة تمر على الصورة.',b:[
+  ['ما هي CNN؟',T(`${EX('كيف تعرفين أن في الصورة قطة؟ تلاحظين أولًا أشياء صغيرة: <b>خطوط</b> وزوايا، ثم تجمعينها: <b>أذنان</b> مدببتان و<b>شوارب</b>، ثم تقولين: <b>«قطة!»</b>.')}${NM('<b>الشبكة الالتفافية CNN</b> تعمل بالطريقة نفسها: طبقاتها الأولى تكتشف الخطوط، والتي بعدها تكتشف الأجزاء، والأخيرة تعرف الشيء كاملًا. لذلك هي الأفضل في التعامل مع <b>الصور</b>.')}`)],
+  ['العدسة المكبّرة',simConv,'w'],
+  ['السمات الثلاث',MATCH('طابقي السمة المميزة لـ CNN بمعناها:',[['الاتصال المحلي','كل عصبون ينظر إلى رقعة صغيرة من الصورة لا إلى الصورة كلها'],['مشاركة الأوزان','النواة نفسها تُستخدم في كل مواقع الصورة، فتقل الأوزان كثيرًا'],['التجميع وعدم التأثر بالإزاحة','النمط يُكتشف حتى لو تحرك قليلًا في الصورة']])],
+  BACK('طبّقتِ نواة لابلاس ونواة التنعيم على صورة المشهد في مختبر الصورة الرقمية (الربع السادس)؛ الالتفاف هنا هو العملية نفسها.',C.nlp)]},
+ {n:'الحشو والخطوة والتجميع',g:'تحسبين أبعاد الطبقات وتلخصين الخرائط بالتجميع.',b:[
+  ['حاسبة الأبعاد',simSize,'w'],
+  ['تلخيص الصورة',simPool,'w']]},
+ {n:'معمارية شبكة الصور',g:'ترتبين طبقات شبكة تصنيف الصور في تطبيق الملزمة.',b:[
+  ['ترتيب الطبقات',ORDER('رتّبي طبقات شبكة تصنيف الصور كما في تطبيق الملزمة:',['Input: صورة ملونة','Conv2D + ReLU: استخراج الحواف والأنماط','MaxPooling2D: تصغير الأبعاد','Conv2D + ReLU ثم MaxPooling2D: أنماط أعقد','Flatten: تحويل الخرائط إلى متجه','Dense (ReLU): الربط بين الخصائص','Dense (Softmax): احتمالات الأصناف العشرة'])],
+  ['من الحافة إلى الوجه',MCQS([['ماذا تتعلم الطبقات الأولى في CNN عادةً؟',['حوافًا وألوانًا بسيطة','وجوهًا كاملة','كلمات'],0],['والطبقات العميقة؟',['أجزاء وأشياء كاملة (عين، عجلة، قطة)','بكسلات منفردة','لا شيء'],0],['لماذا Softmax في الطبقة الأخيرة؟',['لتحويل المخرجات إلى احتمالات للأصناف مجموعها 1','لتسريع التدريب','لتنعيم الصورة'],0]])],
+  NEXT('ستستخدمين الكاميرا وCNN جاهزة مدرَّبة مسبقًا (مثل MobileNet) ليتعرف الروبوت على الأشياء في مقرر الروبوتية.',C.rob)]}]};
+
+/* ===== Deep Learning lab · part 3: RNN, LSTM, GAN ===== */
+
+/* next-word suggestion (Markov) to introduce sequence prediction */
+function simNext(el,done){const TXT='ذهبت الطالبة إلى الكلية صباحا . ذهبت الطالبة إلى المكتبة بعد المحاضرة . ذهبت المعلمة إلى الكلية مبكرا . درست الطالبة في المكتبة . درست الطالبة الذكاء الاصطناعي . الذكاء الاصطناعي يغير العالم . الطالبة تحب الذكاء الاصطناعي . المحاضرة في المكتبة صباحا .'.split(' ');
+ const T={};for(let i=0;i<TXT.length-1;i++){const a=TXT[i],b=TXT[i+1];T[a]=T[a]||{};T[a][b]=(T[a][b]||0)+1}let seq=['ذهبت'],fd=false;
+ el.innerHTML=`<p style="margin-top:0">لوحة مفاتيح جوالك تقترح الكلمة التالية وأنتِ تكتبين. هذا <b>تنبؤ بالتسلسل</b>: النموذج قرأ نصوصًا كثيرة وتعلّم ما يأتي غالبًا بعد كل كلمة. اختاري الكلمة التالية من الاقتراحات وابني جملة:</p>
+ <div id="ns" class="tag" style="display:block;padding:12px;font-size:20px;min-height:30px"></div><div id="nb" style="margin:8px 0"></div><button id="nr">من جديد</button><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{el.querySelector('#ns').textContent=seq.join(' ');const last=seq[seq.length-1],nx=Object.entries(T[last]||{}).sort((a,b)=>b[1]-a[1]),tot=nx.reduce((a,x)=>a+x[1],0);
+  el.querySelector('#nb').innerHTML=nx.length?nx.map(([w,c])=>`<button class="chip" data-w="${w}">${w==='.'?'(نهاية الجملة)':w} <small>${Math.round(c/tot*100)}%</small></button>`).join(''):'';
+  $$('[data-w]',el).forEach(b=>b.onclick=()=>{seq.push(b.dataset.w);draw()});
+  if(seq.length>=6&&!fd){fd=true;say(m,'g','لاحظتِ؟ هذا النموذج البسيط ينظر إلى <b>آخر كلمة فقط</b>، فقد يكوّن جملة غريبة مثل «المحاضرة في المكتبة بعد المحاضرة…». الحل: شبكة لها <b>ذاكرة</b> تتذكر بداية الجملة، واسمها <b>الشبكة المتكررة RNN</b>.');done()}};
+ el.querySelector('#nr').onclick=()=>{seq=['ذهبت'];draw()};draw()}
+
+/* memory decay RNN vs LSTM */
+function simMem(el,done){let f=.6,fd=false;const seen=new Set(),S='نورة التي سافرت مع أسرتها في الإجازة الطويلة إلى المدينة المنورة وزارت المسجد النبوي ثم عادت إلى الرياض بعد أسبوعين'.split(' ');
+ el.innerHTML=`${EX('في جملة طويلة، لكي نكتب «<b>عادت</b>» (مؤنث) لازم نتذكر أن الكلام عن «<b>نورة</b>» في أول الجملة. لكن مع كل كلمة جديدة تضعف الذكرى قليلًا، مثل الصوت في لعبة <b>«الهمس»</b>.')} ${HOW('اضغطي «RNN بسيطة»، ولاحظي لون «نورة» يختفي تدريجيًا قبل الوصول إلى «عادت» (عليها إطار برتقالي).','اضغطي «LSTM»، ولاحظي أن اللون يبقى قويًا حتى النهاية.')}
+ <label>قوة الذاكرة في كل خطوة: <b id="fv"></b><input type="range" id="ff" min="0.3" max="0.99" step="0.01" value="0.6" style="width:100%;direction:ltr"></label>
+ <div id="mw" style="line-height:2.4;margin:8px 0"></div><div class="row2"><button class="chip" data-p="0.6">RNN بسيطة</button><button class="chip" data-p="0.97">LSTM</button></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{el.querySelector('#fv').textContent=f;const k=S.indexOf('عادت');el.querySelector('#mw').innerHTML=S.map((w,i)=>{const r=f**i;return `<span style="display:inline-block;padding:2px 6px;margin:2px;border-radius:8px;background:rgba(112,72,232,${r});color:${r>.45?'#fff':'inherit'};${i===k?'outline:3px solid #f59f00':''}">${w}</span>`}).join('')+`<div class="pill" style="margin-top:6px">هل ما زالت «نورة» في الذاكرة عند «عادت»؟ <b>${f**k>.3?'نعم، بوضوح ✅':f**k>.05?'بصعوبة 😐':'لا، ضاعت 😟'}</b></div>`;
+  if(f<=.7)seen.add('rnn');if(f>=.95)seen.add('lstm');if(seen.size===2&&!fd){fd=true;say(m,'g','هذا الفرق: RNN البسيطة <b>تنسى</b> بداية الجملة الطويلة. أما <b>LSTM</b> فعندها «دفتر» خاص تحتفظ فيه بالمعلومة المهمة، وتقرر بنفسها: ماذا أحفظ؟ وماذا أمحو؟ فتبقى «نورة» حاضرة حتى النهاية.');done()}};
+ el.querySelector('#ff').oninput=e=>{f=+e.target.value;draw()};$$('[data-p]',el).forEach(b=>b.onclick=()=>{f=+b.dataset.p;el.querySelector('#ff').value=f;draw()});draw()}
+
+/* softmax vs sigmoid for multi-label */
+function simML(el,done){const L=['رياضة','اقتصاد','سياسة','صحة'];let z=[2,1.5,-1,-2],fd=false;const seen=new Set();
+ el.innerHTML=`${EX('في الاختبار: سؤال «اختاري إجابة واحدة» يختلف عن سؤال «اختاري كل الإجابات الصحيحة».<br>مقال عن «ميزانية الأندية الرياضية»: هل هو رياضة <b>أو</b> اقتصاد؟ الصحيح: <b>الاثنان معًا</b>!')} ${NM('<b>softmax</b> = «اختاري إجابة واحدة». <b>sigmoid</b> = «اختاري كل ما ينطبق». ولما يحمل الشيء أكثر من وسم، نستخدم <b>sigmoid</b>. هذا اسمه <b>التصنيف متعدد العلامات</b>.')} ${HOW('حرّكي المؤشرات لترفعي «رياضة» و«اقتصاد» و«سياسة» معًا.','قارني العمودين: softmax يختار واحدًا فقط، وsigmoid يقبل الثلاثة.')}
+ ${L.map((l,i)=>`<label style="display:block">${l}: <input type="range" data-i="${i}" min="-4" max="4" step="0.1" value="${z[i]}" style="width:100%;direction:ltr"></label>`).join('')}
+ <div class="row" style="align-items:start"><div><b>softmax: إجابة واحدة</b><div id="so"></div></div><div><b>sigmoid: كل ما ينطبق</b><div id="si"></div></div></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),bar=(v,on)=>`<div style="height:12px;width:${v*100}%;background:${on?'var(--good)':'var(--soft)'};border-radius:6px"></div>`;
+ const draw=()=>{const e=z.map(Math.exp),S=e.reduce((a,b)=>a+b),sm=e.map(v=>v/S),sg=z.map(v=>1/(1+Math.exp(-v))),top=sm.indexOf(Math.max(...sm)),on=sg.map(v=>v>=.5);
+  el.querySelector('#so').innerHTML=L.map((l,i)=>`<div>${l}: ${(sm[i]*100).toFixed(0)}%${bar(sm[i],i===top)}</div>`).join('')+`<div class="pill">المجموع = 100% ← العلامة: <b>${L[top]}</b> فقط</div>`;
+  el.querySelector('#si').innerHTML=L.map((l,i)=>`<div>${l}: ${(sg[i]*100).toFixed(0)}%${bar(sg[i],on[i])}</div>`).join('')+`<div class="pill">كل علامة ≥ 50%: <b>${L.filter((_,i)=>on[i]).join(' + ')||'لا شيء'}</b></div>`;
+  const n=on.filter(Boolean).length;seen.add(n);if(n>=2&&[...seen].length>=2&&!fd){fd=true;say(m,'g','صح! softmax توزع 100% على الكل فتختار واحدًا. sigmoid تحكم على كل وسم <b>وحده</b>، فيأخذ المقال أكثر من وسم. ولهذا تكتب الملزمة في الكود <code dir="ltr">sigmoid</code> و<code dir="ltr">binary_crossentropy</code>.');done()}else if(!fd)say(m,'i','ارفعي أكثر من وسم فوق 50% في عمود sigmoid.')};
+ $$('input',el).forEach(s=>s.oninput=()=>{z[+s.dataset.i]=+s.value;draw()});draw()}
+
+/* toy 1D GAN: forger vs detective */
+function simGAN(el,done){const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(3),gauss=()=>{const u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const R=[...Array(300)].map(()=>6+.8*gauss()),Z=[...Array(300)].map(gauss);let mu=1,sd=2,d=[0,0,0],step=0,fd=false;
+ const D=x=>1/(1+Math.exp(-(d[0]+d[1]*(x-5)+d[2]*(x-5)**2)));
+ el.innerHTML=`${EX('رسّامة مبتدئة تقلّد لوحات مشهورة، وخبيرة فنون تكشف التقليد. كل مرة تكشفها الخبيرة، تتعلم الرسّامة وتتحسن. وكل مرة تتحسن الرسّامة، تدقق الخبيرة أكثر… حتى تصير اللوحة المقلَّدة لا تُميَّز عن الأصلية!')} ${NM('هذه <b>GAN</b>: شبكتان تتنافسان. <b>المولّد</b> (الرسّامة) يصنع بيانات جديدة، و<b>المميّز</b> (الخبيرة) يحكم: حقيقية أم مزيفة؟')} ${HOW('في الرسم: الأخضر = الحقيقي، والبرتقالي = ما يصنعه المولّد (يبدأ بعيدًا).','اضغطي «جولة تدريب» عدة مرات، وشاهدي البرتقالي يقترب من الأخضر.','توقفي لما تقل دقة المميّز إلى قرابة 50%: يعني صار يخمّن ولا يفرّق!')}
+ <div class="row2"><button class="btn" id="gs">جولة تدريب (20 خطوة)</button><button id="gr">من البداية</button></div><div id="gp"></div><div id="gi" class="pill"></div><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg');
+ const hist=(xs,c)=>(X,Y)=>{const b=Array(40).fill(0);xs.forEach(x=>{const i=Math.floor((x+2)/0.35);if(i>=0&&i<40)b[i]++});return b.map((v,i)=>`<rect x="${X(-2+i*.35)}" y="${Y(v/300/.35)}" width="${X(.35)-X(0)}" height="${Y(0)-Y(v/300/.35)}" fill="${c}" opacity=".45"/>`).join('')};
+ const draw=()=>{const F=Z.map(z=>mu+sd*z);let dc='';for(let x=-2;x<=12;x+=.1)dc+=(dc?'L':'M')+x.toFixed(1)+' '+D(x).toFixed(3);
+  $('#gp').innerHTML=plot({xr:[-2,12],yr:[0,1],nx:7,under:[hist(R,'#2b8a3e'),hist(F,'#e8590c'),(X,Y)=>`<path d="${dc.replace(/([ML])([\d.-]+) ([\d.-]+)/g,(q,c,x,y)=>c+X(+x).toFixed(1)+' '+Y(+y).toFixed(1))}" fill="none" stroke="#1971c2" stroke-width="3"/>`]})+`<p style="text-align:center;font-size:14px"><span style="color:#2b8a3e">■</span> حقيقي &nbsp; <span style="color:#e8590c">■</span> من صنع المولّد &nbsp; <span style="color:#1971c2">━</span> رأي المميّز</p>`;
+  const acc=(R.filter(x=>D(x)>.5).length+F.filter(x=>D(x)<.5).length)/600;$('#gi').innerHTML=`الجولات ${step} · دقة المميّز في كشف التزييف: <b>${(acc*100).toFixed(0)}%</b> ${acc<.65&&Math.abs(mu-6)<.5?'(صار يخمّن!)':''}`;
+  if(Math.abs(mu-6)<.5&&acc<.65&&!fd){fd=true;say(m,'g','نجحتِ! المميّز صار <b>يخمّن</b> لأن ما يصنعه المولّد صار يشبه الحقيقي. بهذه الطريقة تصنع GAN صور وجوه لأشخاص <b>غير موجودين أصلًا</b>. ومن مشاكلها: أن المولّد أحيانًا يكرر شكلًا واحدًا فقط، واسم هذه المشكلة <b>انهيار النمط</b>.');done()}};
+ const train=()=>{for(let k=0;k<20;k++){const F=Z.map(z=>mu+sd*z),g=[0,0,0];[...R.map(x=>[x,1]),...F.map(x=>[x,0])].forEach(([x,t])=>{const e=D(x)-t,u=x-5;g[0]+=e;g[1]+=e*u;g[2]+=e*u*u});d=d.map((v,i)=>v-.02*g[i]/600*(i===2?.2:1));
+   const obj=(a,b)=>Z.reduce((s,z)=>s+Math.log(D(a+b*z)+1e-9),0)/Z.length,h=1e-3;mu+=.6*(obj(mu+h,sd)-obj(mu-h,sd))/(2*h);sd=Math.max(.2,sd+.3*(obj(mu,sd+h)-obj(mu,sd-h))/(2*h));step++}draw()};
+ $('#gs').onclick=train;$('#gr').onclick=()=>{mu=1;sd=2;d=[0,0,0];step=0;m.className='msg';draw()};draw()}
+
+const D5={id:'rnn',title:'الشبكات العصبية المتكررة',sub:'الفصل الخامس: هيكل RNN وأنواع معمارياتها، توليد النص، LSTM وبواباتها، تحليل العاطفة، والتصنيف متعدد العلامات',color:'#c2255c',soft:'light-dark(#fde8ef,#3a1424)',
+ art:ARTD('#fde3ec',`${[0,1,2,3].map(i=>`<rect x="${30+i*65}" y="55" width="45" height="40" rx="10" fill="#c2255c"/>${i<3?`<path d="M${75+i*65} 75h20" stroke="#c2255c" stroke-width="4"/>`:''}<path d="M${52+i*65} 55v-15h-14" fill="none" stroke="#f59f00" stroke-width="3"/>`).join('')}`),
+ stages:[
+ {n:'التنبؤ بالتسلسل',g:'تفهمين لماذا نحتاج ذاكرة للتعامل مع الجمل.',b:[
+  ['لوحة مفاتيح الجوال',simNext,'w'],
+  ['هيكل RNN',T(`${EX('وأنتِ تقرئين قصة، ما تنسين ما قرأتِه قبل قليل. تقرئين كلمة، فيتحدّث ما في ذهنك عن القصة، ثم الكلمة التالية… وهكذا.')} ${NM('<b>الشبكة المتكررة RNN</b> تفعل الشيء نفسه: تقرأ الجملة <b>كلمة بعد كلمة</b>، ومعها «دفتر ملخص» صغير تحدّثه بعد كل كلمة. هذا الدفتر اسمه <b>الحالة المخفية</b>.')} <p class="mini">للاطلاع (من الملزمة): الملخص الجديد = الكلمة الجديدة + الملخص القديم: <span dir="ltr">hₜ = tanh(W·xₜ + U·hₜ₋₁ + b)</span></p>`)],
+  ['أنواع المعماريات',MATCH('طابقي المعمارية بمثالها:',[['واحد إلى متعدد','صورة واحدة ← جملة تصفها (وصف الصور)'],['متعدد إلى واحد','مراجعة كاملة ← إيجابية أو سلبية (تحليل العاطفة)'],['متعدد إلى متعدد','جملة عربية ← جملة إنجليزية (ترجمة)'],['واحد إلى واحد','شبكة أمامية عادية: مدخل ← مخرج']])]]},
+ {n:'LSTM والذاكرة الطويلة',g:'تكتشفين لماذا LSTM تتذكر أطول من RNN البسيطة.',b:[
+  ['هل تتذكر «نورة»؟',simMem,'w'],
+  ['البوابات الثلاث',MATCH('LSTM تتحكم في دفترها بثلاث «بوابات». طابقي كل بوابة بعملها:',[['بوابة النسيان Forget','ممحاة: ماذا نمحو من الملخص القديم؟'],['بوابة الإدخال Input','قلم: ماذا نضيف من الكلمة الجديدة؟'],['بوابة الإخراج Output','ماذا نقرأ بصوت عالٍ من الملخص الآن؟']])],
+  ['تطبيقات LSTM',MCQS([['في تحليل العاطفة مع LSTM، قوتها الحقيقية في:',['رصد التبعيات طويلة المدى مثل «لم يكن الطعام سيئًا أبدًا، بل…»','رسم الصور','حساب المتوسط'],0],['في توليد النص، تُدرَّب LSTM على:',['توقع الحرف أو الكلمة التالية من التسلسل السابق','تصنيف الصور','ضغط الملفات'],0]])],
+  BACK('مصنف المراجعات في مختبر معالجة اللغة الطبيعية استخدم حقيبة الكلمات التي تتجاهل الترتيب، فاحتاج حيلة «not good». LSTM تقرأ الكلمات بترتيبها فتفهم النفي من السياق.',C.nlp)]},
+ {n:'تصنيف متعدد العلامات',g:'تفرّقين بين «إجابة واحدة» و«كل ما ينطبق».',b:[
+  ['وسوم المقال',simML,'w'],
+  ['كود الملزمة',T(PRE(`model = Sequential([
+    Embedding(input_dim=10000, output_dim=128),
+    LSTM(64),
+    Dense(num_labels, activation='sigmoid')     # لا softmax
+])
+model.compile(loss='binary_crossentropy', optimizer='adam')`)+'<p>كيف تقرئين الكود؟ ثلاث طبقات بالترتيب:<br>① <b>Embedding</b>: تحوّل كل كلمة إلى أرقام تمثل معناها.<br>② <b>LSTM</b>: تقرأ الكلمات بالترتيب وتتذكر.<br>③ <b>Dense + sigmoid</b>: تعطي نسبة لكل وسم.<br>هذا الكود يعمل في Colab.</p>')]]}]};
+
+const D6={id:'gan',title:'شبكات الخصومة التوليدية GAN',sub:'الفصل السادس: النموذج المولّد، المولّد والمميّز، التدريب بالخصومة، تحديات التدريب، وتوليد أرقام بخط اليد',color:'#0c8599',soft:'light-dark(#e3f6f8,#0f2c31)',
+ art:ARTD('#dff5f7',`<circle cx="80" cy="75" r="38" fill="#e8590c"/><text x="80" y="85" text-anchor="middle" font-size="30">🎨</text><circle cx="220" cy="75" r="38" fill="#1971c2"/><text x="220" y="85" text-anchor="middle" font-size="30">🔍</text><path d="M125 65h50M175 85h-50" stroke="#0c8599" stroke-width="5"/>`),
+ stages:[
+ {n:'المزوّرة والمحققة',g:'تشاهدين شبكتين تتنافسان حتى يتقن المولّد الصنعة.',b:[
+  ['الرسّامة والخبيرة',simGAN,'w'],
+  ['من يفعل ماذا؟',MATCH('طابقي:',[['المولّد Generator','الرسّامة: يصنع عينة جديدة من بداية عشوائية'],['المميّز Discriminator','الخبيرة: يحكم هل العينة حقيقية (1) أم مزيفة (0)'],['التدريب بالخصومة','يتدربان بالتناوب: كل منهما يحاول هزيمة الآخر'],['انهيار النمط Mode Collapse','المولّد يجد شكلًا واحدًا يخدع المميّز فيكرره دائمًا']])]]},
+ {n:'تطبيق الملزمة وأخلاقياته',g:'تفهمين تطبيق توليد أرقام MNIST وتناقشين التزييف العميق.',b:[
+  ['معمارية الملزمة',MCQS([['في تطبيق الملزمة تستخدم الطبقات المخفية LeakyReLU، والإخراج في المميّز:',['sigmoid (احتمال أن الصورة حقيقية)','softmax لعشرة أصناف','ReLU'],0],['لماذا تنصح الملزمة بـ Colab أو Kaggle للتدريب؟',['لأن تدريب GAN لآلاف الدورات يحتاج GPU','لأنهما يرسمان الأرقام يدويًا','لأن بايثون لا تعمل على الحاسوب الشخصي'],0]])],
+  FIX('«النماذج المولدة… تندرج طرق مثل شبكات متجهات الدعم والشبكات العصبية وأشجار القرار في هذه الفئة» (ملزمة تعلم الآلة)','GAN مثال صحيح على النموذج التوليدي، أما SVM وأشجار القرار فنماذج <b>تمييزية</b>. والمميّز داخل GAN نفسه نموذج تمييزي يعاون المولّد','تذكير يربط تصحيح الربع الخامس بهذا الفصل.'),
+  ['التزييف العميق',MCQS([['وصلكِ مقطع صوتي «للمديرة» تطلب تحويل مبلغ عاجل. التصرف الصحيح:',['التحقق عبر قناة رسمية مستقلة قبل أي إجراء، فقد يكون مولَّدًا بالذكاء الاصطناعي','التحويل فورًا','نشر المقطع'],0],['من الاستخدامات النافعة لـ GAN:',['توليد صور طبية صناعية لتدريب النماذج دون كشف خصوصية المرضى','انتحال شخصيات حقيقية','تزوير المستندات'],0]])],
+  SIDE('مخاطر التزييف العميق ومبادئ أخلاقيات الذكاء الاصطناعي في مقرر الموضوعات المختارة (هذا الربع).',C.sel),
+  ['اختبار المختبر',QUIZ([['«العميق» في التعلم العميق يعني:',['كثرة الطبقات','صعوبة الفكرة','كثرة البيانات فقط'],0],['البيرسبترون وحده لا يحل XOR لأن:',['XOR غير قابلة للفصل بخط واحد','الأوزان قليلة','دالة الخطوة بطيئة'],0],['معدل التعلم الكبير جدًا يسبب:',['التباعد والتأرجح','تدريبًا أبطأ فقط','دقة 100%'],0],['دالة التنشيط الشائعة في الطبقات المخفية:',['ReLU','Step','softmax'],0],['طبقة Max Pooling:',['تلخص كل مربع بأكبر قيمة','تضيف أوزانًا','تحول الصورة إلى نص'],0],['حجم الإخراج لصورة 28 ونواة 3 بلا حشو وخطوة 1:',['26','28','25'],0],['LSTM تعالج مشكلة:',['تلاشي الذاكرة في التسلسلات الطويلة','الألوان','الحشو'],0],['في GAN، المميّز:',['يصنف العينة حقيقية أم مزيفة','يولد الصور','يحذف البيانات'],0]])]]}]};
+
+const LAB={key:'q7-dl-v1',title:'مختبر التعلم العميق',course:'التعلم العميق',quarter:'الربع السابع',
+ heroP:'ست مهمات تفهمين فيها كيف «تفكر» الشبكات العصبية، بأمثلة من حياتك: تعلّمين عصبونًا شرط الحضور، وتكتشفين لماذا خط واحد لا يكفي، وتنزلين جبل الخطأ في الضباب، وتمررين عدسة على صورة، وتتابعين ذاكرة «نورة»، وتشاهدين رسّامة تتعلم التقليد أمام خبيرة.',
+ chips:['ملعب شبكة عصبية حي','انتشار خلفي بـ NumPy','الالتفاف والتجميع خطوة خطوة','RNN وLSTM وGAN'],
+ certTitle:'شهادة إتمام مختبر التعلم العميق',certText:'أتمّت مهمات المختبر الست: مدخل التعلم العميق وأطره، والشبكات أمامية التغذية، وتدريب الشبكات ومشكلاتها، والشبكات الالتفافية، والشبكات المتكررة، وشبكات الخصومة التوليدية.',
+ footNote:'المحتوى مأخوذ من ملزمة مقرر التعلم العميق، مع تنبيهات «تدقيق علمي». مكتبات TensorFlow وKeras لا تعمل داخل المتصفح، لذلك نُفذت الشبكات بـ NumPy والمحاكيات، وتطبيق أسعار المنازل يعمل على ملف الملزمة housepricedata.csv بمكتبة minikeras التي تحاكي واجهة Keras بـ NumPy. نموذج اقتراح الكلمات وGAN المصغّرة توضيحيان.',
+ heroArt:`<g transform="translate(40 40) scale(1.5)">${NETART('rgba(255,255,255,.95)','rgba(255,255,255,.55)')}</g>`,
+ missions:[D1,D2,D3,D4,D5,D6]};
+
+/* ===== shared lab engine: shell, routing, progress ===== */
+const TRAINER='صافية محمد القرني';
+let store={name:'',done:{}};
+try{const s=JSON.parse(localStorage.getItem(LAB.key)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(LAB.key,JSON.stringify(store))}catch(e){}};
+let teacher=false,cur=null,stage=0;
+const norm=b=>Array.isArray(b)?{t:b[0],fn:b[1],wide:b[2]==='w'}:b;
+const MS=LAB.missions;
+const doneOf=id=>store.done[id]||[];
+const QN=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
+
+function shell(){
+ document.title=LAB.title;
+ $('#series').innerHTML=`<span><b>دبلوم الذكاء الاصطناعي</b> · مختبرات افتراضية متصلة</span><span>${LAB.quarter} · <b>إعداد المدربة: ${TRAINER}</b></span>`;
+ $('#ht').textContent=LAB.title;$('#hp').innerHTML=LAB.heroP;
+ $('#hchips').innerHTML=LAB.chips.map(c=>`<span>${c}</span>`).join('');
+ $('#heroart').innerHTML=LAB.heroArt;
+ $('#by').innerHTML=`مختبر مقرر «${LAB.course}» · ${LAB.quarter} من ثمانية أرباع · تصميم وإعداد المدربة <b>${TRAINER}</b>`;
+ $('#certh').textContent=LAB.certTitle;$('#certt').innerHTML=LAB.certText;$('#trainer').textContent=TRAINER;
+ $('#footnote').textContent=LAB.footNote;
+ /* link map from missions */
+ const L={back:[],side:[],next:[]};MS.forEach((m,mi)=>m.stages.forEach(s=>s.b.map(norm).forEach(b=>{if(b.link)L[b.link.kind].push({...b.link,m:m.title,mi})})));
+ const col=(k,h,empty)=>`<div class="card mapcol"><h3>${ICO[k]} ${h}</h3><ul>${L[k].length?L[k].map(x=>`<li>${x.text.replace(/<[^>]+>/g,'').slice(0,150)}${x.text.length>150?'…':''}<small>${x.src} ← من مهمة «${esc(x.m)}»</small></li>`).join(''):`<li>${empty}</li>`}</ul></div>`;
+ $('#map').innerHTML=col('back','تذكّري: مما سبق',LAB.noBack||'هذه بداية الرحلة؛ لا مقررات قبلها. كل ما سيأتي يُبنى على ما هنا.')+col('side','في الربع نفسه','—')+col('next','نلتقي به لاحقًا','—');
+}
+function homeRender(){
+ $('#mlist').innerHTML=MS.map((m,i)=>{const n=doneOf(m.id).length,tot=m.stages.length;return `<button class="ms" data-k="${m.id}" style="--pc:${m.color}"><span class="num">المهمة ${i+1}</span>${n>=tot?'<span class="ok">✓ مكتملة</span>':''}${m.art}<div class="tx"><h3>${m.title}</h3><p>${m.sub}</p><div class="bar"><i style="width:${n/tot*100}%"></i></div><p style="margin-top:6px;font-size:13px">${n?`${n} من ${tot} مراحل`:'ابدئي من هنا'}</p></div></button>`}).join('');
+ $$('.ms').forEach(b=>b.onclick=()=>openMission(b.dataset.k));
+ const all=MS.every(m=>doneOf(m.id).length>=m.stages.length);
+ $('#cert').classList.toggle('show',all);$('#certname').textContent=store.name||'المتدربة';
+ $('#certb').innerHTML=MS.map(m=>`<span class="tag" style="background:${m.color};color:#fff;padding:6px 14px">${m.title}</span>`).join('');
+ const d=new Date();$('#certdate').textContent=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+ $('#nm').value=store.name||'';
+ const tot=MS.reduce((a,m)=>a+m.stages.length,0),got=MS.reduce((a,m)=>a+Math.min(doneOf(m.id).length,m.stages.length),0);
+ $('#overall').innerHTML=`<span class="pill">تقدّمك: ${got} من ${tot} مرحلة</span>`;
+}
+function setPC(c,s){const m=$('#mission');m.style.setProperty('--pc',c);m.style.setProperty('--pcs',s)}
+function openMission(k){const m=MS.find(x=>x.id===k);if(!m)return;cur=m;setPC(m.color,m.soft);$('#mt').textContent=m.title;$('#msub').textContent=m.sub;
+ $('#home').style.display='none';$('#home-top').style.display='none';$('#mission').style.display='block';
+ stage=Math.min(doneOf(k).length,m.stages.length-1);if(location.hash.slice(1)!==k)location.hash=k;go(stage)}
+const maxOpen=()=>teacher?cur.stages.length-1:Math.min(doneOf(cur.id).length,cur.stages.length-1);
+function drawSteps(){const d=doneOf(cur.id);$('#steps').innerHTML=cur.stages.map((s,i)=>`<button class="${i===stage?'on':''} ${d.includes(i)?'ok':''}" ${i>maxOpen()?'disabled':''} data-i="${i}"><b>${d.includes(i)?'✓':i+1}</b>${s.n}</button>`).join('');
+ $$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.i));const on=$('#steps .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function complete(i){const d=store.done[cur.id]=store.done[cur.id]||[];if(!d.includes(i)){d.push(i);save();confetti();toast(i<cur.stages.length-1?'أحسنتِ! فُتحت المرحلة التالية':'ما شاء الله! أنجزتِ المهمة كاملة')}drawSteps();const n=$('#nextb');if(n)n.disabled=false}
+function clean(){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[]}
+function go(i){clean();stage=i;drawSteps();const s=cur.stages[i],last=i===cur.stages.length-1;
+ $('#stage').innerHTML=`<h2>${i+1}. ${s.n}</h2><div class="goal"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><div><b>هدف المرحلة:</b> ${s.g}</div></div><p class="sprog" id="sp"></p><div class="blocks" id="bk"></div>
+ <div class="nav"><button id="prevb" ${i===0?'disabled':''}>→ السابقة</button>${!last?`<button class="btn" id="nextb" ${doneOf(cur.id).includes(i)||teacher?'':'disabled'}>التالية ←</button>`:`<button class="btn" id="homeb">العودة إلى المهمات</button>`}</div>`;
+ $('#prevb').onclick=()=>go(i-1);if($('#nextb'))$('#nextb').onclick=()=>go(i+1);if($('#homeb'))$('#homeb').onclick=goHome;
+ const bs=s.b.map(norm),got=new Set(),need=bs.filter(b=>!b.plain).length||0;
+ const upd=()=>{const n=[...got].filter(j=>!bs[j].plain).length;$('#sp').textContent=need?(n>=need?'اكتملت أنشطة المرحلة ✓':`أنجزتِ ${n} من ${need} أنشطة`):'';if(n>=need)complete(i)};
+ bs.forEach((b,j)=>{const c=document.createElement('div');c.className=(b.plain?'':'card blk')+(b.wide?' w':'');
+  c.innerHTML=b.plain?'<div class="bb"></div>':`<h3>${b.t}<span class="tick">✓ تم</span></h3><div class="bb"></div>`;$('#bk').appendChild(c);
+  try{b.fn(c.querySelector('.bb'),()=>{if(got.has(j))return;got.add(j);if(!b.plain)c.classList.add('done');upd()})}catch(e){console.error(e);c.querySelector('.bb').textContent='تعذّر تحميل هذا النشاط.';got.add(j)}});
+ upd();window.scrollTo({top:0,behavior:'smooth'})}
+function goHome(){clean();cur=null;$('#mission').style.display='none';$('#home').style.display='';$('#home-top').style.display='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}homeRender();window.scrollTo(0,0)}
+$('#back').onclick=goHome;
+shell();homeRender();
+$('#go').onclick=()=>{store.name=$('#nm').value.trim();save();homeRender();toast(store.name?`أهلًا ${store.name}! اختاري مهمتك الأولى`:'اختاري مهمتك الأولى');$('#home').scrollIntoView({behavior:'smooth'})};
+$('#nm').onchange=()=>{store.name=$('#nm').value.trim();save();$('#certname').textContent=store.name||'المتدربة'};
+$('#tmode').onchange=e=>{teacher=e.target.checked;if(cur)drawSteps()};
+const route=()=>{const h=location.hash.slice(1);if(MS.find(m=>m.id===h))openMission(h)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h&&cur)goHome();else if(!cur||h!==cur.id)route()});
+route();
+
+}
+</script>
+</body>
+</html>

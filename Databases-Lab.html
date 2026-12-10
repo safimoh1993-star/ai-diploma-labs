@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر أساسيات قواعد البيانات</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0f6f8,#0b161a);--ink:light-dark(#11262e,#e3eff3);--soft:light-dark(#52707b,#9db7c1);--card:light-dark(#fff,#122127);--line:light-dark(#d0e3ea,#23404a);--main:#00758f;--acc:#f29111;--good:#2b8a3e;--bad:#e5484d;--hero:linear-gradient(160deg,#00475a,#00758f 60%,#0a8fae);--strip:#003747;--pc:var(--main);--pcs:light-dark(#dff0f5,#12303a);--fill:light-dark(#fff,#162a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}h4{font-size:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);font-weight:700}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.06)}
+svg{direction:ltr}svg text{font-family:Tajawal,sans-serif}
+select{background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:2px 8px}
+input[type=text],input[type=number],textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pc);height:36px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* series strip */
+.series{background:var(--strip);color:#fff;font-size:14px;padding:6px max(5vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+.series b{font-weight:700}
+/* hero */
+.top{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero p{font-size:18px;max-width:58ch;opacity:.95}
+.hero .fig{position:relative;min-height:330px}.hero .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.namebox input{flex:1 1 220px;min-height:48px;border-radius:14px;border:0;padding:8px 14px;font-size:17px;background:#fff;color:#1b1b2b}
+.chipline{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chipline span{background:rgba(255,255,255,.16);padding:4px 12px;border-radius:30px;font-size:14px}
+.by{margin-top:14px;font-size:15px;opacity:.9}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .fig{min-height:240px;order:-1}}
+.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+/* home */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.ms{position:relative;text-align:start;padding:0;overflow:hidden;border-radius:24px;background:var(--card);box-shadow:0 2px 0 var(--line),0 12px 28px rgba(0,0,0,.08)}
+.ms .art{height:150px;display:block;width:100%}
+.ms .tx{padding:14px 18px 18px}.ms h3{margin:0 0 4px}.ms p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--pc);border-radius:9px;transition:width .5s}
+.ms .num{position:absolute;top:12px;inset-inline-start:12px;background:#fff;color:#1b1b2b;font-weight:800;border-radius:30px;padding:2px 12px;font-size:14px}
+.ms .ok{position:absolute;top:12px;inset-inline-end:12px;background:var(--good);color:#fff;font-weight:800;border-radius:30px;padding:2px 10px;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.mapcol h3{display:flex;gap:8px;align-items:center}
+.mapcol ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mapcol li{border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;background:var(--pcs)}
+.mapcol li small{display:block;color:var(--soft);font-size:13px}
+.cert{margin-top:26px;display:none;text-align:center;border:3px dashed var(--acc);background:var(--card)}
+.cert.show{display:block}.cert .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cert .who{font-family:"Baloo Bhaijaan 2";font-size:clamp(30px,5vw,46px);color:var(--main)}
+.cert .sig{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--soft);font-size:15px}
+.cert .sig b{display:block;color:var(--ink);font-size:18px;font-family:"Baloo Bhaijaan 2"}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:22px}
+.foot label{display:flex;gap:8px;align-items:center}
+/* mission */
+#mission{display:none}
+.mhead{background:var(--pc);color:#fff}
+.mhead .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mhead .back{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.mhead p{margin:0;opacity:.92}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scroll-snap-type:x proximity}
+.steps button{flex:none;font-size:15px;display:flex;gap:8px;align-items:center;scroll-snap-align:start}
+.steps button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+.steps button.on{background:var(--pc);color:#fff;box-shadow:none}.steps button.on b{background:rgba(255,255,255,.3)}
+.steps button.ok b{background:var(--good);color:#fff}
+.stage{max-width:1240px;margin:auto}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--pcs);border-radius:16px;padding:12px 16px;margin:0 0 18px}
+.goal svg{flex:none;margin-top:4px}
+.sprog{font-weight:700;color:var(--pc);font-size:15px;margin:-8px 0 14px}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.blocks>.w{grid-column:1/-1}
+@media(max-width:860px){.blocks{grid-template-columns:1fr}}
+.blk{position:relative}.blk.done{box-shadow:0 0 0 3px var(--good) inset,0 10px 30px rgba(0,0,0,.05)}
+.blk>h3{display:flex;gap:8px;align-items:center}
+.blk>h3 .tick{margin-inline-start:auto;font-size:13px;background:var(--good);color:#fff;border-radius:20px;padding:0 10px;display:none}
+.blk.done>h3 .tick{display:inline-block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+/* callouts */
+.lnk{border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;border:2px solid}
+.lnk svg{flex:none;margin-top:3px}
+.lnk .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px}
+.lnk .src{display:inline-block;font-size:13px;border-radius:20px;padding:1px 10px;margin-inline-start:6px;font-family:Tajawal;font-weight:700}
+.lnk p{margin:4px 0 0}
+.lnk.back{background:light-dark(#eef4ff,#152039);border-color:light-dark(#b9ccf7,#2c4277)}.lnk.back .src{background:#3866d6;color:#fff}
+.lnk.next{background:light-dark(#fff5e6,#33260f);border-color:light-dark(#f4cf91,#6b4b14)}.lnk.next .src{background:#c97800;color:#fff}
+.lnk.side{background:light-dark(#eefaf3,#12301f);border-color:light-dark(#a9dfbf,#24593a)}.lnk.side .src{background:#23864a;color:#fff}
+.fix{border-radius:18px;padding:14px 16px;background:light-dark(#fff0f3,#3a1820);border:2px dashed light-dark(#ef9aab,#8a3446)}
+.fix .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px;color:light-dark(#b0213f,#ff9db1)}
+.fix .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+@media(max-width:600px){.fix .row{grid-template-columns:1fr}}
+.fix .row div{border-radius:12px;padding:8px 10px;background:var(--card);font-size:15.5px}
+.fix .row small{display:block;font-weight:700;color:var(--soft);font-size:13px}
+.fix p{margin:4px 0 0;font-size:15px}
+/* interaction pieces */
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.opts.col{flex-direction:column}.opts.col button{text-align:start}
+.good{background:var(--good)!important;color:#fff!important;box-shadow:none!important}
+.bad{background:var(--bad)!important;color:#fff!important;box-shadow:none!important;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{border-radius:14px;padding:10px 14px;margin-top:10px;display:none}
+.msg.show{display:block}.msg.g{background:light-dark(#e3f6e8,#173a24)}.msg.b{background:light-dark(#ffe9e5,#43201b)}.msg.i{background:var(--pcs)}
+.tag{display:inline-block;background:var(--pcs);border-radius:30px;padding:2px 10px;font-size:14px;margin:2px}
+.prog{font-weight:700;color:var(--pc)}
+.big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,4vw,36px);font-weight:500;direction:ltr;display:inline-block}
+.ctrl{display:grid;gap:4px;margin:10px 0}.ctrl label{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.pc{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:6px}
+.pc.done{box-shadow:0 0 0 3px var(--good) inset}
+.pc h4{margin:0;font-size:16.5px}.pc p{margin:0;font-size:14.5px;line-height:1.55;color:var(--soft)}
+.pc .cats{display:flex;flex-wrap:wrap;gap:6px}
+.pc .cats button{font-size:13.5px;min-height:38px;padding:4px 10px;border-radius:10px;flex:1 1 auto}
+.seq{display:flex;flex-wrap:wrap;gap:8px}
+.seq button.used{background:var(--good);color:#fff;box-shadow:none;opacity:.85}
+ol.built{padding-inline-start:22px;margin:6px 0}ol.built li{padding:2px 0}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+table.t th{background:var(--pcs)}
+td.n,th.n{font-family:"JetBrains Mono";direction:ltr;text-align:center}
+.scroll{overflow-x:auto}
+.code{font-family:"JetBrains Mono",ui-monospace,monospace;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 0;font-size:14px;line-height:1.9;overflow-x:auto;direction:ltr;text-align:left}
+.code .ln{padding:0 14px;white-space:pre;cursor:pointer;border-inline-start:4px solid transparent}
+.code .ln:hover{background:#1e3240}.code .ln.sel{background:#22404f;border-color:var(--acc)}
+.code .ln.on{background:#24503a;border-color:#5be08a}
+.code select{background:#2b4a55;color:#fff;border:1px solid #57818c;border-radius:6px;font:inherit;font-size:13.5px;padding:0 2px;min-height:28px}
+.code select.ok{background:#2e7d4f;border-color:#5be08a}.code select.no{background:#9b3a30}
+.kw{color:#ffcf6b}.cm{color:#8fb3ad}.st{color:#a6e3a1}.nu{color:#ffa07a}
+.console{background:#0e1a20;color:#9ff5d6;border-radius:14px;padding:10px 12px;min-height:110px;max-height:220px;overflow:auto;font-size:13.5px;line-height:1.6;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;white-space:pre-wrap}
+.qz .q{font-weight:700;font-size:18px}
+.qz .opts button{width:100%;text-align:start}
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.celebrate i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--good);color:#fff;padding:10px 22px;border-radius:30px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{font-family:"JetBrains Mono";direction:ltr}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:3px 12px;background:var(--pcs);font-weight:700;font-size:14px}
+.hl{background:light-dark(#fff3b0,#5a4b00);border-radius:4px;padding:0 3px}
+/* simulator helpers */
+.tr-fade{animation:trf .7s ease}.tr-push{animation:trp .6s ease}.tr-wipe{animation:trw .7s ease}
+@keyframes trf{from{opacity:0}}@keyframes trp{from{transform:translateX(-60%);opacity:.2}}@keyframes trw{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.pan{animation:pan .5s ease both}@keyframes pan{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.mgrid,.pgrid{grid-template-columns:1fr!important}}
+.tests li,.pc{line-height:1.5}
+.ex{background:light-dark(#fff7e0,#2b2412);border:1px solid light-dark(#ffe08a,#5c4a17);border-radius:14px;padding:10px 14px;margin:4px 0 12px;line-height:1.95}
+.ex .exi{display:inline-block;font-weight:700;font-size:13.5px;background:light-dark(#ffe8a3,#4a3b12);color:light-dark(#7a5300,#ffd66b);border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.ex p{margin:4px 0}
+.nm{display:block;margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:var(--pcs);border-inline-start:4px solid var(--pc)}
+.how{counter-reset:h;list-style:none;padding:0;margin:8px 0 4px}
+.how li{position:relative;padding-inline-start:36px;margin:7px 0;line-height:1.85}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;inset-inline-start:0;top:2px;width:25px;height:25px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.how .hh{display:block;font-weight:700;margin:0 0 2px}
+.mini{font-size:14px;color:var(--soft)}
+code[dir=ltr],span[dir=ltr],b[dir=ltr]{unicode-bidi:isolate;display:inline-block}
+.hubfab{position:fixed;bottom:16px;inset-inline-end:16px;z-index:70;display:inline-flex;align-items:center;gap:6px;background:#1b1450;color:#fff!important;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35)}.hubfab:hover{transform:translateY(-2px)}.hubfab:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media print{.hubfab{display:none}}body{padding-bottom:72px}
+
+</style>
+</head>
+<body>
+<a class="hubfab" href="../index.html" aria-label="العودة إلى الصفحة الرئيسية لمختبرات الدبلوم"><span aria-hidden="true">🏠</span> الرئيسية</a>
+<div class="series" id="series"></div>
+<header class="top band" id="home-top">
+ <div class="wrap hero">
+  <div>
+   <h1 id="ht">مختبر أساسيات قواعد البيانات</h1>
+   <p id="hp"></p>
+   <div class="namebox"><input id="nm" placeholder="اكتبي اسمك ليظهر في شهادتك" maxlength="40" aria-label="اسم المتدربة"><button class="btn" id="go" style="--pc:#ffffff;color:#1b1b2b">ابدئي الرحلة</button></div>
+   <div class="chipline" id="hchips"></div>
+   <p class="by" id="by"></p>
+  </div>
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 520 340" id="heroart"></svg></div>
+ </div>
+</header>
+<main id="home" class="band"><div class="wrap">
+ <div class="row2" style="justify-content:space-between"><h2 style="margin:0">اختاري مهمتك</h2><span id="overall"></span></div>
+ <div class="missions" id="mlist" style="margin-top:16px"></div>
+ <h2 style="margin-top:36px">خريطة الربط بمقررات الدبلوم</h2>
+ <p style="margin:0;color:var(--soft)">كل فكرة في هذا المختبر لها جذور أو امتداد في مقرر آخر. هذه الخريطة تجمع كل التنبيهات المنثورة في المهمات.</p>
+ <div class="mapgrid" id="map"></div>
+ <div class="card cert" id="cert">
+  <h2 id="certh"></h2>
+  <p>يشهد هذا المختبر بأن</p>
+  <div class="who" id="certname">المتدربة</div>
+  <p id="certt"></p>
+  <div class="badges" id="certb"></div>
+  <div class="sig"><div>المدربة<b id="trainer"></b></div><div>التاريخ<b class="mono" id="certdate"></b></div></div>
+ </div>
+ <div class="foot"><span id="footnote"></span>
+  <label><input type="checkbox" id="tmode"> وضع المدربة: فتح كل المراحل</label></div>
+</div></main>
+<section id="mission">
+ <div class="mhead band" style="padding-block:20px"><div class="wrap row">
+  <button class="back" id="back">← المهمات</button>
+  <div><h2 id="mt" style="margin:0"></h2><p id="msub"></p></div>
+ </div></div>
+ <nav class="steps" id="steps" aria-label="مراحل المهمة"></nav>
+ <div class="band"><div class="stage" id="stage"></div></div>
+</section>
+<div class="celebrate" id="conf"></div><div class="toast" id="toast"></div>
+<style>.pyed{width:100%;font:14px/1.8 "JetBrains Mono",monospace;direction:ltr;text-align:left;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 14px;border:2px solid transparent;resize:vertical;tab-size:4}
+.pyed:focus{outline:none;border-color:var(--acc)}
+.stdin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}.stdin input{flex:1;min-width:180px;direction:ltr}
+.term{background:#012456;border-radius:14px;overflow:hidden;direction:ltr;text-align:left;font:13.5px/1.6 "JetBrains Mono",monospace;color:#eef3ff;cursor:text}
+.term .tbar{display:flex;gap:6px;align-items:center;background:#0b1a3a;padding:7px 12px}.term .tbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tbar i+i{background:#febc2e}.term .tbar i+i+i{background:#28c840}.term .tbar span{margin-left:8px;font-size:12px;color:#aebddc;font-family:Tajawal,sans-serif}
+.term .tout{margin:0;padding:10px 12px 0;white-space:pre-wrap;max-height:260px;overflow:auto;min-height:60px}
+.term .tin{display:flex;gap:6px;padding:2px 12px 12px;align-items:center}.term .tp{white-space:nowrap;color:#ffe08a}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;min-height:30px;padding:0}
+.grid28{display:grid;gap:1px;background:var(--line);direction:ltr;touch-action:none;user-select:none;border-radius:8px;overflow:hidden}
+.grid28 i{aspect-ratio:1;background:var(--card)}.grid28 i.on{background:var(--ink)}
+.idx{display:flex;gap:2px;direction:ltr;overflow-x:auto;padding-bottom:6px}.idx div{flex:none;width:32px;text-align:center;font-family:"JetBrains Mono",monospace}
+.idx b{display:block;border:2px solid var(--line);border-radius:8px;padding:4px 0;font-size:17px;background:var(--card)}.idx b.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+.idx small{display:block;font-size:11.5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}.chips span{background:var(--pcs);border-radius:10px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:auto}.xo button{aspect-ratio:1;font-size:44px;font-weight:800;border-radius:16px;position:relative;padding:0}
+.xo button small{position:absolute;bottom:4px;inset-inline:0;font-size:12px;color:var(--soft);font-weight:700}
+.envt td{text-align:center}.envt button{min-height:34px;padding:2px 10px;font-size:13px}.envt button.sel{background:var(--pc);color:#fff;border-color:var(--pc)}
+mark.rx{background:#ffd43b;color:#1b1b2b;border-radius:4px;padding:0 1px}
+.flowblk{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;transition:.25s;opacity:.45}
+.flowblk.on{opacity:1;border-color:var(--good);background:light-dark(#e6f7ee,#11301f)}.flowblk.skip{opacity:.3;text-decoration:line-through}
+.xlw{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.xlbar{display:flex;gap:6px;align-items:center;padding:6px;background:var(--pcs);direction:ltr}
+.xlnm{min-width:52px;text-align:center;font:700 14px "JetBrains Mono",monospace;background:var(--card);border-radius:8px;padding:6px}
+.fx{font-style:italic;font-weight:800;color:var(--soft)}.xlf{flex:1;direction:ltr;font:15px "JetBrains Mono",monospace;min-height:38px}
+table.xl{border-collapse:collapse;direction:ltr;font-size:14px;width:100%}
+.xl th{background:var(--pcs);color:var(--soft);font-weight:700;padding:3px 6px;border:1px solid var(--line);min-width:30px}
+.xl td{border:1px solid var(--line);padding:4px 8px;min-width:74px;height:32px;cursor:cell;white-space:nowrap;text-align:right;unicode-bidi:plaintext}
+.xl td.nm{text-align:right;font-family:"JetBrains Mono",monospace}.xl td.sel{outline:3px solid var(--pc);outline-offset:-3px;background:light-dark(#eef7f1,#16301f)}
+.xl td.er{color:var(--bad);font-weight:800}.xl td.b{font-weight:800;background:light-dark(#f2f5f3,#1b2a22)}.xl td.cf{background:#ffe066;color:#1b1b2b}
+.xlact{padding:6px;border-top:1px solid var(--line)}.xltasks li{margin:4px 0}.xltasks li.ok{color:var(--good);font-weight:700}.xltasks li.ok::after{content:" ✓"}
+.doc{background:#fff;color:#1b1b2b;border-radius:10px;padding:22px 26px;box-shadow:0 2px 14px rgba(0,0,0,.12);line-height:1.9;min-height:120px}
+.doc .sp{text-decoration:underline wavy #e03131;text-underline-offset:4px;cursor:pointer}.doc .fld{background:#e7f5ff;border:1px dashed #1c7ed6;border-radius:4px;padding:0 4px;color:#1864ab;font-weight:700}
+.ctx{position:absolute;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:170px}
+.ctx button{display:block;width:100%;text-align:right;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:36px}.ctx button:hover{background:var(--pcs)}
+.ribbon{display:flex;gap:6px;flex-wrap:wrap;background:var(--pcs);padding:6px;border-radius:10px;margin-bottom:8px}
+.acc{border-collapse:collapse;width:100%;font-size:14px}.acc th{background:var(--pc);color:#fff;padding:6px;text-align:right}.acc td{border:1px solid var(--line);padding:6px}
+.acc tr.hit td{background:light-dark(#fff3bf,#3a320f)}
+.relbox{display:inline-block;vertical-align:top;border:2px solid var(--pc);border-radius:10px;min-width:150px;margin:6px;background:var(--card)}.relbox b{display:block;background:var(--pc);color:#fff;padding:4px 10px;border-radius:7px 7px 0 0}.relbox div{padding:3px 10px;font-size:14px}
+.pyimg{max-width:100%;background:#fff;border-radius:10px;margin-top:8px;display:block}
+.sqed{background:#10202a}
+.sqout{margin-top:10px}
+table.sqt{border-collapse:collapse;font:13.5px "JetBrains Mono",monospace;direction:ltr;min-width:100%}
+.sqt th{background:var(--main);color:#fff;padding:6px 10px;text-align:left;white-space:nowrap}
+.sqt td{border-bottom:1px solid var(--line);padding:5px 10px;white-space:nowrap;text-align:left;unicode-bidi:plaintext}
+.sqt td.nm{text-align:right}.sqt tr:nth-child(even) td{background:var(--pcs)}
+.sqs{max-height:340px;overflow:auto;border:2px solid var(--line);border-radius:12px}
+.nul{color:var(--soft);font-style:italic;opacity:.8}
+.sqok{background:light-dark(#e6f6ec,#12301f);color:var(--good);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqerr{background:light-dark(#fdecec,#3a1416);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqmsg{color:var(--soft);margin:6px 0}.sqcnt{color:var(--soft);font-size:13px;margin:4px 2px}
+.mini{border-collapse:collapse;font-size:14px;margin:6px 0}.mini th,.mini td{border:1px solid var(--line);padding:5px 9px;text-align:center}.mini th{background:var(--pcs)}
+.mini tr.hit td{background:light-dark(#fff3bf,#3d3510);font-weight:700}.mini tr.out td{opacity:.35}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;border:2px solid var(--line);margin:3px;cursor:pointer;background:var(--card);font-weight:700}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.bucket{border:2px dashed var(--line);border-radius:14px;padding:8px;min-height:70px}
+.arc-wrap{border-radius:16px;overflow:hidden;border:2px solid var(--line);margin:8px auto;max-width:620px}
+.arc-scene{display:block;width:100%;height:auto}
+.arc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.arc-st{border:2px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;transition:.25s;background:var(--card)}
+.arc-st b{display:block;font-size:13.5px}.arc-st small{color:var(--soft);font-size:11.5px}
+.arc-st.on{border-color:#e8590c;background:light-dark(#fff4e6,#3a250f);transform:translateY(-2px);box-shadow:0 4px 12px rgba(232,89,12,.25)}
+.arc-panel{margin-top:4px}.arc-g{margin:6px 0}.arc-gl{font-weight:700;font-size:14px}.arc-gl small{color:var(--soft);font-weight:400}
+.arc-bar{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#ffe3e3,#d3f9d8 45%,#d3f9d8 55%,#ffe3e3);margin-top:4px;direction:ltr}
+.arc-bar i{position:absolute;top:-5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#7048e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .6s}
+.arc-bar .arc-ok{position:absolute;top:-6px;width:3px;height:26px;margin-left:-1px;background:#2b8a3e;border-radius:2px}
+.arc-lr{display:block;margin:8px 0}
+.arc-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.arc-c{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.arc-c .arc-i{font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:light-dark(#fff4e6,#3a250f);flex:none}
+.arc-c b{display:block;font-size:14px}.arc-c small{color:var(--pc);font-weight:700;font-size:13px}
+@media(max-width:520px){.arc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arc-wrap{scroll-margin-top:90px}
+.arc-tag{min-height:1.7em;text-align:center;font-weight:800;color:#e8590c;font-size:15.5px;margin:2px 0 4px}
+</style>
+<script>
+{
+const PYHAVE=['numpy','pandas','matplotlib','scikit-learn','sqlite3','opencv-python'];
+/* ===== shared lab engine: helpers + activity blocks ===== */
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const AR=['أ','ب','ج','د','هـ','و'];
+let CLEAN=[];const onClean=f=>CLEAN.push(f);
+const every=(f,ms)=>{const t=setInterval(f,ms);onClean(()=>clearInterval(t));return t};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2000)}
+function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#f5b00b','#ff6352','#2e9d55','#3a6fd8','#e0457b'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2300)}
+const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')};
+const say=(m,cls,html)=>{m.className='msg show '+cls;m.innerHTML=html};
+const ICO={
+ back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3866d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ next:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c97800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+ side:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#23864a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10M7 17h10"/><path d="m14 4 3 3-3 3M10 14l-3 3 3 3"/></svg>',
+ fix:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b0213f" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v3.5M11 14h.01"/></svg>'};
+const LTITLE={back:'تذكّري',next:'نلتقي به لاحقًا',side:'في الربع نفسه'};
+
+/* link callouts: plain wide blocks that also feed the home link map */
+function LINKB(kind,text,src){return{plain:1,wide:1,link:{kind,text,src},fn:(el,done)=>{el.innerHTML=`<div class="lnk ${kind}">${ICO[kind]}<div><span class="t">${LTITLE[kind]}</span><span class="src">${src}</span><p>${text}</p></div></div>`;done()}}}
+const BACK=(t,s)=>LINKB('back',t,s),NEXT=(t,s)=>LINKB('next',t,s),SIDE=(t,s)=>LINKB('side',t,s);
+function FIX(book,right,why){return{plain:1,wide:1,fix:1,fn:(el,done)=>{el.innerHTML=`<div class="fix"><div style="display:flex;gap:10px;align-items:center">${ICO.fix}<span class="t">تدقيق علمي: لمسة دقة على الملزمة</span></div><div class="row"><div><small>ورد في الملزمة</small>${book}</div><div><small>الأدق</small>${right}</div></div>${why?`<p>${why}</p>`:''}<p style="color:var(--soft);font-size:13.5px">الملاحظة للنقاش في القاعة، والقرار النهائي للمدربة.</p></div>`;done()}}}
+
+/* text */
+const EX=(t,lab='💡 من حياتك')=>`<div class="ex"><span class="exi">${lab}</span><div>${t}</div></div>`;
+const NM=t=>`<div class="nm">${t}</div>`;
+const HOW=(...a)=>`<div class="hh" style="font-weight:700;margin-top:8px">ماذا تفعلين؟</div><ol class="how">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const T=html=>(el,done)=>{el.innerHTML=html;done()};
+
+/* multiple choice */
+const MCQ=(q,opts,ans,why,bad)=>(el,done)=>{const ord=shuffle(opts.map((o,i)=>i));
+ const w=document.createElement('div');el.appendChild(w);
+ w.innerHTML=`<p style="font-weight:700;margin:0">${q}</p><div class="opts ${opts.some(o=>o.length>28)?'col':''}">${ord.map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('')}</div><div class="msg"></div>`;
+ const m=w.querySelector('.msg');$$('.opts button',w).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===ans){b.classList.add('good');$$('button',b.parentNode).forEach(x=>x.disabled=true);say(m,'g','صحيح! '+(why||''));done()}else{shake(b);say(m,'b',(bad&&bad[i])||'ليست هذه، فكّري مرة أخرى.')}})};
+/* several MCQs in one card */
+const MCQS=list=>(el,done)=>{let n=0;list.forEach(([q,o,a,w])=>{const d=document.createElement('div');d.style.marginBottom='12px';el.appendChild(d);MCQ(q,o,a,w)(d,()=>{if(++n===list.length)done()})})};
+
+/* true / false list */
+const TF=items=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p class="prog" style="margin-top:0"></p>`+items.map(([s],i)=>`<div class="pc" style="margin-bottom:10px" data-i="${i}"><p style="color:var(--ink);font-size:16px">${s}</p><div class="cats"><button data-v="1">صح ✓</button><button data-v="0">خطأ ✗</button></div><div class="msg"></div></div>`).join('');
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left} من ${items.length}`:'أحسنتِ، اكتملت العبارات!';u();
+ $$('.pc',el).forEach(c=>{const [s,v,why]=items[+c.dataset.i],m=c.querySelector('.msg');$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;
+  if(!!+b.dataset.v===v){b.classList.add('good');c.classList.add('done');left--;u();if(why)say(m,'g',why);if(!left)done()}else{shake(b);say(m,'b','راجعي العبارة جيدًا.')}})})};
+
+/* sort cards into categories */
+const SORT=(intro,cats,items)=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p style="margin-top:0">${intro} <span class="prog"></span></p><div class="cards">${shuffle(items.map((x,i)=>i)).map(i=>{const [n,k,d]=items[i];return `<div class="pc" data-k="${k}"><h4>${n}</h4>${d?`<p>${d}</p>`:''}<div class="cats">${cats.map(([ck,cl])=>`<button data-k="${ck}">${cl}</button>`).join('')}</div></div>`}).join('')}</div>`;
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left}`:'اكتمل التصنيف!';u();
+ $$('.pc',el).forEach(c=>$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;if(b.dataset.k===c.dataset.k){b.classList.add('good');c.classList.add('done');left--;u();if(!left)done()}else shake(b)}))};
+
+/* match left items with right answers */
+const MATCH=(intro,rows,note)=>(el,done)=>{const ans=shuffle([...new Set(rows.map(r=>r[1]))]);
+ el.innerHTML=`${intro?`<p style="margin-top:0">${intro}</p>`:''}<table class="t stack"><tbody>${rows.map(([l],i)=>`<tr><td style="width:45%">${l}</td><td><select data-i="${i}" style="width:100%"><option value="">اختاري…</option>${ans.map(a=>`<option>${esc(a)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><button class="btn" style="margin-top:10px">تحققي</button><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===rows[+s.dataset.i][1];s.style.outline=g?'3px solid var(--good)':'3px solid var(--bad)';if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} يحتاج مراجعة (المحاط بالأحمر).`);else{say(m,'g','مطابقة صحيحة كاملة! '+(note||''));done()}}};
+
+/* order steps */
+const ORDER=(intro,steps,fin)=>(el,done)=>{let n=0;
+ el.innerHTML=`<p style="margin-top:0">${intro}</p><div class="seq">${shuffle(steps.map((s,i)=>i)).map(i=>`<button data-i="${i}">${steps[i]}</button>`).join('')}</div><ol class="built"></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),o=el.querySelector('ol');$$('.seq button',el).forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;
+  if(+b.dataset.i===n){b.classList.add('used');o.insertAdjacentHTML('beforeend',`<li>${steps[n]}</li>`);n++;m.className='msg';if(n===steps.length){say(m,'g',fin||'ترتيب صحيح!');done()}}else{shake(b);say(m,'b','ليست هذه الخطوة التالية. ماذا يأتي قبلها؟')}})};
+
+/* fill-the-blank code: {{answer¦wrong¦wrong}} */
+function hiCode(s,lang){let h=esc(s);if(lang==='sql'){h=h.replace(/(&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|ORDER|BY|GROUP|HAVING|LIMIT|DISTINCT|AS|JOIN|INNER|LEFT|RIGHT|CROSS|ON|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|VIEW|INDEX|ALTER|ADD|DROP|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|DEFAULT|CHECK|USE|DESC|ASC|COUNT|SUM|AVG|MAX|MIN)\b/gi,'<span class="kw">$1</span>');return h.replace(/--.*$/,m=>'<span class="cm">'+m+'</span>')}const kw=lang==='py'?'def|return|if|elif|else|for|while|in|range|print|input|int|and|or|not|True|False|import':lang==='c'?'int|char|float|const|for|while|if|else|return|void|do':lang==='mm'?'flowchart|graph|TD|TB|BT|LR|RL':'REM|PRINT|INPUT|IF|THEN|GOTO|LET|END';
+ h=h.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(new RegExp('\\b('+kw+')\\b','g'),'<span class="kw">$1</span>');
+ h=h.replace(/(?<!&)#(?!\d+;).*$|\/\/.*$/,m=>'<span class="cm">'+m+'</span>');return h}
+const CODE=(lines,o={})=>(el,done)=>{const lang=o.lang||'py';
+ const html=lines.map(([l],i)=>{let out='',last=0;l.replace(/\{\{(.+?)\}\}/g,(m,g,idx)=>{out+=hiCode(l.slice(last,idx),lang);const op=g.split('¦');out+=`<select data-a="${esc(op[0])}" aria-label="فراغ"><option value="">؟</option>${shuffle(op).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`;last=idx+m.length});out+=hiCode(l.slice(last),lang);return `<div class="ln" data-i="${i}">${out||' '}</div>`}).join('');
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="code">${html}</div><div class="row2" style="margin-top:10px"><button class="btn">تحققي من الكود</button></div><div class="msg"></div><div class="msg i show exp">انقري أي سطر لتعرفي معناه.</div>`;
+ $$('.ln',el).forEach(d=>d.onclick=e=>{if(e.target.tagName==='SELECT')return;$$('.ln',el).forEach(x=>x.classList.remove('sel'));d.classList.add('sel');const [l,ex]=lines[+d.dataset.i];el.querySelector('.exp').innerHTML=`<code>${esc(l.replace(/\{\{(.+?)¦.*?\}\}/g,'$1'))}</code><br>${ex||'سطر تنظيمي.'}`});
+ $$('select',el).forEach(s=>s.onchange=()=>s.classList.remove('ok','no'));
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===s.dataset.a;s.classList.toggle('ok',g);s.classList.toggle('no',!g);if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} فراغ يحتاج مراجعة (الأحمر).`);else{say(m,'g',o.ok||'الكود صحيح!');done()}}};
+
+/* scored quiz */
+const QUIZ=(qs,pass=.6)=>(el,done)=>{let qi=0,sc=0;const box=document.createElement('div');box.className='qz';el.appendChild(box);
+ const show=()=>{if(qi>=qs.length){const okk=sc/qs.length>=pass;box.innerHTML=`<p class="big">${sc} / ${qs.length}</p><p>${okk?(sc===qs.length?'علامة كاملة! ما شاء الله.':'أحسنتِ، فهمك متين.'):'راجعي المراحل السابقة ثم أعيدي المحاولة؛ المطلوب '+Math.ceil(pass*qs.length)+' إجابات صحيحة على الأقل.'}</p><button class="rq">أعيدي الاختبار</button>`;box.querySelector('.rq').onclick=()=>{qi=0;sc=0;show()};if(okk)done();return}
+  const [q,o,a]=qs[qi],ord=shuffle(o.map((x,i)=>i));box.innerHTML=`<p class="prog">السؤال ${qi+1} من ${qs.length} · النتيجة ${sc}</p><p class="q">${q}</p><div class="opts">${ord.map((i,k)=>`<button data-i="${i}">${AR[k]}. ${o[i]}</button>`).join('')}</div>`;
+  $$('.opts button',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('.opts button',box).forEach(x=>x.disabled=true);if(i===a){b.classList.add('good');sc++}else{b.classList.add('bad');box.querySelector(`[data-i="${a}"]`).classList.add('good')}setTimeout(()=>{qi++;show()},1100)})};show()};
+
+/* flowchart drawing helper: shape svg for a node type */
+function shape(type,x,y,w,h,txt,cls=''){const t=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" style="direction:rtl;unicode-bidi:plaintext">${esc(txt)}</text>`;
+ if(type==='term')return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='io')return `<g class="${cls}"><path d="M${x-w/2+14} ${y-h/2}h${w}l-14 ${h}h-${w}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='dec')return `<g class="${cls}"><path d="M${x} ${y-h/2-8}l${w/2} ${h/2+8}l-${w/2} ${h/2+8}l-${w/2}-${h/2+8}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`}
+
+/* ===== Quarter 2 shared kit: course labels, live Python runner, terminal, code view ===== */
+const C={alg:'الخوارزميات والمنطق · الربع الأول',app:'مقدمة في تطبيقات الحاسب · الربع الأول',ai:'مقدمة في الذكاء الاصطناعي · الربع الثاني',py:'أساسيات البرمجة بالبايثون · الربع الثاني',adv:'تطبيقات الحاسب المتقدمة · الربع الثالث',ds:'علم البيانات وتحليلها · الربع الثالث',srch:'خوارزميات البحث · الربع الرابع',aia:'خوارزميات الذكاء الاصطناعي · الربع الرابع',db:'أساسيات قواعد البيانات · الربع الخامس',ml:'تعلم الآلة · الربع الخامس',es:'النظم الخبيرة · الربع السادس',nlp:'معالجة اللغة الطبيعية والصورة الرقمية · الربع السادس',dl:'التعلم العميق · الربع السابع',sel:'موضوعات مختارة في الذكاء الاصطناعي · الربع السابع',rl:'التعلم المعزز · الربع الثامن',rob:'الروبوتية · الربع الثامن'};
+
+/* read-only code listing with highlighting */
+const PRE=(code,lang='py')=>`<div class="code" style="cursor:default">${code.split('\n').map(l=>`<div class="ln" style="cursor:default">${hiCode(l,lang)||' '}</div>`).join('')}</div>`;
+/* predict-the-output question */
+const PRED=(code,q,opts,ans,why)=>(el,done)=>{el.innerHTML=PRE(code);const d=document.createElement('div');d.style.marginTop='10px';el.appendChild(d);MCQ(q,opts,ans,why)(d,done)};
+
+/* ---------- live Python (Pyodide, loaded once on first run) ---------- */
+const PYURL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';let PYO=null;
+/* Python runs from the lab's own files (the viewer blocks downloads from other sites). PYHAVE = libraries this lab carries; null = no Python here */
+const pyCan=pk=>Array.isArray(PYHAVE)&&(pk||[]).every(p=>PYHAVE.includes(p));
+function loadPy(stat){if(PYO)return PYO;PYO=new Promise((res,rej)=>{let t=setTimeout(()=>rej(new Error('slow')),180000);
+ const go=()=>window.loadPyodide({indexURL:PYURL}).then(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)});
+ if(window.loadPyodide){go();return}stat&&stat('جارٍ تجهيز بايثون داخل الصفحة (أول مرة فقط، قد تستغرق دقيقة)…');
+ const s=document.createElement('script');s.src=PYURL+'pyodide.js';s.onload=go;s.onerror=()=>{clearTimeout(t);rej(new Error('net'))};document.head.appendChild(s)});PYO.catch(()=>{PYO=null});return PYO}
+const ERRAR={SyntaxError:'خطأ لغوي: صياغة السطر لا تتبع قواعد بايثون (قوس أو نقطتان : أو علامة تنصيص ناقصة).',IndentationError:'خطأ في الإزاحة: الأسطر داخل الكتلة يجب أن تبدأ بالمسافة البادئة نفسها (4 مسافات).',NameError:'استخدمتِ اسمًا لم يُعرَّف بعد، أو كتبتِه بحالة أحرف مختلفة (بايثون تميّز بين note وNote).',TypeError:'نوع القيمة لا يناسب العملية، أو عدد المعاملات الممرَّرة للدالة غير صحيح.',IndexError:'رقم الخانة (index) خارج حدود القائمة أو النص.',KeyError:'المفتاح غير موجود في القاموس.',ValueError:'النوع صحيح لكن القيمة غير مقبولة، مثل int("abc").',ZeroDivisionError:'قسمة على صفر.',AttributeError:'الكائن لا يملك هذا التابع أو الخاصية.',FileNotFoundError:'الملف غير موجود في المسار المطلوب.',ModuleNotFoundError:'المكتبة غير مثبتة أو اسمها مكتوب خطأ.',FileExistsError:'الملف أو المجلد موجود مسبقًا.',UnboundLocalError:'استخدمتِ متغيرًا محليًا قبل إسناد قيمة له.'};
+/* RUN({code, task, out, check(stdout), err:'TypeError', stdin:[..], pkgs:[..], rows}) */
+const RUN=(o)=>(el,done)=>{const orig=o.code.trim();
+ el.innerHTML=`${o.task?`<p style="margin-top:0">${o.task}</p>`:''}<textarea class="pyed" spellcheck="false" rows="${o.rows||Math.min(16,orig.split('\n').length+1)}" aria-label="محرر بايثون">${esc(orig)}</textarea>
+ ${o.stdin?`<label class="stdin">مدخلات input() (سطر لكل قيمة): <input value="${esc(o.stdin.join(' | '))}"></label>`:''}
+ <div class="row2" style="margin-top:8px"><button class="btn run">▶ شغّلي</button><button class="rst">استعيدي الكود الأصلي</button><span class="pill py-st">${pyCan(o.pkgs)?'بايثون حقيقي داخل الصفحة':'ناتج محفوظ من تشغيل حقيقي'}</span></div>
+ <pre class="console out" aria-live="polite">الناتج يظهر هنا بعد التشغيل.</pre><div class="msg"></div>`;
+ const ta=el.querySelector('textarea'),con=el.querySelector('.out'),m=el.querySelector('.msg'),st=el.querySelector('.py-st');
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end')}});
+ el.querySelector('.rst').onclick=()=>{ta.value=orig;con.textContent='الناتج يظهر هنا بعد التشغيل.';m.className='msg'};
+ const judge=(out,errName)=>{if(o.err){if(errName===o.err){say(m,'g',o.ok||`ظهر الخطأ المتوقَّع <b>${o.err}</b>. ${ERRAR[o.err]||''}`);done()}else say(m,'i',o.hintErr||`المهمة أن تظهر رسالة <b>${o.err}</b>.`);return}
+  if(errName){say(m,'b',`<b>${errName}</b>: ${ERRAR[errName]||'راجعي السطر المشار إليه.'}`);return}
+  if(!o.check||o.check(out)){say(m,'g',o.ok||'تم التشغيل بنجاح! جرّبي تعديل القيم وأعيدي التشغيل لتري الفرق.');done()}else say(m,'i',o.hint||'اشتغل الكود، لكن الناتج لا يطابق المطلوب بعد. عدّلي وأعيدي.')};
+ el.querySelector('.run').onclick=async()=>{const b=el.querySelector('.run');b.disabled=true;con.textContent='…';
+  if(!pyCan(o.pkgs)){const big=(o.pkgs||[]).filter(p=>!(PYHAVE||[]).includes(p));say(m,'i',`مكتبة <b dir="ltr">${big.join('، ')}</b> كبيرة جدًا على المتصفح، لذلك نعرض لكِ <b>الناتج الحقيقي لهذا الكود محفوظًا</b> من تشغيله على حاسب. لتجربيه بنفسك: انسخي الكود والصقيه في <b>Google Colab</b> أو Jupyter.`);
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل في Colab)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src=o.outImg;con.after(im)}b.disabled=false;done();return}
+  try{const py=await loadPy(t=>con.textContent=t);st.textContent='المفسّر جاهز ✓';
+   if(o.pkgs){con.textContent='جارٍ تحميل المكتبة '+o.pkgs.join('، ')+'…';await py.loadPackage(o.pkgs)}
+   let out='';const dec=new TextDecoder(),w={write:buf=>{out+=dec.decode(buf);return buf.length}};py.setStdout(w);py.setStderr(w);
+   const inp=el.querySelector('.stdin input'),lines=inp?inp.value.split('|').map(s=>s.trim()):[];py.setStdin({stdin:()=>{const v=lines.shift();if(v===undefined)return null;out+=v+'\n';return v}});
+   if(o.files)Object.entries(o.files).forEach(([n,t])=>{const d=n.includes('/')?n.slice(0,n.lastIndexOf('/')):'';if(d)py.FS.mkdirTree(d.startsWith('/')?d:py.FS.cwd()+'/'+d);py.FS.writeFile(n,typeof t==='string'&&t.startsWith('b64:')?Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)):t)});
+   if(o.pkgs&&o.pkgs.includes('matplotlib'))py.runPython("import matplotlib\nmatplotlib.use('Agg')\nimport warnings\nwarnings.filterwarnings('ignore')\nimport matplotlib.pyplot as _p\n_p.close('all')");
+   const g=py.globals.get('dict')();let errName=null;
+   try{await py.runPythonAsync(ta.value,{globals:g});py.runPython('import sys;sys.stdout.flush()')}
+   catch(e){const msg=String(e.message||e).trim().split('\n'),ln=[...String(e.message).matchAll(/File "<exec>", line (\d+)/g)].pop(),last=msg[msg.length-1];const el2=msg.filter(x=>/^\w+(Error|Exception|Interrupt)\b/.test(x)).pop()||last;errName=(el2.match(/^(\w+(Error|Exception|Interrupt))/)||[])[1]||'Error';out+=(ln?`السطر ${ln[1]}\n`:'')+el2;
+    if(o.pkgs&&(errName==='ModuleNotFoundError'||/loading-packages/.test(String(e.message))))throw new Error('pkg')}
+   try{g.destroy()}catch(e){}
+   con.textContent=out||(o.plot?'(رسم بياني)':'(لا يوجد ناتج مطبوع)');const oi=el.querySelector('.pyimg');if(oi)oi.remove();
+   if(o.plot&&!errName){const b64=py.runPython("import sys\n_r=''\nif 'matplotlib.pyplot' in sys.modules:\n    import matplotlib.pyplot as plt, io, base64\n    if plt.get_fignums():\n        _b=io.BytesIO(); plt.savefig(_b,format='png',dpi=80,bbox_inches='tight'); plt.close('all'); _r=base64.b64encode(_b.getvalue()).decode()\n_r");
+    if(b64){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src='data:image/png;base64,'+b64;con.after(im)}}
+   judge(out,errName)}
+  catch(e){con.innerHTML='';say(m,'i',(e&&e.message==='pkg'?'تعذّر تحميل المكتبة الآن.':'تعذّر تجهيز بايثون الآن (الاتصال بطيء أو متقطع).')+' هذا هو الناتج المتوقَّع، وجرّبي الكود لاحقًا في IDLE أو PyCharm:');
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل الفعلي)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم المتوقع';im.src=o.outImg;con.after(im)}done()}
+  finally{b.disabled=false}}};
+
+/* ---------- terminal simulator: steps [regex, output, hint, newPrompt] ---------- */
+const TERM=(o)=>(el,done)=>{let k=0,prompt=o.prompt||'PS C:\\>';
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="term"><div class="tbar"><i></i><i></i><i></i><span>${o.title||'Windows PowerShell (Administrator)'}</span></div><pre class="tout"></pre><div class="tin"><span class="tp"></span><input spellcheck="false" autocomplete="off" aria-label="اكتبي الأمر ثم Enter"></div></div>
+ <div class="row2" style="margin-top:8px"><span class="pill tstep"></span><button class="thint">تلميح</button></div><div class="msg"></div>`;
+ const out=el.querySelector('.tout'),inp=el.querySelector('input'),m=el.querySelector('.msg'),tp=el.querySelector('.tp'),ts=el.querySelector('.tstep');
+ const u=()=>{tp.textContent=prompt+' ';ts.textContent=k<o.steps.length?`الخطوة ${k+1} من ${o.steps.length}: ${o.steps[k][3]||''}`:'اكتملت الأوامر ✓';out.scrollTop=1e6};
+ out.textContent=o.banner||'';u();
+ el.querySelector('.thint').onclick=()=>{if(k>=o.steps.length)return;inp.value=o.steps[k][2];inp.focus();say(m,'i','وضعتُ الأمر في السطر، اقرئيه ثم اضغطي Enter.')};
+ inp.onkeydown=e=>{if(e.key!=='Enter')return;const v=inp.value.trim();inp.value='';if(!v)return;out.textContent+=`${prompt} ${v}\n`;
+  if(k>=o.steps.length){out.textContent+='\n';u();return}const s=o.steps[k];
+  if(s[0].test(v)){out.textContent+=(s[1]?s[1]+'\n':'');if(s[4])prompt=s[4];k++;m.className='msg';u();if(k===o.steps.length){say(m,'g',o.fin||'أحسنتِ!');done()}}
+  else{out.textContent+=(o.err||"The term is not recognized as the name of a cmdlet, or the command is incomplete.")+'\n';say(m,'b','الأمر غير متوقَّع في هذه الخطوة. انظري وصف الخطوة، أو استعيني بالتلميح.');u()}};
+ inp.onfocus=()=>{};el.querySelector('.term').onclick=()=>inp.focus()};
+
+/* hr sample schema (nomemory/hr-schema-mysql, converted for SQLite) */
+const HRSQL="CREATE TABLE regions(region_id INT PRIMARY KEY,region_name VARCHAR(25));\nCREATE TABLE countries(country_id CHAR(2) PRIMARY KEY,country_name VARCHAR(40),region_id INT NOT NULL REFERENCES regions(region_id));\nCREATE TABLE locations(location_id INT PRIMARY KEY,street_address VARCHAR(40),postal_code VARCHAR(12),city VARCHAR(30) NOT NULL,state_province VARCHAR(25),country_id CHAR(2) NOT NULL REFERENCES countries(country_id));\nCREATE TABLE jobs(job_id VARCHAR(10) PRIMARY KEY,job_title VARCHAR(35) NOT NULL,min_salary DECIMAL(8,0),max_salary DECIMAL(8,0));\nCREATE TABLE departments(department_id INT PRIMARY KEY,department_name VARCHAR(30) NOT NULL,manager_id INT REFERENCES employees(employee_id),location_id INT REFERENCES locations(location_id));\nCREATE TABLE employees(employee_id INT PRIMARY KEY,first_name VARCHAR(20),last_name VARCHAR(25) NOT NULL,email VARCHAR(25) NOT NULL,phone_number VARCHAR(20),hire_date DATE NOT NULL,job_id VARCHAR(10) NOT NULL REFERENCES jobs(job_id),salary DECIMAL(8,2) NOT NULL,commission_pct DECIMAL(2,2),manager_id INT REFERENCES employees(employee_id),department_id INT REFERENCES departments(department_id));\nCREATE TABLE job_history(employee_id INT NOT NULL REFERENCES employees(employee_id),start_date DATE NOT NULL,end_date DATE NOT NULL,job_id VARCHAR(10) NOT NULL REFERENCES jobs(job_id),department_id INT NOT NULL REFERENCES departments(department_id),UNIQUE(employee_id,start_date));\nCREATE VIEW emp_details_view AS SELECT e.employee_id,e.job_id,e.manager_id,e.department_id,d.location_id,l.country_id,e.first_name,e.last_name,e.salary,e.commission_pct,d.department_name,j.job_title,l.city,l.state_province,c.country_name,r.region_name FROM employees e,departments d,jobs j,locations l,countries c,regions r WHERE e.department_id=d.department_id AND d.location_id=l.location_id AND l.country_id=c.country_id AND c.region_id=r.region_id AND j.job_id=e.job_id;\nINSERT INTO regions VALUES (1, 'Europe'),(2, 'Americas'),(3, 'Asia'),(4, 'Middle East and Africa');\nINSERT INTO countries VALUES ('IT', 'Italy', 1),('JP', 'Japan', 3),('US', 'United States of America', 2),('CA', 'Canada', 2),('CN', 'China', 3),('IN', 'India', 3),('AU', 'Australia', 3),('ZW', 'Zimbabwe', 4),('SG', 'Singapore', 3),('UK', 'United Kingdom', 1),('FR', 'France', 1),('DE', 'Germany', 1),('ZM', 'Zambia', 4),('EG', 'Egypt', 4),('BR', 'Brazil', 2),('CH', 'Switzerland', 1),('NL', 'Netherlands', 1),('MX', 'Mexico', 2),('KW', 'Kuwait', 4),('IL', 'Israel', 4),('DK', 'Denmark', 1),('HK', 'HongKong', 3),('NG', 'Nigeria', 4),('AR', 'Argentina', 2),('BE', 'Belgium', 1);\nINSERT INTO locations VALUES (1000, '1297 Via Cola di Rie', '00989', 'Roma', NULL, 'IT'),(1100, '93091 Calle della Testa', '10934', 'Venice', NULL, 'IT'),(1200, '2017 Shinjuku-ku', '1689', 'Tokyo', 'Tokyo Prefecture', 'JP'),(1300, '9450 Kamiya-cho', '6823', 'Hiroshima', NULL, 'JP'),(1400, '2014 Jabberwocky Rd', '26192', 'Southlake', 'Texas', 'US'),(1500, '2011 Interiors Blvd', '99236', 'South San Francisco', 'California', 'US'),(1600, '2007 Zagora St', '50090', 'South Brunswick', 'New Jersey', 'US'),(1700, '2004 Charade Rd', '98199', 'Seattle', 'Washington', 'US'),(1800, '147 Spadina Ave', 'M5V 2L7', 'Toronto', 'Ontario', 'CA'),(1900, '6092 Boxwood St', 'YSW 9T2', 'Whitehorse', 'Yukon', 'CA'),(2000, '40-5-12 Laogianggen', '190518', 'Beijing', NULL, 'CN'),(2100, '1298 Vileparle (E)', '490231', 'Bombay', 'Maharashtra', 'IN'),(2200, '12-98 Victoria Street', '2901', 'Sydney', 'New South Wales', 'AU'),(2300, '198 Clementi North', '540198', 'Singapore', NULL, 'SG'),(2400, '8204 Arthur St', NULL, 'London', NULL, 'UK'),(2500, 'Magdalen Centre, The Oxford Science Park', 'OX9 9ZB', 'Oxford', 'Oxford', 'UK'),(2600, '9702 Chester Road', '09629850293', 'Stretford', 'Manchester', 'UK'),(2700, 'Schwanthalerstr. 7031', '80925', 'Munich', 'Bavaria', 'DE'),(2800, 'Rua Frei Caneca 1360 ', '01307-002', 'Sao Paulo', 'Sao Paulo', 'BR'),(2900, '20 Rue des Corps-Saints', '1730', 'Geneva', 'Geneve', 'CH'),(3000, 'Murtenstrasse 921', '3095', 'Bern', 'BE', 'CH'),(3100, 'Pieter Breughelstraat 837', '3029SK', 'Utrecht', 'Utrecht', 'NL'),(3200, 'Mariano Escobedo 9991', '11932', 'Mexico City', 'Distrito Federal,', 'MX');\nINSERT INTO jobs VALUES ('AD_PRES', 'President', 20000, 40000),('AD_VP', 'Administration Vice President', 15000, 30000),('AD_ASST', 'Administration Assistant', 3000, 6000),('FI_MGR', 'Finance Manager', 8200, 16000),('FI_ACCOUNT', 'Accountant', 4200, 9000),('AC_MGR', 'Accounting Manager', 8200, 16000),('AC_ACCOUNT', 'Public Accountant', 4200, 9000),('SA_MAN', 'Sales Manager', 10000, 20000),('SA_REP', 'Sales Representative', 6000, 12000),('PU_MAN', 'Purchasing Manager', 8000, 15000),('PU_CLERK', 'Purchasing Clerk', 2500, 5500),('ST_MAN', 'Stock Manager', 5500, 8500),('ST_CLERK', 'Stock Clerk', 2000, 5000),('SH_CLERK', 'Shipping Clerk', 2500, 5500),('IT_PROG', 'Programmer', 4000, 10000),('MK_MAN', 'Marketing Manager', 9000, 15000),('MK_REP', 'Marketing Representative', 4000, 9000),('HR_REP', 'Human Resources Representative', 4000, 9000),('PR_REP', 'Public Relations Representative', 4500, 10500);\nINSERT INTO departments VALUES (10, 'Administration', 200, 1700),(20, 'Marketing', 201, 1800),(30, 'Purchasing', 114, 1700),(40, 'Human Resources', 203, 2400),(50, 'Shipping', 121, 1500),(60, 'IT', 103, 1400),(70, 'Public Relations', 204, 2700),(80, 'Sales', 145, 2500),(90, 'Executive', 100, 1700),(100, 'Finance', 108, 1700),(110, 'Accounting', 205, 1700),(120, 'Treasury', NULL, 1700),(130, 'Corporate Tax', NULL, 1700),(140, 'Control And Credit', NULL, 1700),(150, 'Shareholder Services', NULL, 1700),(160, 'Benefits', NULL, 1700),(170, 'Manufacturing', NULL, 1700),(180, 'Construction', NULL, 1700),(190, 'Contracting', NULL, 1700),(200, 'Operations', NULL, 1700),(210, 'IT Support', NULL, 1700),(220, 'NOC', NULL, 1700),(230, 'IT Helpdesk', NULL, 1700),(240, 'Government Sales', NULL, 1700),(250, 'Retail Sales', NULL, 1700),(260, 'Recruiting', NULL, 1700),(270, 'Payroll', NULL, 1700);\nINSERT INTO employees VALUES (100, 'Steven', 'King', 'SKING', '515.123.4567', '1987-06-17', 'AD_PRES', 24000, NULL, NULL, 90),(101, 'Neena', 'Kochhar', 'NKOCHHAR', '515.123.4568', '1989-09-21', 'AD_VP', 17000, NULL, 100, 90),(102, 'Lex', 'De Haan', 'LDEHAAN', '515.123.4569', '1993-01-13', 'AD_VP', 17000, NULL, 100, 90),(103, 'Alexander', 'Hunold', 'AHUNOLD', '590.423.4567', '1990-01-03', 'IT_PROG', 9000, NULL, 102, 60),(104, 'Bruce', 'Ernst', 'BERNST', '590.423.4568', '1991-05-21', 'IT_PROG', 6000, NULL, 103, 60),(105, 'David', 'Austin', 'DAUSTIN', '590.423.4569', '1997-06-25', 'IT_PROG', 4800, NULL, 103, 60),(106, 'Valli', 'Pataballa', 'VPATABAL', '590.423.4560', '1998-02-05', 'IT_PROG', 4800, NULL, 103, 60),(107, 'Diana', 'Lorentz', 'DLORENTZ', '590.423.5567', '1999-02-07', 'IT_PROG', 4200, NULL, 103, 60),(108, 'Nancy', 'Greenberg', 'NGREENBE', '515.124.4569', '1994-08-17', 'FI_MGR', 12000, NULL, 101, 100),(109, 'Daniel', 'Faviet', 'DFAVIET', '515.124.4169', '1994-08-16', 'FI_ACCOUNT', 9000, NULL, 108, 100),(110, 'John', 'Chen', 'JCHEN', '515.124.4269', '1997-09-28', 'FI_ACCOUNT', 8200, NULL, 108, 100),(111, 'Ismael', 'Sciarra', 'ISCIARRA', '515.124.4369', '1997-09-30', 'FI_ACCOUNT', 7700, NULL, 108, 100),(112, 'Jose Manuel', 'Urman', 'JMURMAN', '515.124.4469', '1998-03-07', 'FI_ACCOUNT', 7800, NULL, 108, 100),(113, 'Luis', 'Popp', 'LPOPP', '515.124.4567', '1999-12-07', 'FI_ACCOUNT', 6900, NULL, 108, 100),(114, 'Den', 'Raphaely', 'DRAPHEAL', '515.127.4561', '1994-12-07', 'PU_MAN', 11000, NULL, 100, 30),(115, 'Alexander', 'Khoo', 'AKHOO', '515.127.4562', '1995-05-18', 'PU_CLERK', 3100, NULL, 114, 30),(116, 'Shelli', 'Baida', 'SBAIDA', '515.127.4563', '1997-12-24', 'PU_CLERK', 2900, NULL, 114, 30),(117, 'Sigal', 'Tobias', 'STOBIAS', '515.127.4564', '1997-07-24', 'PU_CLERK', 2800, NULL, 114, 30),(118, 'Guy', 'Himuro', 'GHIMURO', '515.127.4565', '1998-11-15', 'PU_CLERK', 2600, NULL, 114, 30),(119, 'Karen', 'Colmenares', 'KCOLMENA', '515.127.4566', '1999-08-10', 'PU_CLERK', 2500, NULL, 114, 30),(120, 'Matthew', 'Weiss', 'MWEISS', '650.123.1234', '1996-07-18', 'ST_MAN', 8000, NULL, 100, 50),(121, 'Adam', 'Fripp', 'AFRIPP', '650.123.2234', '1997-04-10', 'ST_MAN', 8200, NULL, 100, 50),(122, 'Payam', 'Kaufling', 'PKAUFLIN', '650.123.3234', '1995-05-01', 'ST_MAN', 7900, NULL, 100, 50),(123, 'Shanta', 'Vollman', 'SVOLLMAN', '650.123.4234', '1997-10-10', 'ST_MAN', 6500, NULL, 100, 50),(124, 'Kevin', 'Mourgos', 'KMOURGOS', '650.123.5234', '1999-11-16', 'ST_MAN', 5800, NULL, 100, 50),(125, 'Julia', 'Nayer', 'JNAYER', '650.124.1214', '1997-07-16', 'ST_CLERK', 3200, NULL, 120, 50),(126, 'Irene', 'Mikkilineni', 'IMIKKILI', '650.124.1224', '1998-09-28', 'ST_CLERK', 2700, NULL, 120, 50),(127, 'James', 'Landry', 'JLANDRY', '650.124.1334', '1999-01-14', 'ST_CLERK', 2400, NULL, 120, 50),(128, 'Steven', 'Markle', 'SMARKLE', '650.124.1434', '2000-03-08', 'ST_CLERK', 2200, NULL, 120, 50),(129, 'Laura', 'Bissot', 'LBISSOT', '650.124.5234', '1997-08-20', 'ST_CLERK', 3300, NULL, 121, 50),(130, 'Mozhe', 'Atkinson', 'MATKINSO', '650.124.6234', '1997-10-30', 'ST_CLERK', 2800, NULL, 121, 50),(131, 'James', 'Marlow', 'JAMRLOW', '650.124.7234', '1997-02-16', 'ST_CLERK', 2500, NULL, 121, 50),(132, 'TJ', 'Olson', 'TJOLSON', '650.124.8234', '1999-04-10', 'ST_CLERK', 2100, NULL, 121, 50),(133, 'Jason', 'Mallin', 'JMALLIN', '650.127.1934', '1996-06-14', 'ST_CLERK', 3300, NULL, 122, 50),(134, 'Michael', 'Rogers', 'MROGERS', '650.127.1834', '1998-08-26', 'ST_CLERK', 2900, NULL, 122, 50),(135, 'Ki', 'Gee', 'KGEE', '650.127.1734', '1999-12-12', 'ST_CLERK', 2400, NULL, 122, 50),(136, 'Hazel', 'Philtanker', 'HPHILTAN', '650.127.1634', '2000-02-06', 'ST_CLERK', 2200, NULL, 122, 50),(137, 'Renske', 'Ladwig', 'RLADWIG', '650.121.1234', '1995-07-14', 'ST_CLERK', 3600, NULL, 123, 50),(138, 'Stephen', 'Stiles', 'SSTILES', '650.121.2034', '1997-10-26', 'ST_CLERK', 3200, NULL, 123, 50),(139, 'John', 'Seo', 'JSEO', '650.121.2019', '1998-02-12', 'ST_CLERK', 2700, NULL, 123, 50),(140, 'Joshua', 'Patel', 'JPATEL', '650.121.1834', '1998-04-06', 'ST_CLERK', 2500, NULL, 123, 50),(141, 'Trenna', 'Rajs', 'TRAJS', '650.121.8009', '1995-10-17', 'ST_CLERK', 3500, NULL, 124, 50),(142, 'Curtis', 'Davies', 'CDAVIES', '650.121.2994', '1997-01-29', 'ST_CLERK', 3100, NULL, 124, 50),(143, 'Randall', 'Matos', 'RMATOS', '650.121.2874', '1998-03-15', 'ST_CLERK', 2600, NULL, 124, 50),(144, 'Peter', 'Vargas', 'PVARGAS', '650.121.2004', '1998-07-09', 'ST_CLERK', 2500, NULL, 124, 50),(145, 'John', 'Russell', 'JRUSSEL', '011.44.1344.429268', '1996-10-01', 'SA_MAN', 14000, .4, 100, 80),(146, 'Karen', 'Partners', 'KPARTNER', '011.44.1344.467268', '1997-01-05', 'SA_MAN', 13500, .3, 100, 80),(147, 'Alberto', 'Errazuriz', 'AERRAZUR', '011.44.1344.429278', '1997-03-10', 'SA_MAN', 12000, .3, 100, 80),(148, 'Gerald', 'Cambrault', 'GCAMBRAU', '011.44.1344.619268', '1999-10-15', 'SA_MAN', 11000, .3, 100, 80),(149, 'Eleni', 'Zlotkey', 'EZLOTKEY', '011.44.1344.429018', '2000-01-29', 'SA_MAN', 10500, .2, 100, 80),(150, 'Peter', 'Tucker', 'PTUCKER', '011.44.1344.129268', '1997-01-30', 'SA_REP', 10000, .3, 145, 80),(151, 'David', 'Bernstein', 'DBERNSTE', '011.44.1344.345268', '1997-03-24', 'SA_REP', 9500, .25, 145, 80),(152, 'Peter', 'Hall', 'PHALL', '011.44.1344.478968', '1997-08-20', 'SA_REP', 9000, .25, 145, 80),(153, 'Christopher', 'Olsen', 'COLSEN', '011.44.1344.498718', '1998-03-30', 'SA_REP', 8000, .2, 145, 80),(154, 'Nanette', 'Cambrault', 'NCAMBRAU', '011.44.1344.987668', '1998-12-09', 'SA_REP', 7500, .2, 145, 80),(155, 'Oliver', 'Tuvault', 'OTUVAULT', '011.44.1344.486508', '1999-11-23', 'SA_REP', 7000, .15, 145, 80),(156, 'Janette', 'King', 'JKING', '011.44.1345.429268', '1996-01-30', 'SA_REP', 10000, .35, 146, 80),(157, 'Patrick', 'Sully', 'PSULLY', '011.44.1345.929268', '1996-03-04', 'SA_REP', 9500, .35, 146, 80),(158, 'Allan', 'McEwen', 'AMCEWEN', '011.44.1345.829268', '1996-08-01', 'SA_REP', 9000, .35, 146, 80),(159, 'Lindsey', 'Smith', 'LSMITH', '011.44.1345.729268', '1997-03-10', 'SA_REP', 8000, .3, 146, 80),(160, 'Louise', 'Doran', 'LDORAN', '011.44.1345.629268', '1997-12-15', 'SA_REP', 7500, .3, 146, 80),(161, 'Sarath', 'Sewall', 'SSEWALL', '011.44.1345.529268', '1998-11-03', 'SA_REP', 7000, .25, 146, 80),(162, 'Clara', 'Vishney', 'CVISHNEY', '011.44.1346.129268', '1997-11-11', 'SA_REP', 10500, .25, 147, 80),(163, 'Danielle', 'Greene', 'DGREENE', '011.44.1346.229268', '1999-03-19', 'SA_REP', 9500, .15, 147, 80),(164, 'Mattea', 'Marvins', 'MMARVINS', '011.44.1346.329268', '2000-01-24', 'SA_REP', 7200, .10, 147, 80),(165, 'David', 'Lee', 'DLEE', '011.44.1346.529268', '2000-02-23', 'SA_REP', 6800, .1, 147, 80),(166, 'Sundar', 'Ande', 'SANDE', '011.44.1346.629268', '2000-03-24', 'SA_REP', 6400, .10, 147, 80),(167, 'Amit', 'Banda', 'ABANDA', '011.44.1346.729268', '2000-04-21', 'SA_REP', 6200, .10, 147, 80),(168, 'Lisa', 'Ozer', 'LOZER', '011.44.1343.929268', '1997-03-11', 'SA_REP', 11500, .25, 148, 80),(169, 'Harrison', 'Bloom', 'HBLOOM', '011.44.1343.829268', '1998-03-23', 'SA_REP', 10000, .20, 148, 80),(170, 'Tayler', 'Fox', 'TFOX', '011.44.1343.729268', '1998-01-24', 'SA_REP', 9600, .20, 148, 80),(171, 'William', 'Smith', 'WSMITH', '011.44.1343.629268', '1999-02-23', 'SA_REP', 7400, .15, 148, 80),(172, 'Elizabeth', 'Bates', 'EBATES', '011.44.1343.529268', '1999-03-24', 'SA_REP', 7300, .15, 148, 80),(173, 'Sundita', 'Kumar', 'SKUMAR', '011.44.1343.329268', '2000-04-21', 'SA_REP', 6100, .10, 148, 80),(174, 'Ellen', 'Abel', 'EABEL', '011.44.1644.429267', '1996-05-11', 'SA_REP', 11000, .30, 149, 80),(175, 'Alyssa', 'Hutton', 'AHUTTON', '011.44.1644.429266', '1997-03-19', 'SA_REP', 8800, .25, 149, 80),(176, 'Jonathon', 'Taylor', 'JTAYLOR', '011.44.1644.429265', '1998-03-24', 'SA_REP', 8600, .20, 149, 80),(177, 'Jack', 'Livingston', 'JLIVINGS', '011.44.1644.429264', '1998-04-23', 'SA_REP', 8400, .20, 149, 80),(178, 'Kimberely', 'Grant', 'KGRANT', '011.44.1644.429263', '1999-05-24', 'SA_REP', 7000, .15, 149, NULL),(179, 'Charles', 'Johnson', 'CJOHNSON', '011.44.1644.429262', '2000-01-04', 'SA_REP', 6200, .10, 149, 80),(180, 'Winston', 'Taylor', 'WTAYLOR', '650.507.9876', '1998-01-24', 'SH_CLERK', 3200, NULL, 120, 50),(181, 'Jean', 'Fleaur', 'JFLEAUR', '650.507.9877', '1998-02-23', 'SH_CLERK', 3100, NULL, 120, 50),(182, 'Martha', 'Sullivan', 'MSULLIVA', '650.507.9878', '1999-06-21', 'SH_CLERK', 2500, NULL, 120, 50),(183, 'Girard', 'Geoni', 'GGEONI', '650.507.9879', '2000-02-03', 'SH_CLERK', 2800, NULL, 120, 50),(184, 'Nandita', 'Sarchand', 'NSARCHAN', '650.509.1876', '1996-01-27', 'SH_CLERK', 4200, NULL, 121, 50),(185, 'Alexis', 'Bull', 'ABULL', '650.509.2876', '1997-02-20', 'SH_CLERK', 4100, NULL, 121, 50),(186, 'Julia', 'Dellinger', 'JDELLING', '650.509.3876', '1998-06-24', 'SH_CLERK', 3400, NULL, 121, 50),(187, 'Anthony', 'Cabrio', 'ACABRIO', '650.509.4876', '1999-02-07', 'SH_CLERK', 3000, NULL, 121, 50),(188, 'Kelly', 'Chung', 'KCHUNG', '650.505.1876', '1997-06-14', 'SH_CLERK', 3800, NULL, 122, 50),(189, 'Jennifer', 'Dilly', 'JDILLY', '650.505.2876', '1997-08-13', 'SH_CLERK', 3600, NULL, 122, 50),(190, 'Timothy', 'Gates', 'TGATES', '650.505.3876', '1998-07-11', 'SH_CLERK', 2900, NULL, 122, 50),(191, 'Randall', 'Perkins', 'RPERKINS', '650.505.4876', '1999-12-19', 'SH_CLERK', 2500, NULL, 122, 50),(192, 'Sarah', 'Bell', 'SBELL', '650.501.1876', '1996-02-04', 'SH_CLERK', 4000, NULL, 123, 50),(193, 'Britney', 'Everett', 'BEVERETT', '650.501.2876', '1997-03-03', 'SH_CLERK', 3900, NULL, 123, 50),(194, 'Samuel', 'McCain', 'SMCCAIN', '650.501.3876', '1998-07-01', 'SH_CLERK', 3200, NULL, 123, 50),(195, 'Vance', 'Jones', 'VJONES', '650.501.4876', '1999-03-17', 'SH_CLERK', 2800, NULL, 123, 50),(196, 'Alana', 'Walsh', 'AWALSH', '650.507.9811', '1998-04-24', 'SH_CLERK', 3100, NULL, 124, 50),(197, 'Kevin', 'Feeney', 'KFEENEY', '650.507.9822', '1998-05-23', 'SH_CLERK', 3000, NULL, 124, 50),(198, 'Donald', 'OConnell', 'DOCONNEL', '650.507.9833', '1999-06-21', 'SH_CLERK', 2600, NULL, 124, 50),(199, 'Douglas', 'Grant', 'DGRANT', '650.507.9844', '2000-01-13', 'SH_CLERK', 2600, NULL, 124, 50),(200, 'Jennifer', 'Whalen', 'JWHALEN', '515.123.4444', '1987-09-17', 'AD_ASST', 4400, NULL, 101, 10),(201, 'Michael', 'Hartstein', 'MHARTSTE', '515.123.5555', '1996-02-17', 'MK_MAN', 13000, NULL, 100, 20),(202, 'Pat', 'Fay', 'PFAY', '603.123.6666', '1997-08-17', 'MK_REP', 6000, NULL, 201, 20),(203, 'Susan', 'Mavris', 'SMAVRIS', '515.123.7777', '1994-06-07', 'HR_REP', 6500, NULL, 101, 40),(204, 'Hermann', 'Baer', 'HBAER', '515.123.8888', '1994-06-07', 'PR_REP', 10000, NULL, 101, 70),(205, 'Shelley', 'Higgins', 'SHIGGINS', '515.123.8080', '1994-06-07', 'AC_MGR', 12000, NULL, 101, 110),(206, 'William', 'Gietz', 'WGIETZ', '51hr5.123.8181', '1994-06-07', 'AC_ACCOUNT', 8300, NULL, 205, 110);\nINSERT INTO job_history VALUES (102, '1993-01-13', '1998-07-24', 'IT_PROG', 60),(101, '1989-09-21', '1993-10-27', 'AC_ACCOUNT', 110),(101, '1993-10-28', '1997-03-15', 'AC_MGR', 110),(201, '1996-02-27', '1999-12-19', 'MK_REP', 20),(114, '1998-03-24', '1999-12-31', 'ST_CLERK', 50),(122, '1999-01-01', '1999-12-31', 'ST_CLERK', 50),(200, '1987-09-17', '1993-06-17', 'AD_ASST', 90),(176, '1998-03-24', '1998-12-31', 'SA_REP', 80),(176, '1999-01-01', '1999-12-31', 'SA_MAN', 80),(200, '1994-07-01', '1998-12-31', 'AC_ACCOUNT', 90);";
+
+/* ---------- live SQL (sql.js = SQLite compiled to WebAssembly) with a small MySQL-style layer ---------- */
+const SQLJS=['https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/','https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.13.0/'];let SQLP=null;
+function loadSQL(stat){if(SQLP)return SQLP;SQLP=new Promise((res,rej)=>{let i=0;stat&&stat('جارٍ تحميل محرك قواعد البيانات داخل المتصفح (مرة واحدة فقط)…');
+ const tryOne=()=>{if(i>=SQLJS.length){rej(new Error('net'));return}const base=SQLJS[i++];const s=document.createElement('script');s.src=base+'sql-wasm.js';
+  s.onload=()=>window.initSqlJs({locateFile:f=>base+f}).then(res,()=>tryOne());s.onerror=tryOne;document.head.appendChild(s)};
+ if(window.initSqlJs)window.initSqlJs({locateFile:f=>SQLJS[0]+f}).then(res,rej);else tryOne()});SQLP.catch(()=>{SQLP=null});return SQLP}
+
+/* MySQL functions that SQLite lacks */
+function sqlFns(db){const pad=n=>String(n).padStart(2,'0'),D=v=>{if(v==null)return null;const d=new Date(String(v).slice(0,10)+'T00:00:00');return isNaN(d)?null:d},
+ iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,MN='January February March April May June July August September October November December'.split(' '),DN='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+ const f=(n,fn)=>{try{db.create_function(n,fn)}catch(e){}};
+ f('MOD',(a,b)=>a==null||b==null||b==0?null:a%b);f('POW',(a,b)=>Math.pow(a,b));f('TRUNCATE',(a,n)=>{const p=10**(n||0);return Math.trunc(a*p)/p});
+ f('NOW',()=>{const d=new Date();return iso(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())});f('CURDATE',()=>iso(new Date()));f('SYSDATE',()=>iso(new Date()));
+ f('YEAR',v=>{const d=D(v);return d&&d.getFullYear()});f('MONTH',v=>{const d=D(v);return d&&d.getMonth()+1});f('DAY',v=>{const d=D(v);return d&&d.getDate()});
+ f('MONTHNAME',v=>{const d=D(v);return d&&MN[d.getMonth()]});f('DAYNAME',v=>{const d=D(v);return d&&DN[d.getDay()]});
+ f('DATEDIFF',(a,b)=>{const x=D(a),y=D(b);return x&&y?Math.round((x-y)/864e5):null});
+ f('DATE_ADD_DAYS',(a,n)=>{const d=D(a);if(!d)return null;d.setDate(d.getDate()+n);return iso(d)});
+ f('DATE_FORMAT',(v,fm)=>{const d=D(v);if(!d)return null;return String(fm).replace(/%([YymdeMbDWa%])/g,(m,c)=>({Y:d.getFullYear(),y:String(d.getFullYear()).slice(2),m:pad(d.getMonth()+1),d:pad(d.getDate()),e:d.getDate(),M:MN[d.getMonth()],b:MN[d.getMonth()].slice(0,3),W:DN[d.getDay()],a:DN[d.getDay()].slice(0,3),D:d.getDate(),'%':'%'}[c]))});
+ f('LPAD',(s,n,p)=>s==null?null:String(s).padStart(n,p||' ').slice(0,n));f('RPAD',(s,n,p)=>s==null?null:String(s).padEnd(n,p||' ').slice(0,n));
+ f('LEFT',(s,n)=>s==null?null:String(s).slice(0,n));f('RIGHT',(s,n)=>s==null?null:String(s).slice(-n));f('REVERSE',s=>s==null?null:[...String(s)].reverse().join(''));
+ f('LOCATE',(a,s)=>s==null?null:String(s).indexOf(a)+1);f('LCASE',s=>s==null?null:String(s).toLowerCase());f('UCASE',s=>s==null?null:String(s).toUpperCase());
+ f('CHAR_LENGTH',s=>s==null?null:[...String(s)].length);f('REPEAT',(s,n)=>s==null?null:String(s).repeat(n));f('SPACE',n=>' '.repeat(n))}
+
+/* one "server" per sandbox: several databases, hr is seeded */
+function sqlServer(SQL,setup){const mk=seed=>{const db=new SQL.Database();sqlFns(db);if(seed){db.run('PRAGMA foreign_keys=OFF');db.exec(seed)}db.run('PRAGMA foreign_keys=ON');return db};
+ const sv={dbs:{hr:mk(HRSQL)},cur:'hr',mk};if(setup)sv.dbs.hr.exec(setup);return sv}
+function splitSQL(t){const out=[];let cur='',q=null;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){cur+=c;if(c===q)q=null;continue}
+  if(c==="'"||c==='"'||c==='`'){q=c;cur+=c;continue}
+  if(c==='-'&&t[i+1]==='-'){while(i<t.length&&t[i]!=='\n')i++;cur+='\n';continue}
+  if(c==='#'){while(i<t.length&&t[i]!=='\n')i++;cur+='\n';continue}
+  if(c===';'){if(cur.trim())out.push(cur.trim());cur='';continue}cur+=c}
+ if(cur.trim())out.push(cur.trim());return out}
+/* replace only outside string literals */
+const outQ=(s,fn)=>s.split(/('(?:[^']|'')*')/).map((p,i)=>i%2?p:fn(p)).join('');
+const SQLAR=[[/no such table: (?:\w+\.)?(\w+)/,(m)=>`الجدول <b>${m[1]}</b> غير موجود. تأكدي من اسمه (اعرضي الجداول بـ SHOW TABLES).`],
+ [/no such column: ([\w.]+)/,m=>`العمود <b>${m[1]}</b> غير موجود في الجدول. راجعي اسمه (DESC اسم_الجدول يعرض الأعمدة).`],
+ [/near "(.*?)": syntax error/,m=>`خطأ في صياغة الجملة قرب <b>${esc(m[1])}</b>: راجعي الفواصل والأقواس وعلامات التنصيص والكلمات المحجوزة.`],
+ [/incomplete input/,()=>'الجملة ناقصة: ربما نسيتِ قوسًا أو علامة تنصيص أو جزءًا من الأمر.'],
+ [/UNIQUE constraint failed: ([\w.]+)/,m=>`مخالفة قيد التفرد: القيمة مكررة في <b>${m[1]}</b> (المفتاح الأساسي PRIMARY KEY أو UNIQUE لا يقبل التكرار).`],
+ [/NOT NULL constraint failed: ([\w.]+)/,m=>`مخالفة قيد NOT NULL: الحقل <b>${m[1]}</b> إلزامي ولا يقبل قيمة فارغة.`],
+ [/CHECK constraint failed/,()=>'مخالفة قيد التحقق CHECK: القيمة لا تحقق الشرط المحدد للعمود.'],
+ [/FOREIGN KEY constraint failed/,()=>'مخالفة <b>التكامل المرجعي</b>: المفتاح الخارجي يشير إلى سجل غير موجود، أو تحاولين حذف سجل ترتبط به سجلات في جدول آخر.'],
+ [/table (\w+) already exists/,m=>`الجدول <b>${m[1]}</b> موجود مسبقًا. استخدمي اسمًا آخر أو احذفيه أولًا بـ DROP TABLE.`],
+ [/index (\w+) already exists/,m=>`الفهرس <b>${m[1]}</b> موجود مسبقًا.`],
+ [/(\d+) values for (\d+) columns|has (\d+) columns but (\d+) values were supplied/,()=>'عدد القيم لا يساوي عدد الأعمدة المذكورة في جملة INSERT.'],
+ [/misuse of aggregate/,()=>'استخدام خاطئ لدالة تجميعية: لا تُكتب في WHERE؛ استخدمي HAVING بعد GROUP BY.'],
+ [/ambiguous column name: (\w+)/,m=>`اسم العمود <b>${m[1]}</b> موجود في أكثر من جدول؛ اكتبي قبله اسم الجدول أو الاسم المستعار، مثل e.${m[1]}.`]];
+const sqlErr=msg=>{for(const [r,f] of SQLAR){const m=msg.match(r);if(m)return f(m)}return 'تعذّر تنفيذ الجملة: '+esc(msg)};
+
+/* run a script against a server, MySQL-style → list of panels */
+function runSQL(sv,text){const res=[];
+ for(let st of splitSQL(text)){let m;const db=()=>sv.dbs[sv.cur];
+  try{
+   if((m=st.match(/^USE\s+`?(\w+)`?$/i))){const n=m[1].toLowerCase();if(!sv.dbs[n])throw{ar:`قاعدة البيانات <b>${esc(m[1])}</b> غير موجودة. أنشئيها أولًا: CREATE DATABASE ${esc(m[1])};`};sv.cur=n;res.push({msg:`تم اختيار قاعدة البيانات <b>${n}</b> للعمل عليها.`});continue}
+   if((m=st.match(/^CREATE\s+(?:DATABASE|SCHEMA)\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?/i))){const n=m[1].toLowerCase();if(sv.dbs[n]){if(/IF\s+NOT/i.test(st)){res.push({msg:'قاعدة البيانات موجودة مسبقًا (لا تغيير).'});continue}throw{ar:`قاعدة البيانات <b>${n}</b> موجودة مسبقًا.`}}sv.dbs[n]=sv.mk();res.push({msg:`✓ تم إنشاء قاعدة البيانات <b>${n}</b> (فارغة). اختاريها بـ USE ${n};`});continue}
+   if((m=st.match(/^DROP\s+(?:DATABASE|SCHEMA)\s+(?:IF\s+EXISTS\s+)?`?(\w+)`?/i))){const n=m[1].toLowerCase();if(n==='hr')throw{ar:'في هذا المختبر نحمي قاعدة hr من الحذف حتى لا تفقدي بيانات التدريب. جرّبي إنشاء قاعدة تجريبية ثم حذفها.'};if(!sv.dbs[n])throw{ar:`لا توجد قاعدة باسم <b>${n}</b>.`};delete sv.dbs[n];if(sv.cur===n)sv.cur='hr';res.push({msg:`✓ تم حذف قاعدة البيانات <b>${n}</b> بكل جداولها.`});continue}
+   if(/^SHOW\s+(DATABASES|SCHEMAS)$/i.test(st)){res.push({cols:['Database'],rows:Object.keys(sv.dbs).map(x=>[x])});continue}
+   if(/^SHOW\s+(FULL\s+)?TABLES$/i.test(st)){const r=db().exec("SELECT name FROM sqlite_master WHERE type IN('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY name");res.push({cols:['Tables_in_'+sv.cur],rows:r[0]?r[0].values:[]});continue}
+   if((m=st.match(/^(?:DESC|DESCRIBE|SHOW\s+COLUMNS\s+FROM)\s+`?(?:\w+\.)?(\w+)`?$/i))){const ti=db().exec(`PRAGMA table_info(${m[1]})`);if(!ti[0])throw{ar:`الجدول <b>${esc(m[1])}</b> غير موجود.`};
+    const fk=db().exec(`PRAGMA foreign_key_list(${m[1]})`),fks=new Set(fk[0]?fk[0].values.map(v=>v[3]):[]);
+    res.push({cols:['Field','Type','Null','Key','Default'],rows:ti[0].values.map(([,n,t,nn,df,pk])=>[n,t.toLowerCase(),nn||pk?'NO':'YES',pk?'PRI':fks.has(n)?'MUL':'',df])});continue}
+   if((m=st.match(/^SHOW\s+(?:INDEX|INDEXES|KEYS)\s+FROM\s+`?(?:\w+\.)?(\w+)`?$/i))){const il=db().exec(`PRAGMA index_list(${m[1]})`),rows=[];
+    if(il[0])il[0].values.forEach(([,nm,uq,org])=>{const c=db().exec(`PRAGMA index_info(${nm})`);(c[0]?c[0].values:[]).forEach(([seq,,cn])=>rows.push([m[1],uq?0:1,org==='pk'?'PRIMARY':nm,seq+1,cn]))});
+    res.push({cols:['Table','Non_unique','Key_name','Seq_in_index','Column_name'],rows});continue}
+   if((m=st.match(/^TRUNCATE\s+(?:TABLE\s+)?`?(\w+)`?$/i))){db().run(`DELETE FROM ${m[1]}`);res.push({msg:`✓ تم تفريغ الجدول <b>${m[1]}</b> من كل السجلات، وبقي هيكله.`});continue}
+   if((m=st.match(/^RENAME\s+TABLE\s+(\w+)\s+TO\s+(\w+)$/i)))st=`ALTER TABLE ${m[1]} RENAME TO ${m[2]}`;
+   if((m=st.match(/^DROP\s+INDEX\s+(\w+)\s+ON\s+\w+$/i)))st=`DROP INDEX ${m[1]}`;
+   if(/^ALTER\s+TABLE\s+\w+\s+(MODIFY|CHANGE)\b/i.test(st))throw{ar:'الأمران MODIFY وCHANGE لتغيير نوع العمود يعملان في MySQL، لكن محرك هذا المختبر (SQLite) لا يدعمهما. جرّبي هنا ADD وDROP COLUMN وRENAME COLUMN.'};
+   /* MySQL-only syntax → SQLite */
+   st=outQ(st,p=>p.replace(new RegExp('\\b('+Object.keys(sv.dbs).join('|')+')\\.(?=[a-z_])','gi'),(x,d)=>{if(d.toLowerCase()!==sv.cur)throw{ar:`أنتِ تعملين الآن في قاعدة <b>${sv.cur}</b>. للوصول إلى جداول ${d} اكتبي أولًا: USE ${d};`};return ''})
+    .replace(/\bUNSIGNED\b/gi,'').replace(/\bENGINE\s*=\s*\w+/gi,'').replace(/\b(DEFAULT\s+)?CHARSET\s*=\s*\w+/gi,'')
+    .replace(/\bINT(?:EGER)?\s*(\(\d+\))?\s+(NOT\s+NULL\s+)?AUTO_INCREMENT\s+PRIMARY\s+KEY/gi,'INTEGER PRIMARY KEY AUTOINCREMENT')
+    .replace(/\bINT(?:EGER)?\s*(\(\d+\))?\s+PRIMARY\s+KEY\s+AUTO_INCREMENT/gi,'INTEGER PRIMARY KEY AUTOINCREMENT')
+    .replace(/\bINT(?:EGER)?\s*(\(\d+\))?(\s+NOT\s+NULL)?\s+AUTO_INCREMENT/gi,'INTEGER$2').replace(/\bAUTO_INCREMENT\b/gi,'')
+    .replace(/\bCURRENT_DATE\(\)/gi,'CURRENT_DATE'));
+   const later=[];if((m=st.match(/^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?/i))){const tn=m[1];
+    st=st.replace(/,\s*(UNIQUE\s+)?(?:INDEX|KEY)\s+(\w+)?\s*\(([^)]*)\)/gi,(x,u,nm,cols)=>{later.push(`CREATE ${u?'UNIQUE ':''}INDEX ${nm||'idx_'+tn+'_'+cols.replace(/\W+/g,'_')} ON ${tn}(${cols})`);return ''})}
+   const kind=(st.match(/^\s*(\w+)/)||[])[1].toUpperCase();
+   if(kind==='SELECT'||kind==='WITH'||/^(PRAGMA|EXPLAIN)/i.test(st)){const r=db().exec(st);res.push(r.length?{cols:r[0].columns,rows:r[0].values}:{cols:[],rows:[],empty:1});continue}
+   db().run(st);later.forEach(x=>db().run(x));const n=db().getRowsModified();
+   const what={INSERT:`✓ تمت إضافة ${n} ${n===1?'صف':'صفوف'}.`,REPLACE:`✓ تم تنفيذ REPLACE (${n} صف).`,UPDATE:`✓ تم تعديل ${n} ${n===1?'صف':'صفوف'}.`,DELETE:`✓ تم حذف ${n} ${n===1?'صف':'صفوف'}.`,CREATE:/VIEW/i.test(st)?'✓ تم إنشاء العرض VIEW.':/INDEX/i.test(st)?'✓ تم إنشاء الفهرس.':'✓ تم إنشاء الجدول.',ALTER:'✓ تم تعديل هيكل الجدول.',DROP:'✓ تم الحذف.'}[kind]||'✓ تم التنفيذ.';
+   res.push({msg:what,kind,n})}
+  catch(e){const ms=String(e.message||e);let ar=e.ar||sqlErr(ms);const nc=ms.match(/no such column: (\w+)$/);if(!e.ar&&nc&&/^\s*(INSERT|REPLACE)/i.test(st))ar=`القيمة النصية <b>${esc(nc[1])}</b> يجب أن تُكتب بين علامتي تنصيص مفردتين: '${esc(nc[1])}'.`;res.push({err:ar,st});break}}
+ return res}
+const fmtV=v=>v===null?'<i class="nul">NULL</i>':typeof v==='number'?(Number.isInteger(v)?String(v):String(+v.toFixed(6))):esc(String(v));
+const sqlTable=(r,max=40)=>r.empty||!r.cols.length?'<p class="sqmsg">لا توجد صفوف مطابقة (Empty set).</p>':`<div class="scroll sqs" dir="ltr"><table class="sqt"><thead><tr>${r.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,max).map(x=>`<tr>${x.map(v=>`<td class="${typeof v==='number'?'nm':''}">${fmtV(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="sqcnt">${r.total||r.rows.length} ${(r.total||r.rows.length)===1?'صف':'صفوف'}${(r.total||r.rows.length)>Math.min(max,r.rows.length)?` (يظهر أول ${Math.min(max,r.rows.length)})`:''}</p>`;
+const sqlPanels=res=>res.map(r=>r.err?`<div class="sqerr">✗ ${r.err}</div>`:r.msg?`<div class="sqok">${r.msg}</div>`:sqlTable(r)).join('');
+
+/* SQL sandbox block: o={task, sql, setup, tasks:[[text, ctx=>bool]], ok, hint, rows} */
+const SQBX=[];
+const SQLBOX=o=>{const idx=SQBX.push(o)-1;return (el,done)=>{const orig=o.sql.trim();let sv=null,doneT=new Set(),fin=false;
+ el.innerHTML=`${o.task?`<p style="margin-top:0">${o.task}</p>`:''}<textarea class="pyed sqed" spellcheck="false" rows="${o.rows||Math.min(12,orig.split('\n').length+1)}" aria-label="محرر SQL">${esc(orig)}</textarea>
+ <div class="row2" style="margin-top:8px"><button class="btn run">▶ نفّذي الاستعلام</button><button class="rst">الكود الأصلي</button><button class="rdb">أعيدي القاعدة لحالتها الأصلية</button><span class="pill sq-st">MySQL مصغّرة داخل المتصفح · قاعدة hr</span></div>
+ <div class="sqout" aria-live="polite"><p class="sqmsg">النتيجة تظهر هنا. اختصار: Ctrl + Enter للتنفيذ.</p></div>
+ ${o.tasks?`<ol class="xltasks">${o.tasks.map((t,i)=>`<li data-i="${i}">${t[0]}</li>`).join('')}</ol>`:''}<div class="msg"></div>`;
+ const ta=el.querySelector('textarea'),out=el.querySelector('.sqout'),m=el.querySelector('.msg'),st=el.querySelector('.sq-st');
+ const finish=()=>{if(fin)return;fin=true;say(m,'g',o.ok||'أحسنتِ! نفّذتِ المطلوب. جرّبي تعديل الاستعلام بحرية؛ القاعدة تعود لحالتها بالزر.');done()};
+ el.querySelector('.rst').onclick=()=>{ta.value=orig};el.querySelector('.rdb').onclick=()=>{sv=null;out.innerHTML='<p class="sqmsg">أُعيدت القاعدة لحالتها الأصلية.</p>'};
+ const go=async()=>{const b=el.querySelector('.run');b.disabled=true;
+  try{const SQL=await loadSQL(t=>out.innerHTML=`<p class="sqmsg">${t}</p>`);st.textContent='المحرك جاهز ✓ · القاعدة: '+(sv?sv.cur:'hr');
+   if(!sv)sv=sqlServer(SQL,o.setup);const res=runSQL(sv,ta.value);st.textContent='المحرك جاهز ✓ · القاعدة: '+sv.cur;
+   out.innerHTML=sqlPanels(res)||'<p class="sqmsg">لا توجد جملة لتنفيذها.</p>';
+   const last=[...res].reverse().find(r=>r.cols)||null,err=res.find(r=>r.err),ctx={res:last,all:res,err,sql:ta.value.toLowerCase().replace(/\s+/g,' '),db:sv.dbs[sv.cur],sv,
+    q:s=>{try{const r=sv.dbs[sv.cur].exec(s);return r[0]?r[0].values:[]}catch(e){return null}}};
+   if(o.tasks){o.tasks.forEach((t,i)=>{let ok=false;try{ok=t[1](ctx)}catch(e){}if(ok){doneT.add(i);el.querySelector(`li[data-i="${i}"]`).classList.add('ok')}});
+    if(doneT.size===o.tasks.length)finish();else if(err)say(m,'b',o.hintErr||'ظهر خطأ؛ اقرئي الرسالة الحمراء وصحّحي الجملة ثم نفّذي مجددًا.');else say(m,'i',o.hint||'نُفّذت الجملة. أكملي المهام غير المعلَّمة في القائمة.')}
+   else if(err)say(m,'b','ظهر خطأ؛ اقرئي الرسالة وصحّحي الجملة ثم نفّذي مجددًا.');else finish()}
+  catch(e){out.innerHTML='';say(m,'i','تعذّر تحميل محرك قواعد البيانات الآن (قد يكون الاتصال محجوبًا). هذه نتيجة الكود الأصلي كما تظهر عند التنفيذ، وجرّبيه في MySQL Workbench:');
+   const fb=typeof SQFB!=='undefined'&&SQFB[idx];out.innerHTML=fb?sqlPanels(fb):'<p class="sqmsg">(تظهر النتيجة عند التنفيذ الفعلي)</p>';finish()}
+  finally{b.disabled=false}};
+ el.querySelector('.run').onclick=go;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}})}};
+/* used by the build to precompute offline fallbacks */
+window.__sqfb=async()=>{const SQL=await loadSQL();return SQBX.map(o=>{try{return runSQL(sqlServer(SQL,o.setup),o.sql)}catch(e){return null}})};
+
+/* hr schema diagram (ERD) */
+const HRT={regions:['region_id🔑','region_name'],countries:['country_id🔑','country_name','region_id🔗'],locations:['location_id🔑','street_address','postal_code','city','state_province','country_id🔗'],
+ departments:['department_id🔑','department_name','manager_id🔗','location_id🔗'],jobs:['job_id🔑','job_title','min_salary','max_salary'],
+ employees:['employee_id🔑','first_name','last_name','email','phone_number','hire_date','job_id🔗','salary','commission_pct','manager_id🔗','department_id🔗'],job_history:['employee_id🔗','start_date','end_date','job_id🔗','department_id🔗']};
+const HRAR={regions:'الأقاليم (أوروبا، الأمريكتان…)',countries:'الدول',locations:'المواقع والعناوين',departments:'الأقسام',jobs:'المسميات الوظيفية وحدود الرواتب',employees:'الموظفون',job_history:'السجل الوظيفي السابق'};
+const HRN={regions:4,countries:25,locations:23,departments:27,jobs:19,employees:107,job_history:10};
+function hrERD(el,done){const P={regions:[20,20],countries:[20,140],locations:[20,290],departments:[250,290],jobs:[480,20],employees:[480,150],job_history:[250,20]};
+ const W=200,H=n=>40+n*17,L=[['countries','regions',2,0],['locations','countries',5,0],['departments','locations',3,0],['departments','employees',2,0],['employees','departments',10,0],['employees','jobs',6,0],['employees','employees',9,0],['job_history','employees',0,0],['job_history','jobs',3,0]];
+ const pt=(t,r,side)=>{const [x,y]=P[t];return [x+(side?W:0),y+40+r*17]};
+ el.innerHTML=`<p style="margin-top:0">هذه خريطة قاعدة <b>hr</b> (شركة افتراضية). 🔑 مفتاح أساسي، و🔗 مفتاح خارجي يشير إلى جدول آخر. انقري أي جدول لتعرفي ماذا يحفظ:</p><div class="scroll" dir="ltr"><svg viewBox="0 0 720 450" style="min-width:620px;width:100%" font-family="JetBrains Mono,monospace">
+ ${L.map(([a,b,ra,rb])=>{if(a===b){const [x,y]=pt(a,ra,1);return `<path d="M${x} ${y}h30V${P[a][1]+40}h-30" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`}const s=P[a][0]<P[b][0],[x1,y1]=pt(a,ra,s),[x2,y2]=pt(b,rb,!s);return `<path d="M${x1} ${y1}C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}" fill="none" stroke="var(--acc)" stroke-width="2.5" opacity=".85"/><circle cx="${x2}" cy="${y2}" r="4" fill="var(--acc)"/>`}).join('')}
+ ${Object.entries(HRT).map(([t,c])=>{const [x,y]=P[t];return `<g class="erdt" data-t="${t}" style="cursor:pointer"><rect x="${x}" y="${y}" width="${W}" height="${H(c.length)}" rx="10" fill="var(--card)" stroke="var(--main)" stroke-width="2.5"/><rect x="${x}" y="${y}" width="${W}" height="26" rx="10" fill="var(--main)"/><text x="${x+10}" y="${y+18}" fill="#fff" font-weight="800" font-size="13">${t}</text>${c.map((k,i)=>`<text x="${x+10}" y="${y+44+i*17}" font-size="11.5" fill="currentColor">${k}</text>`).join('')}</g>`}).join('')}</svg></div><div class="msg i show erdi">الخطوط تربط كل مفتاح خارجي بالمفتاح الأساسي الذي يشير إليه.</div>`;
+ const seen=new Set();let fin=false;$$('.erdt',el).forEach(g=>g.onclick=()=>{const t=g.dataset.t;seen.add(t);$$('.erdt rect:first-child',el).forEach(r=>r.setAttribute('stroke-width','2.5'));g.querySelector('rect').setAttribute('stroke-width','5');
+  el.querySelector('.erdi').innerHTML=`<b dir="ltr">${t}</b>: ${HRAR[t]} · ${HRN[t]} سجلًا · ${HRT[t].length} أعمدة.${t==='employees'?' لاحظي <b>manager_id</b>: يشير إلى الجدول نفسه، فالمديرة موظفة أيضًا.':''}${t==='job_history'?' ليس له مفتاح أساسي بعمود واحد؛ يميّز كل سجل الثنائي (employee_id، start_date).':''}`;
+  if(seen.size>=3&&!fin){fin=true;done()}})}
+
+/* ===== Databases lab · part 1: concepts, MySQL & table design ===== */
+const ART=(bg,inner)=>`<svg class="art" viewBox="0 0 300 150"><rect width="300" height="150" fill="${bg}"/>${inner}</svg>`;
+const CYL=(x,y,c)=>`<g transform="translate(${x} ${y})"><ellipse cx="30" cy="10" rx="30" ry="10" fill="${c}"/><path d="M0 10v50c0 6 13 10 30 10s30-4 30-10V10" fill="${c}" opacity=".85"/><ellipse cx="30" cy="35" rx="30" ry="9" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></g>`;
+
+/* anatomy of a table: record / field / value */
+function simAnatomy(el,done){let fd=false;const H=['الرقم الجامعي','الاسم','الشعبة','المعدل'],R=[['4411','نورة','أ','4.6'],['4412','ريم','ب','3.9'],['4413','هند','أ','4.2'],['4414','لمى','ج','3.5']];const got=new Set();
+ el.innerHTML=`<p style="margin-top:0">تخيّلي <b>سجل القبول في الكلية</b>: كان دفترًا ورقيًا، وكل صفحة فيه استمارة طالبة. في قاعدة البيانات صار <b>جدولًا</b>. انقري على <b>صف كامل</b> (رقم الصف)، ثم على <b>عنوان عمود</b>، ثم على <b>خانة واحدة</b>:</p>
+ <div class="scroll"><table class="mini" style="width:100%"><tr><th>#</th>${H.map((h,i)=>`<th data-c="${i}" style="cursor:pointer">${h}</th>`).join('')}</tr>${R.map((r,k)=>`<tr data-r="${k}"><th style="cursor:pointer" data-rk="${k}">${k+1}</th>${r.map((v,i)=>`<td data-v="${k}-${i}" style="cursor:pointer">${v}</td>`).join('')}</tr>`).join('')}</table></div><div class="msg i show an">الوصف يظهر هنا.</div><div class="msg"></div>`;
+ const an=el.querySelector('.an'),m=el.querySelectorAll('.msg')[1],clr=()=>$$('td,th',el).forEach(x=>{x.style.background='';x.style.color=''});
+ const fin=()=>{if(got.size===3&&!fd){fd=true;say(m,'g','ممتاز! <b>السجل (Record)</b> = صف = طالبة واحدة كاملة، و<b>الحقل (Field)</b> = عمود = صفة واحدة لكل الطالبات، و<b>القيمة</b> = تقاطعهما. وكل الجدول يدور حول «كيان» واحد: الطالبات.');done()}};
+ $$('[data-rk]',el).forEach(h=>h.onclick=()=>{clr();$$(`tr[data-r="${h.dataset.rk}"] td`,el).forEach(x=>x.style.background='var(--pcs)');an.innerHTML=`هذا <b>سجل (Record / Row)</b>: كل بيانات الطالبة <b>${R[h.dataset.rk][1]}</b> معًا، مثل استمارة واحدة في الملف.`;got.add('r');fin()});
+ $$('th[data-c]',el).forEach(h=>h.onclick=()=>{clr();$$('tr[data-r]',el).forEach(tr=>tr.children[+h.dataset.c+1].style.background='var(--pcs)');an.innerHTML=`هذا <b>حقل (Field / Column)</b>: «${H[h.dataset.c]}» لكل الطالبات، مثل خانة ثابتة في كل استمارة. وله <b>نوع بيانات</b> واحد (${h.dataset.c==3?'رقم عشري':h.dataset.c==0?'رقم/نص قصير':'نص'}).`;got.add('c');fin()});
+ $$('td[data-v]',el).forEach(t=>t.onclick=()=>{clr();t.style.background='#ffe066';t.style.color='#1b1b2b';const [k,i]=t.dataset.v.split('-');an.innerHTML=`هذه <b>قيمة</b> واحدة: ${H[i]} الطالبة ${R[k][1]} = <b>${t.textContent}</b>.`;got.add('v');fin()})}
+
+/* choose a primary key */
+function simKeys(el,done){const C=[['الاسم',['نورة','ريم','نورة','هند'],'يتكرر: يوجد اسمان «نورة»! فلا يميّز السجل.'],['رقم الجوال',['0551…','—','0563…','0507…'],'قد يكون فارغًا (طالبة بلا جوال مسجل)، وقد يتغير. المفتاح الأساسي لا يقبل NULL.'],['الرقم الجامعي',['4411','4412','4413','4414'],'✓ فريد لكل طالبة، ولا يكون فارغًا، ولا يتغير طوال الدراسة. هذا هو المفتاح الأساسي المثالي!'],['المدينة',['الرياض','جدة','الرياض','الدمام'],'تتكرر كثيرًا. لا تصلح مفتاحًا.']];
+ el.innerHTML=`<p style="margin-top:0">مثل <b>رقم الهوية الوطنية</b> الذي يميّز كل مواطنة، يحتاج كل جدول عمودًا يميّز كل سجل: <b>المفتاح الأساسي PRIMARY KEY</b>. أيّ عمود تختارينه هنا؟ انقري عنوانه:</p>
+ <div class="scroll"><table class="mini" style="width:100%"><tr>${C.map((c,i)=>`<th data-i="${i}" style="cursor:pointer">${c[0]} 🔑؟</th>`).join('')}</tr>${[0,1,2,3].map(r=>`<tr>${C.map(c=>`<td>${c[1][r]}</td>`).join('')}</tr>`).join('')}</table></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');$$('th',el).forEach(h=>h.onclick=()=>{const c=C[h.dataset.i];$$('th',el).forEach(x=>x.style.background='');h.style.background=h.dataset.i==2?'#b2f2bb':'#ffc9c9';h.style.color='#1b1b2b';
+  if(h.dataset.i==2){say(m,'g',c[2]+' وإذا وضعنا «الرقم الجامعي» في جدول آخر، مثل جدول التسجيل في المقررات، يصبح هناك <b>مفتاحًا خارجيًا FOREIGN KEY</b> يشير إلى الطالبة.');done()}else say(m,'b',c[2])})}
+
+/* constraints: try to insert applicants into a club table */
+function simCons(el,done){const T=[[1,'نورة','noura@uni.sa',19,'جدة']];const A=[[2,'ريم','reem@uni.sa',20,null,'✓ قُبلت، ولأن المدينة لم تُكتب أخذت القيمة الافتراضية <b>DEFAULT</b> «الرياض».','DEFAULT'],
+  [1,'هند','hind@uni.sa',21,'الدمام','✗ رُفضت: الرقم 1 مستخدم لنورة. قيد <b>PRIMARY KEY</b> يمنع التكرار.','PRIMARY KEY'],[3,null,'x@uni.sa',19,'أبها','✗ رُفضت: الاسم فارغ وهو حقل إلزامي. قيد <b>NOT NULL</b>.','NOT NULL'],
+  [4,'لمى','noura@uni.sa',22,'جدة','✗ رُفضت: هذا البريد مسجَّل لنورة. قيد <b>UNIQUE</b> يمنع تكرار البريد.','UNIQUE'],[5,'سارة','sara@uni.sa',12,'الرياض','✗ رُفضت: العمر 12 والنادي لطالبات الكلية. قيد <b>CHECK (age >= 17)</b>.','CHECK'],[6,'جود','jood@uni.sa',18,'تبوك','✓ قُبلت: كل القيود متحققة.','']];
+ const hit=new Set(),used=new Set();
+ el.innerHTML=`<p style="margin-top:0">جدول <b>أعضاء نادي البرمجة</b> عليه قيود مثل شروط استمارة التسجيل. جرّبي إدخال كل متقدمة وراقبي من يقبلها النظام ولماذا:</p>
+ <pre class="console" dir="ltr" style="text-align:left;font-size:13px">CREATE TABLE members (
+  id    INT PRIMARY KEY,
+  name  VARCHAR(30) NOT NULL,
+  email VARCHAR(40) UNIQUE,
+  age   INT CHECK (age >= 17),
+  city  VARCHAR(20) DEFAULT 'الرياض'
+);</pre><div class="row2" id="cbtn" style="gap:6px">${A.map((a,i)=>`<button data-i="${i}">أدخلي: ${a[1]||'(بلا اسم)'}</button>`).join('')}</div>
+ <div class="scroll" style="margin-top:8px"><table class="mini" style="width:100%" id="ctb"></table></div><div class="msg i show cm"></div><div class="msg"></div>`;
+ const cm=el.querySelector('.cm'),m=el.querySelectorAll('.msg')[1];
+ const draw=()=>el.querySelector('#ctb').innerHTML=`<tr><th>id</th><th>name</th><th>email</th><th>age</th><th>city</th></tr>`+T.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');draw();
+ $$('#cbtn button',el).forEach(b=>b.onclick=()=>{const a=A[b.dataset.i];used.add(b.dataset.i);b.disabled=true;if(a[6])hit.add(a[6]);cm.innerHTML=a[5];cm.className='msg show '+(a[5][0]==='✓'?'g':'b');
+  if(a[5][0]==='✓'){T.push([a[0],a[1],a[2],a[3],a[4]||'الرياض']);draw()}
+  if(used.size===A.length){say(m,'g','هذه القيود هي حارس <b>تكامل البيانات (Integrity)</b>: تمنع الخطأ قبل دخوله، بدل اكتشافه لاحقًا في التقارير.');done()}})}
+
+/* normalization: update anomaly then split */
+function simNorm(el,done){let rows=[['101','نورة','0551112233','قهوة عربية',12],['102','ريم','0569998877','شاي',8],['103','نورة','0551112233','كيك تمر',15],['104','نورة','0551112233','قهوة عربية',12]],stage=0;
+ el.innerHTML=`<p style="margin-top:0"><b>مقهى الكلية</b> يسجل الطلبات في جدول واحد. لاحظي أن اسم العميلة وجوالها يتكرران مع كل طلب:</p><div id="nw"></div><div class="row2" id="nb"></div><div class="msg"></div>`;
+ const w=el.querySelector('#nw'),nb=el.querySelector('#nb'),m=el.querySelector('.msg');
+ const one=(hl)=>`<div class="scroll"><table class="mini" style="width:100%"><tr><th>رقم الطلب</th><th>العميلة</th><th>جوال العميلة</th><th>المنتج</th><th>السعر</th></tr>${rows.map((r,i)=>`<tr>${r.map((v,j)=>`<td style="${hl&&j===2&&r[1]==='نورة'?`background:${v==='0500000000'?'#b2f2bb':'#ffc9c9'};color:#1b1b2b`:''}">${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ const s0=()=>{w.innerHTML=one();nb.innerHTML='<button class="btn">نورة غيّرت جوالها: عدّلي الصف الأول فقط</button>';nb.firstChild.onclick=()=>{rows[0][2]='0500000000';stage=1;s1()}};
+ const s1=()=>{w.innerHTML=one(1);say(m,'b','<b>شذوذ التعديل (Update Anomaly)</b>: صار لنورة رقمان مختلفان! أي رقم صحيح؟ التكرار يجعل البيانات متناقضة. والحل: <b>التطبيع</b>.');nb.innerHTML='<button class="btn">طبّقي التطبيع: قسّمي الجدول</button>';nb.firstChild.onclick=s2};
+ const s2=()=>{w.innerHTML=`<div class="row" style="align-items:start"><div><b>جدول العميلات customers</b><table class="mini"><tr><th>customer_id 🔑</th><th>الاسم</th><th>الجوال</th></tr><tr><td>1</td><td>نورة</td><td id="np">0551112233</td></tr><tr><td>2</td><td>ريم</td><td>0569998877</td></tr></table></div>
+  <div><b>جدول الطلبات orders</b><table class="mini"><tr><th>order_id 🔑</th><th>customer_id 🔗</th><th>المنتج</th><th>السعر</th></tr><tr><td>101</td><td>1</td><td>قهوة عربية</td><td>12</td></tr><tr><td>102</td><td>2</td><td>شاي</td><td>8</td></tr><tr><td>103</td><td>1</td><td>كيك تمر</td><td>15</td></tr><tr><td>104</td><td>1</td><td>قهوة عربية</td><td>12</td></tr></table></div></div>`;
+  m.className='msg';nb.innerHTML='<button class="btn">عدّلي جوال نورة الآن</button>';nb.firstChild.onclick=()=>{el.querySelector('#np').textContent='0500000000';el.querySelector('#np').style.background='#b2f2bb';el.querySelector('#np').style.color='#1b1b2b';
+   say(m,'g','تعديل واحد في مكان واحد، وكل طلبات نورة تتبعه تلقائيًا عبر <b>customer_id</b>. هذا هدف <b>التطبيع (Normalization)</b>: كل معلومة تُحفظ مرة واحدة، والجداول ترتبط بالمفاتيح.');nb.innerHTML='';done()}};s0()}
+
+/* transaction: bank transfer with power cut */
+function simTx(el,done){let A,B,tx=false,cut=true,fd=false;const seen=new Set();
+ el.innerHTML=`<p style="margin-top:0">ريم تحوّل <b>500 ريال</b> إلى هند. التحويل خطوتان: خصم من حساب ريم، ثم إضافة لحساب هند. ماذا لو انقطع الخادم بين الخطوتين؟</p>
+ <div class="row2"><label><input type="checkbox" id="xc" checked> انقطاع الكهرباء بعد الخصم</label><label><input type="checkbox" id="xt"> نفّذيها كمعاملة واحدة (Transaction)</label></div>
+ <div class="row" style="margin:10px 0"><div class="tag" style="display:block;padding:12px">حساب ريم: <b id="xa"></b></div><div class="tag" style="display:block;padding:12px">حساب هند: <b id="xb"></b></div><div class="tag" style="display:block;padding:12px">مجموع المال في البنك: <b id="xs"></b></div></div>
+ <div class="row2"><button class="btn" id="xg">نفّذي التحويل</button><button id="xr">أعيدي الحسابين</button></div><pre class="console" id="xl" dir="ltr" style="text-align:left;min-height:90px"></pre><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg'),log=t=>$('#xl').textContent+=t+'\n';
+ const draw=()=>{$('#xa').textContent=A;$('#xb').textContent=B;$('#xs').textContent=A+B;$('#xs').style.color=A+B===3000?'var(--good)':'var(--bad)'};
+ const reset=()=>{A=2000;B=1000;$('#xl').textContent='';m.className='msg';draw()};reset();$('#xr').onclick=reset;
+ $('#xg').onclick=()=>{cut=$('#xc').checked;tx=$('#xt').checked;$('#xl').textContent='';const a0=A,b0=B;if(tx)log('START TRANSACTION;');
+  log("UPDATE accounts SET balance = balance - 500 WHERE name='Reem';");A-=500;draw();
+  if(cut){log('⚡ انقطع الخادم!');if(tx){log('… عند إعادة التشغيل: ROLLBACK (تراجع تلقائي)');A=a0;B=b0;draw();seen.add('tx');say(m,'g','<b>الذرّية (Atomicity)</b>: المعاملة إمّا تكتمل كلها أو تُلغى كلها. عاد المبلغ لريم، والمجموع ما زال 3000.')}
+   else{seen.add('lost');say(m,'b','اختفت 500 ريال! خُصمت من ريم ولم تصل لهند، والمجموع صار 2500. فعّلي خيار المعاملة وأعيدي التجربة.')}}
+  else{log("UPDATE accounts SET balance = balance + 500 WHERE name='Hind';");B+=500;if(tx)log('COMMIT;');draw();seen.add('ok');say(m,'g','تم التحويل بنجاح والمجموع ثابت 3000.'+(tx?' وبعد COMMIT يبقى التغيير محفوظًا حتى لو انطفأ الخادم (الدوام Durability).':''))}
+  if(seen.has('lost')&&seen.has('tx')&&!fd){fd=true;done()}}}
+
+const D1={id:'concepts',title:'مفاهيم قواعد البيانات',sub:'الفصل الأول: مفهوم قواعد البيانات ونظم إدارتها، المفاتيح والعلاقات، القيود والتكامل، التصميم والتطبيع، المعاملات',color:'#00758f',soft:'light-dark(#e0f3f8,#0f2c35)',
+ art:ART('#d8f1f7',`${CYL(40,40,'#00758f')}${CYL(120,40,'#f29111')}${CYL(200,40,'#00758f')}<path d="M100 75h20M180 75h20" stroke="#14303a" stroke-width="4"/>`),
+ stages:[
+ {n:'من الدفتر إلى قاعدة البيانات',g:'تفهمين الجدول والسجل والحقل من مثال سجلات القبول في الكلية.',b:[
+  ['تشريح الجدول',simAnatomy,'w'],
+  ['المصطلحات بمثال الكلية',MATCH('طابقي كل مصطلح بما يقابله في مكتب القبول والتسجيل:',[['قاعدة البيانات Database','خزانة إلكترونية فيها كل سجلات الكلية'],['نظام إدارة قواعد البيانات DBMS','أمينة السجلات التي تحفظ وتبحث وتعدّل بطلبك'],['الجدول Table','دفتر خاص بنوع واحد، مثل دفتر الطالبات'],['السجل Record','استمارة طالبة واحدة'],['الحقل Field','خانة ثابتة في كل استمارة، مثل «المعدل»'],['المخطط Schema','تصميم الدفاتر وخاناتها والعلاقات بينها']])],
+  ['لماذا قاعدة بيانات؟',SORT('صنّفي كل عبارة: ميزة لقواعد البيانات، أم عيب/تحدٍّ فيها؟',[['pro','ميزة'],['con','عيب أو تحدٍّ']],[['سرعة الوصول إلى البيانات واسترجاعها','pro'],['الأمن والصلاحيات لكل مستخدم','pro'],['النسخ الاحتياطي واستعادة البيانات','pro'],['إعداد التقارير بسهولة','pro'],['تكلفة عالية للمؤسسات الضخمة','con'],['تحتاج صيانة مستمرة','con'],['تحتاج موظفين مدرّبين','con']])],
+  BACK('بنيتِ جداول Access ومفاتيحها وعلاقاتها في مختبر الربع الثالث؛ الأفكار نفسها هنا، لكن بلغة SQL التي تعمل في كل الأنظمة.',C.adv)]},
+ {n:'النظام ومستخدموه ولغاته',g:'تعرفين مكونات DBMS ومستخدميه ولغاته الأربع.',b:[
+  ['من يعمل مع القاعدة؟',MATCH('طابقي كل دور بمهمته:',[['مديرة قاعدة البيانات DBA','تمنح الصلاحيات وتأخذ النسخ الاحتياطية وتراقب الأداء'],['مصممة قاعدة البيانات','ترسم الجداول والعلاقات وتلتزم بمعايير التصميم'],['محللة قاعدة البيانات','تدرس كيف تستخدم المؤسسة البيانات وتقترح التحسينات'],['المبرمجة','تبني الواجهات والبرامج التي تتصل بالقاعدة'],['المستخدمة النهائية','موظفة تستعمل شاشة النظام لتحصل على تقرير']])],
+  ['المكونات الأربعة',SORT('صنّفي كل عنصر ضمن مكون نظام قواعد البيانات:',[['d','البيانات Data'],['s','البرمجيات Software'],['h','المعدات Hardware'],['u','المستخدمون Users']],[['سجلات الموظفين ورواتبهم','d'],['MySQL ولغة SQL','s'],['الخادم وأقراص التخزين','h'],['مديرة القاعدة DBA','u'],['برنامج النسخ الاحتياطي','s'],['موظفة الاستقبال التي تستعلم','u']])],
+  ['لغات SQL الأربع',SORT('كل أمر ينتمي إلى لغة فرعية. صنّفيها:',[['ddl','DDL تعريف البيانات (الهيكل)'],['dml','DML معالجة البيانات (المحتوى)'],['dcl','DCL التحكم بالصلاحيات'],['tcl','TCL التحكم بالمعاملات']],[['CREATE TABLE','ddl'],['ALTER TABLE','ddl'],['DROP TABLE','ddl'],['INSERT','dml'],['UPDATE','dml'],['DELETE','dml'],['SELECT','dml'],['GRANT','dcl'],['REVOKE','dcl'],['COMMIT','tcl'],['ROLLBACK','tcl']])],
+  FIX('«التحكم في البيانات DML: مجموعة من الأوامر التي تساعد المستخدم في استرجاع البيانات»','DML اختصار <b>Data Manipulation Language</b> أي <b>لغة معالجة البيانات</b>: إضافتها وتعديلها وحذفها واسترجاعها (INSERT وUPDATE وDELETE وSELECT). أما «التحكم» فهو DCL','حتى لا يختلط DML بـ DCL الذي يليه مباشرة في القائمة نفسها.'),
+  ['تطور النظم',ORDER('رتّبي مراحل تطور نظم قواعد البيانات من الأقدم إلى الأحدث:',['النماذج الهرمية والشبكية (الستينيات والسبعينيات)','النموذج العلائقي: جداول وعلاقات (الثمانينيات)','قواعد البيانات الكائنية العلائقية','قواعد البيانات الكائنية التوجه (بداية التسعينيات)','قواعد البيانات التفاعلية مع الإنترنت والتجارة الإلكترونية'])],
+  ['مركزية أم موزعة؟',MCQS([['بنك له فروع في الرياض وجدة والدمام، وكل فرع يخزن بياناته في خادمه ويديرها نظام واحد. هذا نظام:',['قواعد بيانات موزعة','قواعد بيانات مركزية','ملف تتابعي'],0],['في نموذج الخادم والعميل Client-Server، أين تُخزَّن البيانات فعليًا؟',['في الخادم Server','في جهاز كل موظفة','في الواجهة الرسومية'],0,'الخادم مثل مطبخ المطعم يحفظ ويجهّز، والعميل مثل النادلة تنقل الطلب والنتيجة.']])]]},
+ {n:'المفاتيح والعلاقات',g:'تختارين المفتاح الأساسي، وتصنفين العلاقات، وتستكشفين خريطة قاعدة hr.',b:[
+  ['اختاري المفتاح الأساسي',simKeys,'w'],
+  ['أنواع العلاقات',SORT('صنّفي كل علاقة:',[['11','واحد إلى واحد 1:1'],['1m','واحد إلى متعدد 1:M'],['mm','متعدد إلى متعدد M:M']],[['مواطنة ↔ رقم هويتها الوطنية','11'],['دولة ↔ عاصمتها','11'],['قسم ↔ موظفاته','1m'],['مؤلفة ↔ كتبها','1m'],['طالبات ↔ مقررات','mm'],['مريضات ↔ طبيبات','mm']])],
+  ['متعدد إلى متعدد',MCQ('كيف نمثّل علاقة «الطالبات ↔ المقررات» في قاعدة علائقية؟',['جدول وسيط «التسجيل» فيه الرقم الجامعي ورمز المقرر، وكل منهما مفتاح خارجي','نضع كل المقررات في خانة واحدة مفصولة بفواصل','نكرر صف الطالبة بعدد مقرراتها في جدول الطالبات'],0,'الجدول الوسيط يحوّل M:M إلى علاقتين 1:M.')],
+  ['خريطة قاعدة hr',hrERD,'w']]},
+ {n:'القيود والتكامل',g:'ترين كل قيد يحرس البيانات، وتفرقين بين أنواع التكامل.',b:[
+  ['استمارة نادي البرمجة',simCons,'w'],
+  ['أنواع التكامل',MATCH('طابقي نوع التكامل بمثاله:',[['تكامل الكيان Entity','لكل موظفة رقم وظيفي فريد غير فارغ'],['التكامل المرجعي Referential','لا يُكتب في ملف موظفة رقم قسم غير موجود'],['تكامل القيم Domain','عمود العمر يقبل أرقامًا فقط ضمن مدى معقول']])],
+  ['التكامل المرجعي حيًّا',SQLBOX({task:'في قاعدة <b>hr</b> قسم رقم 90 (الإدارة التنفيذية) فيه موظفون. نفّذي محاولة حذفه وراقبي ماذا يحدث:',sql:"DELETE FROM departments WHERE department_id = 90;",tasks:[['نفّذي جملة الحذف وشاهدي رسالة التكامل المرجعي',c=>c.err&&/المرجعي/.test(c.err.err)],['تحققي أن القسم ما زال موجودًا: SELECT * FROM departments WHERE department_id = 90;',c=>c.res&&c.res.rows.length===1&&c.res.cols.includes('department_name')]],ok:'قاعدة البيانات رفضت الحذف لأن موظفين يشيرون إلى هذا القسم بمفتاحهم الخارجي. لولا هذا القيد لصار لدينا موظفون في «قسم لا وجود له».'})]]},
+ {n:'التصميم والتطبيع',g:'تكتشفين مشكلة التكرار وتحلّينها بتقسيم الجداول.',b:[
+  ['مقهى الكلية',simNorm,'w'],
+  ['أفضل الممارسات',MCQS([['اسم جدول أوضح:',['employees','tbl1','x'],0],['لماذا نضيف القيود (NOT NULL وCHECK…)؟',['لضمان صحة البيانات واتساقها من لحظة إدخالها','لتسريع الطباعة','لتقليل عدد الأعمدة'],0],['الهدف الأساسي من التطبيع:',['تقليل التكرار ومنع تناقض البيانات','زيادة عدد الجداول فقط','تسريع الاتصال بالإنترنت'],0]])]]},
+ {n:'المعاملات وخصائص ACID',g:'تفهمين لماذا يُنفَّذ التحويل البنكي كوحدة واحدة.',b:[
+  ['التحويل البنكي',simTx,'w'],
+  ['ACID بأمثلة',MATCH('طابقي كل خاصية بمثالها:',[['Atomicity الذرّية','التحويل يكتمل كله أو يُلغى كله'],['Consistency الاتساق','مجموع المال في البنك قبل التحويل وبعده واحد'],['Isolation العزل','عميلتان تسحبان من الحساب نفسه في اللحظة نفسها دون أن تتداخل العمليتان'],['Durability الدوام','بعد رسالة «تم التحويل» يبقى محفوظًا حتى لو انطفأ الخادم']])],
+  NEXT('في النظم الخبيرة (الربع السادس) ستبنين «قاعدة معرفة» من حقائق وقواعد، وهي ابنة عمّ قاعدة البيانات: الأولى تحفظ المعرفة والثانية تحفظ البيانات.',C.es)]}]};
+
+/* index: phone-book search */
+function simIndex(el,done){const N=1000,ids=[...Array(N)].map((_,i)=>1000+i*7+(i%3)),target=ids[731];let used=new Set(),fd=false;
+ el.innerHTML=`<p style="margin-top:0">تبحثين عن الموظفة رقم <b>${target}</b> بين ${N} موظفة. بلا فهرس يقرأ المحرك السجلات واحدًا واحدًا، مثل البحث عن اسم في <b>دفتر غير مرتب</b>. ومع الفهرس يقفز مباشرة، مثل <b>فهرس الكتاب</b> أو دليل الهاتف المرتب أبجديًا.</p>
+ <div class="row2"><button class="btn" id="i1">ابحثي بلا فهرس</button><button class="btn" id="i2">ابحثي باستخدام الفهرس</button></div>
+ <div style="margin:10px 0"><div>بلا فهرس: <b id="c1">0</b> سجلًا مقروءًا</div><div style="height:16px;background:var(--pcs);border-radius:8px;overflow:hidden"><div id="b1" style="height:100%;width:0;background:var(--bad)"></div></div>
+ <div style="margin-top:8px">مع الفهرس: <b id="c2">0</b> خطوات</div><div style="height:16px;background:var(--pcs);border-radius:8px;overflow:hidden"><div id="b2" style="height:100%;width:0;background:var(--good)"></div></div></div><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg');
+ const fin=()=>{if(used.size===2&&!fd){fd=true;say(m,'g',`الفرق ${731+1} مقابل ${Math.ceil(Math.log2(N))} تقريبًا! لكن للفهرس ثمن: مساحة إضافية، وكل INSERT أو UPDATE يحدّث الفهرس أيضًا. لذلك نفهرس الأعمدة التي <b>نبحث بها كثيرًا</b> فقط.`);done()}};
+ $('#i1').onclick=()=>{let i=0;const t=setInterval(()=>{i=Math.min(732,i+18);$('#c1').textContent=i;$('#b1').style.width=i/N*100+'%';if(i>=732){clearInterval(t);used.add(1);fin()}},16)};
+ $('#i2').onclick=()=>{let lo=0,hi=N-1,s=0;const t=setInterval(()=>{const mid=(lo+hi)>>1;s++;$('#c2').textContent=s;$('#b2').style.width=s/N*100+'%';if(ids[mid]===target){clearInterval(t);used.add(2);fin()}else if(ids[mid]<target)lo=mid+1;else hi=mid-1},160)}}
+
+const D2={id:'mysql',title:'MySQL وبناء الجداول',sub:'الفصلان الثاني والرابع: MySQL وأدواته، أنواع البيانات وقواعد التسمية، CREATE وALTER وDROP، الفهارس والعروض VIEW',color:'#f29111',soft:'light-dark(#fff1e0,#3a2508)',
+ art:ART('#ffeccf',`<path d="M60 110c30-60 90-70 150-40 20 10 40 5 50-10-5 40-40 55-80 45-35-9-75 0-120 5z" fill="#00758f"/><circle cx="215" cy="78" r="5" fill="#fff"/><text x="40" y="45" font-family="monospace" font-weight="800" font-size="26" fill="#f29111">MySQL</text>`),
+ stages:[
+ {n:'التعرف على MySQL وتثبيته',g:'تعرفين مكونات MySQL وخطوات تثبيته.',b:[
+  ['الخادم والعميل بمثال المطعم',MATCH('طابقي كل مكون من MySQL بما يشبهه في المطعم:',[['MySQL Server الخادم','المطبخ: يحفظ المكونات ويجهّز الطلبات'],['MySQL Client سطر الأوامر','نادلة تكتب الطلب بالكلمات بدقة'],['MySQL Workbench','قائمة طعام مصوّرة تطلبين منها بالنقر'],['قاعدة البيانات','مخزن المطعم بأقسامه'],['الجدول','رفّ لنوع واحد من المكونات']])],
+  ['خطوات التثبيت',ORDER('رتّبي خطوات تثبيت MySQL على ويندوز كما في الملزمة:',['ادخلي dev.mysql.com/downloads/installer ونزّلي MSI Installer','اختاري «No thanks, just start my download»','افتحي ملف التثبيت mysql-installer-community','اختاري نوع الإعداد (Developer Default مثلًا) وأكملي المعالج','اضبطي كلمة مرور المستخدم root','افتحي Workbench واتصلي بالخادم المحلي'])],
+  ['مميزات MySQL',MCQS([['MySQL «مفتوح المصدر» يعني:',['متاح مجانًا ومصدره مفتوح، مع إصدار مدفوع للشركات','يعمل دون إنترنت فقط','لا يحتاج كلمة مرور'],0],['أي هذه الأنظمة يعتمد على MySQL؟',['WordPress','Excel','Paint'],0]])]]},
+ {n:'أنواع البيانات وقواعد التسمية',g:'تختارين النوع المناسب لكل قيمة، وتميزين الأسماء الصحيحة.',b:[
+  ['أي نوع يناسب؟',SORT('ضعي كل قيمة في النوع المناسب لعمودها:',[['int','INT عدد صحيح'],['dec','DECIMAL / FLOAT عدد عشري'],['vc','VARCHAR نص'],['dt','DATE تاريخ'],['bo','BOOLEAN صح/خطأ']],[['عدد الأبناء: 3','int'],['الراتب: 8500.75','dec'],['المعدل: 4.62','dec'],['اسم المدينة: الخبر','vc'],['رقم الجوال: 0551234567','vc'],['تاريخ التعيين: 2024-09-01','dt'],['هل الموظفة على رأس العمل؟','bo']])],
+  ['لماذا الجوال نص؟',MCQ('لماذا نخزّن رقم الجوال 0551234567 في VARCHAR لا في INT؟',['لأننا لا نجري عليه حسابات، والصفر في أوله يضيع لو خُزّن رقمًا','لأن INT لا يقبل أرقامًا أكبر من 10','لأن VARCHAR أسرع دائمًا'],0)],
+  FIX('«Date: يستخدم هذا النوع لتخزين تواريخ على شكل DD-MM-YY»','يخزّن MySQL التاريخ بالصيغة <b>YYYY-MM-DD</b> مثل 2024-09-01، ويُكتب هكذا في INSERT. صيغ العرض الأخرى تُنتج بالدالة DATE_FORMAT','الصيغة الخاطئة عند الإدخال تسبب خطأ أو تاريخًا صفريًا.'),
+  ['قواعد التسمية',TF([['user details اسم جدول مقبول',0,'المسافة غير مسموحة؛ استخدمي user_details.'],['user_details اسم واضح ومقبول',1,'الشرطة السفلية تفصل الكلمات بوضوح.'],['select يصلح اسمًا لجدول',0,'كلمة محجوزة في SQL.'],['employees أفضل من tbl_x',1,'الاسم يصف المحتوى.']])]]},
+ {n:'أنشئي قاعدتك الأولى',g:'تنشئين قاعدة بيانات وجدولًا بقيوده وتضيفين سجلات.',b:[
+  ['قاعدة الكلية',SQLBOX({task:'هذا الكود ينشئ قاعدة <b>college</b> وجدول طالبات بقيود. نفّذيه كما هو، ثم أضيفي طالبة ثالثة باسمك وأعيدي التنفيذ:',rows:16,
+   sql:`CREATE DATABASE college;
+USE college;
+CREATE TABLE students (
+  student_id INT PRIMARY KEY,
+  name   VARCHAR(40) NOT NULL,
+  gpa    DECIMAL(3,2) CHECK (gpa BETWEEN 0 AND 5),
+  city   VARCHAR(20) DEFAULT 'الرياض'
+);
+DESC students;
+INSERT INTO students VALUES (4411, 'نورة', 4.60, 'جدة');
+INSERT INTO students (student_id, name, gpa) VALUES (4412, 'ريم', 3.90);
+SELECT * FROM students;`,
+   tasks:[['أنشئي القاعدة college والجدول students',c=>c.sv.dbs.college&&c.sv.dbs.college.exec("SELECT 1 FROM sqlite_master WHERE name='students'").length>0],['لاحظي أن ريم أخذت المدينة الافتراضية «الرياض»',c=>c.sv.dbs.college&&c.sv.dbs.college.exec("SELECT city FROM students WHERE student_id=4412")[0]?.values[0][0]==='الرياض'],['أضيفي طالبة ثالثة (يصبح في الجدول 3 طالبات)',c=>c.sv.dbs.college&&c.sv.dbs.college.exec('SELECT COUNT(*) FROM students')[0].values[0][0]>=3]],
+   hint:'تذكير: تنفيذ CREATE DATABASE مرتين يعطي خطأ «موجودة مسبقًا». استخدمي زر «أعيدي القاعدة» ثم نفّذي الكود كاملًا مع سطر الطالبة الثالثة.',hintErr:'إذا ظهر «موجودة مسبقًا» فاضغطي «أعيدي القاعدة لحالتها الأصلية» ثم نفّذي الكود كاملًا مرة واحدة.'}),'w'],
+  ['اختبري القيود',SQLBOX({task:'جرّبي إدخال طالبة معدلها <b>7</b>، وطالبة بلا اسم. ماذا يقول القيد؟ (نفّذي كل سطر وحده أو معًا)',setup:"CREATE TABLE students(student_id INT PRIMARY KEY,name VARCHAR(40) NOT NULL,gpa DECIMAL(3,2) CHECK (gpa BETWEEN 0 AND 5),city VARCHAR(20) DEFAULT 'الرياض');INSERT INTO students VALUES(4411,'نورة',4.6,'جدة');",
+   sql:"INSERT INTO students VALUES (4415, 'سارة', 7, 'تبوك');",tasks:[['أظهري رسالة قيد CHECK (المعدل 7)',c=>c.err&&/CHECK/.test(c.err.err)],['أظهري رسالة NOT NULL (طالبة بلا اسم)',c=>c.err&&/NOT NULL/.test(c.err.err)],['أظهري رسالة تكرار المفتاح (رقم 4411 مرة أخرى)',c=>c.err&&/التفرد/.test(c.err.err)]],
+   hint:'نفّذي جملة تخالف قيدًا آخر. مثلًا: INSERT INTO students (student_id, gpa) VALUES (4416, 3.2);',hintErr:'هذه رسالة قيد. أكملي بقية المهام بجمل تخالف القيود الأخرى.',ok:'رأيتِ القيود الثلاثة تعمل! هكذا تحمي القاعدة نفسها من الأخطاء.'}),'w']]},
+ {n:'تعديل الهيكل ALTER وDROP',g:'تعيدين تسمية الأعمدة وتضيفينها وتحذفينها كما في مثال الملزمة.',b:[
+  ['جدول emp من الملزمة',SQLBOX({task:'مثال الملزمة: جدول <b>emp</b>. نفّذي، ثم أكملي المهام بإضافة جمل ALTER أسفل الكود:',rows:13,setup:"CREATE TABLE emp(empID INT PRIMARY KEY,LastName VARCHAR(30),FirstName VARCHAR(30),Address VARCHAR(60),City VARCHAR(30));INSERT INTO emp VALUES(1,'Alqahtani','Noura','King Fahd Rd','Riyadh');",
+   sql:`DESC emp;
+ALTER TABLE emp RENAME COLUMN FirstName TO EmpName;
+ALTER TABLE emp ADD Email VARCHAR(255);
+SELECT * FROM emp;`,
+   tasks:[['أعيدي تسمية FirstName إلى EmpName',c=>{const r=c.q('PRAGMA table_info(emp)');return r&&r.some(x=>x[1]==='EmpName')}],['أضيفي العمود Email',c=>{const r=c.q('PRAGMA table_info(emp)');return r&&r.some(x=>x[1]==='Email')}],['احذفي العمود Address: ALTER TABLE emp DROP COLUMN Address;',c=>{const r=c.q('PRAGMA table_info(emp)');return r&&r.length&&!r.some(x=>x[1]==='Address')}],['أعيدي تسمية الجدول: RENAME TABLE emp TO staff;',c=>{const r=c.q("SELECT name FROM sqlite_master WHERE name='staff'");return r&&r.length>0}]],
+   hint:'أضيفي سطرًا جديدًا لكل مهمة ثم نفّذي. (إذا ظهر «العمود غير موجود» فربما نُفِّذت إعادة التسمية سابقًا؛ أعيدي القاعدة.)'}),'w'],
+  ['DELETE أم TRUNCATE أم DROP؟',MATCH('ثلاثة أوامر للحذف بمثال دفتر الحضور:',[['DELETE FROM … WHERE','مسح أسطر معينة من الدفتر'],['TRUNCATE TABLE','نزع كل أوراق الدفتر وإبقاء غلافه (الهيكل)'],['DROP TABLE','رمي الدفتر كله بغلافه']])]]},
+ {n:'الفهارس Indexes',g:'تقارنين البحث بفهرس وبدونه، وتنشئين فهرسًا بنفسك.',b:[
+  ['دليل الهاتف',simIndex,'w'],
+  ['فهرس مثال الملزمة',SQLBOX({task:'مثال الملزمة: جدول بفهرسين. نفّذي، ثم احذفي الفهرس <code>idx_department</code> وأعيدي عرض الفهارس:',rows:14,
+   sql:`CREATE TABLE Employees (
+  EmployeeID INT PRIMARY KEY AUTO_INCREMENT,
+  Name VARCHAR(50),
+  Department VARCHAR(30),
+  Salary DECIMAL(10, 2),
+  INDEX idx_department (Department),
+  INDEX idx_salary (Salary)
+);
+INSERT INTO Employees (Name, Department, Salary) VALUES
+('Alice','IT',5000), ('Bob','HR',4000), ('Charlie','IT',6000), ('Diana','Finance',7000);
+SELECT * FROM Employees WHERE Department = 'IT';
+SHOW INDEX FROM Employees;`,
+   tasks:[['أنشئي الجدول بفهرسيه واعرضيهما',c=>c.res&&c.res.cols.includes('Key_name')&&c.res.rows.length>=2],['احذفي الفهرس: DROP INDEX idx_department ON Employees;',c=>{const r=c.q("SELECT name FROM sqlite_master WHERE type='index' AND name='idx_department'");const t=c.q("SELECT name FROM sqlite_master WHERE name='Employees'");return r&&t&&t.length&&!r.length}]],
+   hint:'نفّذي الكود الأصلي أولًا، ثم أضيفي سطر DROP INDEX وSHOW INDEX ونفّذي. (إن ظهر «موجود مسبقًا» فاضغطي «أعيدي القاعدة».)',
+   setup:"DROP VIEW IF EXISTS emp_details_view;ALTER TABLE employees RENAME TO hr_employees;"}),'w'],
+  ['متى نفهرس؟',MCQS([['أي عمود يستحق فهرسًا في جدول طالبات كبير؟',['الرقم الجامعي الذي نبحث به كل يوم','عمود الملاحظات الطويل','عمود لا نبحث به أبدًا'],0],['من ثمن الفهارس:',['مساحة إضافية وبطء بسيط في الإضافة والتعديل','حذف البيانات','منع SELECT'],0]])]]},
+ {n:'العروض VIEW',g:'تنشئين «نافذة» تعرض جزءًا من البيانات دون الرواتب.',b:[
+  ['نافذة موظفة الاستقبال',SQLBOX({task:'موظفة الاستقبال تحتاج أسماء الموظفين وبريدهم وأقسامهم، <b>لا</b> رواتبهم. العرض VIEW جدول افتراضي يُبنى من استعلام، مثل نافذة تُظهر جزءًا من الغرفة:',rows:9,
+   sql:`CREATE VIEW reception AS
+SELECT e.first_name, e.last_name, e.email, d.department_name
+FROM employees e JOIN departments d ON e.department_id = d.department_id;
+
+SELECT * FROM reception;`,
+   tasks:[['أنشئي العرض reception واعرضي محتواه',c=>c.res&&c.res.cols.includes('department_name')&&!c.res.cols.includes('salary')],['استعلمي من العرض عن قسم IT فقط: SELECT * FROM reception WHERE department_name = \'IT\';',c=>c.res&&c.res.rows.length===5&&c.res.rows.every(r=>r[3]==='IT')]],
+   ok:'العرض لا يخزن نسخة جديدة من البيانات؛ كل مرة تستعلمين منه يُنفَّذ استعلامه على الجداول الأصلية. وهو وسيلة لحماية الخصوصية وتبسيط الاستعلامات المعقدة.'}),'w']]}]};
+
+/* ===== Databases lab · part 2: DML & SELECT ===== */
+const SALES=`CREATE DATABASE sales;
+USE sales;
+CREATE TABLE employees (id INT PRIMARY KEY, name VARCHAR(50), salary DECIMAL(10,2));`;
+
+/* UPDATE without WHERE */
+function simNoWhere(el,done){const base=[[1,'Ali',12000],[2,'Sara',6000],[3,'Amed',7000],[4,'Omar',4500],[5,'Maha',8000],[7,'Sara',6000]];let R,fd=false;const seen=new Set();
+ el.innerHTML=`<p style="margin-top:0">المديرة طلبت: «ارفعي راتب الموظف رقم 4 إلى 5000». الفرق بين الجملتين كلمة واحدة، لكنه الفرق بين <b>خطاب لموظف واحد</b> و<b>تعميم على الجميع</b>!</p>
+ <div class="row2"><button class="btn" id="w1">UPDATE employees SET salary = 5000 WHERE id = 4;</button><button class="btn" id="w2" style="background:var(--bad)">UPDATE employees SET salary = 5000;</button><button id="w0">أعيدي الجدول</button></div>
+ <table class="mini" style="margin-top:8px" dir="ltr" id="wt"></table><div class="msg"></div>`;
+ const t=el.querySelector('#wt'),m=el.querySelector('.msg'),draw=hl=>t.innerHTML='<tr><th>id</th><th>name</th><th>salary</th></tr>'+R.map(r=>`<tr class="${hl&&hl(r)?'hit':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ const reset=()=>{R=base.map(r=>[...r]);m.className='msg';draw()};reset();el.querySelector('#w0').onclick=reset;
+ el.querySelector('#w1').onclick=()=>{reset();R.forEach(r=>{if(r[0]===4)r[2]=5000});draw(r=>r[0]===4);seen.add(1);say(m,'g','✓ تعديل 1 صف: Omar فقط. جملة WHERE حدّدت «من» يُطبَّق عليه التعديل.');fin()};
+ el.querySelector('#w2').onclick=()=>{reset();R.forEach(r=>r[2]=5000);draw(()=>1);seen.add(2);say(m,'b','⚠ تعديل 6 صفوف! صار راتب الجميع 5000، وعلي خسر 7000 من راتبه. بلا WHERE يُطبَّق UPDATE وDELETE على <b>كل</b> الجدول.');fin()};
+ const fin=()=>{if(seen.size===2&&!fd){fd=true;setTimeout(()=>say(m,'i','<b>قاعدة ذهبية</b>: قبل أي UPDATE أو DELETE نفّذي SELECT بالشرط نفسه، لتري بعينك الصفوف التي ستتأثر.'),1800);done()}}}
+
+/* WHERE as a sieve over a class list */
+function simFilter(el,done){const S=[['نورة','أ',4.6,'جدة'],['ريم','ب',3.9,'الرياض'],['هند','أ',4.2,'الرياض'],['لمى','ج',3.5,'الدمام'],['سارة','ب',4.8,'الرياض'],['جود','ج',2.9,'جدة'],['دانة','أ',3.7,'أبها'],['أمل','ب',4.1,'الدمام']];
+ const F=[["gpa >= 4",r=>r[2]>=4],["section = 'أ'",r=>r[1]==='أ'],["city = 'الرياض'",r=>r[3]==='الرياض'],["gpa BETWEEN 3.5 AND 4.2",r=>r[2]>=3.5&&r[2]<=4.2],["city IN ('جدة','أبها')",r=>['جدة','أبها'].includes(r[3])]];
+ let on=new Set(),op='AND',fd=false;const tried=new Set();
+ el.innerHTML=`<p style="margin-top:0">جملة <b>WHERE</b> مثل <b>مصفاة</b>: تمرّ منها الصفوف التي يتحقق فيها الشرط فقط. اختاري شرطًا أو أكثر من كشف الشعبة:</p>
+ <div id="fc">${F.map((f,i)=>`<span class="chip" data-i="${i}" dir="ltr">${f[0]}</span>`).join('')}</div><div class="row2" style="margin:6px 0">الربط بين الشروط: <button id="fo" class="btn">AND</button></div>
+ <pre class="console" id="fq" dir="ltr" style="text-align:left"></pre><table class="mini" style="width:100%" id="ft"></table><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg');
+ const draw=()=>{const fs=[...on].map(i=>F[i]),pass=r=>!fs.length||(op==='AND'?fs.every(f=>f[1](r)):fs.some(f=>f[1](r)));
+  $('#fq').textContent='SELECT * FROM students'+(fs.length?'\nWHERE '+fs.map(f=>f[0]).join(`\n  ${op} `):'')+';';
+  const n=S.filter(pass).length;$('#ft').innerHTML='<tr><th>الاسم</th><th>الشعبة</th><th>المعدل</th><th>المدينة</th></tr>'+S.map(r=>`<tr class="${pass(r)?(fs.length?'hit':''):'out'}">${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+  if(fs.length){tried.add(op+fs.length);say(m,'i',`مرّت <b>${n}</b> من 8 طالبات من المصفاة.`)}
+  if(tried.has('AND2')&&tried.has('OR2')&&!fd){fd=true;say(m,'g',`مرّت <b>${n}</b> طالبات. لاحظتِ؟ <b>AND</b> تضيّق المصفاة (يجب تحقق الشرطين)، و<b>OR</b> توسّعها (يكفي شرط واحد).`);done()}};
+ $$('.chip',el).forEach(c=>c.onclick=()=>{const i=+c.dataset.i;on.has(i)?on.delete(i):on.add(i);c.classList.toggle('on');draw()});
+ $('#fo').onclick=()=>{op=op==='AND'?'OR':'AND';$('#fo').textContent=op;draw()};draw();m.className='msg i show';m.innerHTML='المهمة: جرّبي شرطين معًا بـ AND، ثم بدّلي إلى OR.'}
+
+/* LIKE wildcards on a contacts list */
+function simLike(el,done){const N=['نورة','نوف','نورا','منى','نوال','هند','حنان','ريم','رنا','أنوار','لمى','سناء'];const goals=[['نو%','الأسماء التي تبدأ بـ «نو»'],['%ا','الأسماء التي تنتهي بألف'],['_ن%','الأسماء التي حرفها الثاني «ن»'],['%نو%','الأسماء التي تحتوي «نو» في أي مكان']];const ok=new Set();let fd=false;
+ const rx=p=>new RegExp('^'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*').replace(/_/g,'.')+'$');
+ el.innerHTML=`<p style="margin-top:0">مثل البحث في <b>جهات الاتصال</b>: تكتبين «نو» فتظهر نورة ونوف ونوال. في SQL: <code dir="ltr">%</code> = أي عدد من الحروف (أو لا شيء)، و<code dir="ltr">_</code> = حرف واحد بالضبط.</p>
+ <label>WHERE name LIKE '<input id="lp" dir="rtl" value="نو%" style="width:120px">'</label>
+ <div id="ln" style="margin:8px 0">${N.map(n=>`<span class="chip" data-n="${n}">${n}</span>`).join('')}</div>
+ <ol class="xltasks">${goals.map((g,i)=>`<li data-i="${i}">${g[1]} <code dir="ltr">${i===0?g[0]:'؟'}</code></li>`).join('')}</ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),inp=el.querySelector('#lp');
+ const run=()=>{let r;try{r=rx(inp.value)}catch(e){return}const hit=N.filter(n=>r.test(n));$$('#ln .chip',el).forEach(c=>c.classList.toggle('on',r.test(c.dataset.n)));
+  goals.forEach((g,i)=>{const want=N.filter(n=>rx(g[0]).test(n));if(want.length===hit.length&&want.every(n=>hit.includes(n))){ok.add(i);const li=el.querySelector(`li[data-i="${i}"]`);li.classList.add('ok');li.querySelector('code').textContent=g[0]}});
+  if(ok.size===goals.length&&!fd){fd=true;say(m,'g','أتقنتِ الرمزين! وتذكري: الأسماء الإنجليزية في قاعدة hr تُبحث بالطريقة نفسها: first_name LIKE \'S%\'.');done()}};inp.oninput=run;run()}
+
+const D3={id:'dml',title:'إضافة البيانات وتعديلها',sub:'الفصل الخامس: INSERT وقيم NULL وقواعد الإدخال، UPDATE وDELETE بأمان، REPLACE وTRUNCATE',color:'#2b8a3e',soft:'light-dark(#e6f6ea,#12301b)',
+ art:ART('#e3f6e7',`<rect x="40" y="30" width="220" height="95" rx="10" fill="#fff" stroke="#2b8a3e" stroke-width="3"/>${[0,1,2].map(i=>`<rect x="52" y="${42+i*26}" width="196" height="18" rx="4" fill="${i===2?'#b2f2bb':'#e9ecef'}"/>`).join('')}<text x="255" y="40" font-size="34" font-weight="900" fill="#2b8a3e">+</text>`),
+ stages:[
+ {n:'إضافة السجلات INSERT',g:'تضيفين صفًّا وصفوفًا، وتصلحين جملة الملزمة.',b:[
+  ['مثال الملزمة: قاعدة sales',SQLBOX({task:'مثال الملزمة: قاعدة <b>sales</b> وجدول employees. نفّذي الإنشاء وإضافة صف واحد:',rows:9,sql:SALES+`\nDESCRIBE employees;
+SELECT * FROM employees;              -- فارغ
+INSERT INTO employees (id, name, salary) VALUES (1, 'Ali', 12000);
+SELECT * FROM employees;`,tasks:[['أنشئي sales والجدول وأضيفي الموظف Ali',c=>c.sv.dbs.sales&&c.sv.dbs.sales.exec('SELECT COUNT(*) FROM employees')[0].values[0][0]>=1]]}),'w'],
+  ['صحّحي الجملة',SQLBOX({task:'هذه الجملة منقولة من الملزمة لإضافة عدة صفوف دفعة واحدة، لكنها لا تعمل! نفّذيها، واقرئي رسالة الخطأ، وأصلحيها حتى تُضاف الصفوف الخمسة:',setup:'',rows:5,
+   sql:SALES+`\nINSERT INTO employees (id, name, salary)
+VALUES (2,Sara,6000), (3,'Amed',7000), (4,'Omar',4500), (5,'Maha',8000), (7,'Sara',6000), ;
+SELECT * FROM employees;`,tasks:[['أصلحي الخطأين حتى تُضاف الصفوف الخمسة',c=>c.sv.dbs.sales&&c.sv.dbs.sales.exec('SELECT COUNT(*) FROM employees')[0].values[0][0]===5]],
+   hintErr:'لاحظي: هل كل النصوص بين علامتي تنصيص؟ وهل ينتهي الأمر بفاصلة زائدة؟ (وإذا ظهر أن sales موجودة مسبقًا فاضغطي «أعيدي القاعدة».)',ok:'أصلحتِ الخطأين: <b>\'Sara\'</b> نص يجب أن يكون بين علامتي تنصيص، والفاصلة الأخيرة قبل ; زائدة.'}),'w'],
+  FIX("«values(2,Sara,6000), (3,'Amed',7000), (4,'Omar',4500), (5,'Maha',8000), (7,'Sara',6000), ;»","<code dir=\"ltr\">VALUES (2,'Sara',6000), (3,'Amed',7000), (4,'Omar',4500), (5,'Maha',8000), (7,'Sara',6000);</code>",'في الملزمة خطآن: Sara الأولى دون علامتي تنصيص، وفاصلة زائدة قبل الفاصلة المنقوطة. تحويل الخطأ إلى تمرين «اكتشفي الخطأ» فرصة جميلة للقاعة.'),
+  ['قواعد الإدخال',MCQS([['عدد القيم في VALUES يجب أن:',['يساوي عدد الأعمدة المذكورة','يكون أكبر من عدد الأعمدة','لا علاقة له بالأعمدة'],0],['متى يجوز حذف أسماء الأعمدة من INSERT؟',['عند إدخال قيم لكل الأعمدة بترتيبها في الجدول','دائمًا','عند إدخال عمود واحد فقط'],0],['النصوص والتواريخ تُكتب:',["بين علامتي تنصيص مفردتين مثل 'Sara'",'دون أي علامات','بين أقواس معقوفة'],0]])]]},
+ {n:'القيمة الفارغة NULL',g:'تفرقين بين NULL والصفر والنص الفارغ، وتدخلين NULL بطريقتين.',b:[
+  ['ما NULL؟',MCQS([['في استمارة «رقم الجوال الثاني» تركته موظفة فارغًا. القيمة المخزنة:',['NULL: غير معروف أو غير موجود','0','كلمة «لا يوجد»'],0],['عمولة موظف NULL، والآخر عمولته 0. الفرق؟',['الأول: لا عمولة مسجلة/غير معروفة. الثاني: عمولته صفر فعلًا','لا فرق','الأول خطأ في القاعدة'],0]])],
+  ['أدخلي NULL بطريقتين',SQLBOX({task:'كما في الملزمة: الطريقة الأولى أن <b>تحذفي العمود</b> من INSERT، والثانية أن <b>تكتبي NULL</b> صراحة:',rows:8,sql:SALES+`
+INSERT INTO employees (id, name) VALUES (8, 'Noura');            -- الطريقة الأولى
+INSERT INTO employees (id, name, salary) VALUES (9, 'Reem', NULL); -- الطريقة الثانية
+SELECT * FROM employees;
+SELECT * FROM employees WHERE salary IS NULL;`,tasks:[['نفّذي الطريقتين واعرضي من راتبه NULL',c=>c.res&&c.res.rows.length===2&&c.res.rows.every(r=>r[2]===null)]],ok:'لاحظي: نستعلم عن الفارغ بـ <b>IS NULL</b> لا بـ = NULL، لأن NULL «غير معروف» ولا يساوي شيئًا، ولا حتى نفسه.'}),'w'],
+  BACK('عالجتِ القيم المفقودة في pandas بـ isnull() وfillna() في مختبر علم البيانات؛ NULL في SQL هو الفكرة نفسها: NaN هناك = NULL هنا.',C.ds)]},
+ {n:'التعديل والحذف بأمان',g:'تدركين خطر نسيان WHERE، وتعدّلين وتحذفين بدقة.',b:[
+  ['كلمة واحدة تصنع الفرق',simNoWhere,'w'],
+  ['مثال الملزمة',SQLBOX({task:'ارفعي راتب الموظف رقم 4 إلى 5000، واحذفي الموظف رقم 7، كما في الملزمة. اعرضي الجدول بعد كل تعديل:',rows:12,
+   sql:SALES+`
+INSERT INTO employees VALUES (1,'Ali',12000),(2,'Sara',6000),(3,'Amed',7000),(4,'Omar',4500),(5,'Maha',8000),(7,'Sara',6000);
+
+SELECT * FROM employees WHERE id = 4;   -- انظري قبل أن تعدّلي
+UPDATE employees SET salary = 5000 WHERE id = 4;
+SELECT * FROM employees;`,tasks:[['ارفعي راتب الموظف 4 إلى 5000',c=>{const d=c.sv.dbs.sales;return d&&d.exec('SELECT salary FROM employees WHERE id=4')[0]?.values[0][0]===5000}],['احذفي الموظف 7 فقط: DELETE FROM employees WHERE id = 7;',c=>{const d=c.sv.dbs.sales;return d&&d.exec('SELECT COUNT(*) FROM employees')[0].values[0][0]===5&&!d.exec('SELECT 1 FROM employees WHERE id=7').length}],['زيدي رواتب من يقل راتبه عن 6000 بنسبة 10%',c=>{const d=c.sv.dbs.sales;const r=d&&d.exec('SELECT salary FROM employees WHERE id=4')[0];return r&&Math.abs(r.values[0][0]-5500)<1}]],
+   hint:'للمهمة الأخيرة: UPDATE employees SET salary = salary * 1.10 WHERE salary < 6000;  (نفّذيها مرة واحدة فقط!)',hintErr:'إن ظهر أن sales موجودة مسبقًا فاضغطي «أعيدي القاعدة» ثم نفّذي الكود كاملًا.'}),'w'],
+  ['REPLACE',SQLBOX({task:'<b>REPLACE INTO</b> يُدخل صفًّا جديدًا، وإن وُجد صف بالمفتاح نفسه <b>استبدله</b>. مفيد لتحديث بيانات أو إضافتها بأمر واحد:',rows:6,sql:SALES+`
+INSERT INTO employees VALUES (1,'Ali',12000),(2,'Sara',6000);
+REPLACE INTO employees (id, name, salary) VALUES (2, 'Sara', 6500);
+REPLACE INTO employees (id, name, salary) VALUES (3, 'Huda', 7200);
+SELECT * FROM employees;`,ok:'Sara (رقم 2) استُبدل صفها براتب 6500، وHuda (رقم 3) أُضيفت لأنها جديدة.'}),'w'],
+  ['تحميل البيانات من ملف',MCQ('لديكِ ملف CSV فيه 10,000 موظف. الأنسب لإدخاله في MySQL:',['LOAD DATA INFILE أو معالج الاستيراد في Workbench','كتابة 10,000 جملة INSERT يدويًا','نسخها في خانة واحدة'],0,'في Workbench: Table Data Import Wizard. وفي السطر: LOAD DATA INFILE \'file.csv\' INTO TABLE employees …')]]}]};
+
+const D4={id:'select',title:'الاستعلام SELECT',sub:'الفصل السادس: جملة الاستعلام وWHERE ومعاملات المقارنة، LIKE وDISTINCT والأسماء المستعارة، العمليات الحسابية وNULL، ORDER BY والمعاملات المنطقية وLIMIT',color:'#1971c2',soft:'light-dark(#e4f0fb,#12263d)',
+ art:ART('#dfeefc',`<circle cx="120" cy="70" r="38" fill="none" stroke="#1971c2" stroke-width="10"/><path d="M148 98l45 40" stroke="#1971c2" stroke-width="14" stroke-linecap="round"/><text x="190" y="60" font-family="monospace" font-weight="800" font-size="22" fill="#1971c2">SELECT</text>`),
+ stages:[
+ {n:'جملة SELECT الأساسية',g:'تكتبين أول استعلاماتك على قاعدة hr.',b:[
+  ['اطلبي كما تطلبين من أمينة المكتبة',T(`<p style="margin-top:0">تخيّلي أنك تقولين لأمينة المكتبة: «أعطيني <b>العنوان والمؤلفة</b> من <b>سجل الكتب</b> <b>بشرط</b> أن تكون سنة النشر بعد 2020، <b>مرتبة</b> بالعنوان». هذه بالضبط جملة SQL:</p>
+<pre class="console" dir="ltr" style="text-align:left">SELECT title, author      -- ماذا أريد؟ (الأعمدة)
+FROM books                -- من أين؟ (الجدول)
+WHERE year > 2020         -- بأي شرط؟ (الصفوف)
+ORDER BY title;           -- بأي ترتيب؟</pre>`)],
+  ['استعلامات الملزمة',SQLBOX({task:'استعلامات الملزمة على قاعدة hr. نفّذي، ثم عدّلي حتى تكملي المهام:',rows:4,sql:`USE hr;
+SELECT * FROM hr.jobs;`,tasks:[['اعرضي كل الأقسام: SELECT * FROM hr.departments;',c=>c.res&&c.res.cols.includes('department_name')&&c.res.rows.length===27],['اعرضي جدول المواقع locations',c=>c.res&&c.res.cols.includes('city')&&c.res.rows.length===23],['اعرضي الرقم والاسم الأول والراتب فقط من employees',c=>c.res&&c.res.cols.length===3&&c.res.cols.join()==='employee_id,first_name,salary']],
+   hint:'غيّري السطر الثاني ونفّذي من جديد. مثال المهمة الأخيرة: SELECT employee_id, first_name, salary FROM hr.employees;'}),'w'],
+  SIDE('في مقرر تعلّم الآلة (هذا الربع) تقرئين بيانات التدريب بجملة SELECT نفسها من بايثون: pd.read_sql_query("SELECT * FROM table_name", conn).',C.ml)]},
+ {n:'الشرط WHERE',g:'تستخدمين المصفاة ومعاملات المقارنة وBETWEEN وIN وIS NULL.',b:[
+  ['المصفاة',simFilter,'w'],
+  ['المقارنة في hr',SQLBOX({task:'مثال الملزمة: أسماء ووظائف ورواتب من رواتبهم <b>7000 فأكثر</b>. نفّذي ثم أكملي المهام:',rows:4,sql:`SELECT first_name, job_id, salary
+FROM employees
+WHERE salary >= 7000;`,
+   tasks:[['من رواتبهم بين 7000 و9000 (BETWEEN)',c=>c.sql.includes('between')&&c.res&&c.res.rows.length>0&&c.res.rows.every(r=>{const s=r[c.res.cols.indexOf('salary')];return s>=7000&&s<=9000})],['موظفو القسمين 10 و20 (IN)',c=>c.sql.includes(' in')&&c.res&&c.res.rows.length===3],['من ليس لهم عمولة (IS NULL) — كم عددهم؟',c=>c.sql.includes('is null')&&c.res&&c.res.rows.length===72],['من ليس راتبه 24000 (<>)',c=>(c.sql.includes('<>')||c.sql.includes('!='))&&c.res&&c.res.rows.length===106]],
+   hint:"أمثلة: WHERE salary BETWEEN 7000 AND 9000 · WHERE department_id IN (10, 20) · WHERE commission_pct IS NULL · WHERE salary <> 24000"}),'w']]},
+ {n:'LIKE وDISTINCT والأسماء المستعارة',g:'تبحثين بالأنماط، وتمنعين التكرار، وتسمّين الأعمدة.',b:[
+  ['جهات الاتصال',simLike,'w'],
+  FIX("«where first_name like 'D'» لعرض الأسماء التي تبدأ بالحرف D","<code dir=\"ltr\">WHERE first_name LIKE 'D%'</code>",'دون % لا تطابق LIKE إلا الاسم «D» حرفيًا فلا تظهر نتائج. كما أن MySQL بإعداداته الافتراضية <b>لا يميّز</b> الحروف الكبيرة والصغيرة في LIKE، بخلاف ما تذكره الملزمة (يختلف ذلك فقط مع ترميز binary أو Oracle).'),
+  ['في hr',SQLBOX({task:'نفّذي، ثم أكملي المهام:',rows:4,sql:`SELECT first_name "Name of Employees", salary
+FROM hr.employees
+WHERE first_name LIKE 'D%';`,
+   tasks:[['الأسماء التي حرفها الثاني a',c=>c.sql.includes("'_a%'")&&c.res&&c.res.rows.length>0],['أرقام الأقسام دون تكرار: SELECT DISTINCT department_id FROM employees;',c=>c.sql.includes('distinct')&&c.res&&c.res.rows.length===12],['اعرضي الاسم الأول باسم مستعار «الاسم» والراتب السنوي salary*12 باسم «الراتب السنوي»',c=>c.res&&c.res.cols.includes('الاسم')&&c.res.cols.includes('الراتب السنوي')]],
+   hint:'الاسم المستعار: SELECT first_name AS "الاسم", salary*12 AS "الراتب السنوي" FROM employees;'}),'w']]},
+ {n:'الحسابات وNULL والترتيب',g:'تحسبين على الأعمدة، وتتعاملين مع NULL، وترتبين وتحددين عدد الصفوف.',b:[
+  ['أولويات العمليات',MCQS([['ناتج SELECT 500 + 100 * 12;',['1700','7200','612'],0,'الضرب قبل الجمع.'],['ناتج SELECT (500 + 100) * 12;',['7200','1700','612'],0,'ما بين الأقواس أولًا.'],['راتب 5000 وعمولته NULL. ناتج salary + salary * commission_pct:',['NULL','5000','0'],0,'أي عملية حسابية مع NULL تعطي NULL. والحل IFNULL(commission_pct, 0).']])],
+  ['الراتب الكلي والترتيب',SQLBOX({task:'نفّذي، ولاحظي من دخله الكلي NULL. ثم أكملي:',rows:5,sql:`SELECT first_name, salary, commission_pct,
+       salary + salary * commission_pct AS total
+FROM employees
+ORDER BY salary DESC
+LIMIT 10;`,
+   tasks:[['أصلحي total بـ IFNULL(commission_pct, 0) حتى لا يظهر NULL',c=>c.sql.includes('ifnull')&&c.res&&c.res.rows.every(r=>r[c.res.cols.indexOf('total')]!==null)],['أعلى 5 رواتب فقط',c=>c.sql.includes('limit 5')&&c.res&&c.res.rows.length===5],['رتّبي تصاعديًا بالاسم الأول (ORDER BY first_name)',c=>c.sql.includes('order by first_name')&&c.res&&c.res.rows.length>1&&c.res.rows[0][0]<=c.res.rows[1][0]]]}),'w'],
+  FIX('«لعمل سلسلة من الحقول نقوم بربط حقلين أو أكثر باستخدام أداة الربط ( | | )»','في MySQL نستخدم الدالة <b>CONCAT(first_name, \' \', last_name)</b>. الرمز || في MySQL يعني <b>OR المنطقية</b> افتراضيًا، وهو أداة الربط في Oracle','مثال الملزمة نفسه يستخدم CONCAT؛ يكفي تصحيح الجملة النظرية.')]},
+ {n:'المعاملات المنطقية',g:'تجمعين الشروط بـ AND وOR وNOT.',b:[
+  ['جدول AND مع NULL',MCQS([['TRUE AND FALSE =',['FALSE','TRUE','NULL'],0],['TRUE OR NULL =',['TRUE','NULL','FALSE'],0,'يكفي أن يتحقق طرف واحد.'],['TRUE AND NULL =',['NULL','TRUE','FALSE'],0,'لا نعرف الطرف الثاني، فالنتيجة غير معروفة.']])],
+  BACK('جداول الحقيقة لـ AND وOR وNOT بنيتِها في مختبر الخوارزميات والمنطق؛ SQL يضيف قيمة ثالثة: NULL (غير معروف).',C.alg),
+  ['شروط مركبة',SQLBOX({task:'مبيعات القسم 80 برواتب فوق 10000. نفّذي ثم أكملي:',rows:4,sql:`SELECT first_name, department_id, salary
+FROM employees
+WHERE department_id = 80 AND salary > 10000;`,
+   tasks:[['بدّلي AND بـ OR ولاحظي ازدياد النتائج',c=>c.sql.includes(' or ')&&c.res&&c.res.rows.length>34],['من رواتبهم ليست بين 7000 و9000 (NOT BETWEEN)',c=>c.sql.includes('not between')&&c.res&&c.res.rows.length>0],["الأسماء التي لا تحتوي الحرف D: first_name NOT LIKE '%D%'",c=>c.sql.includes('not like')&&c.res&&c.res.rows.length>80]]}),'w']]}]};
+
+/* ===== Databases lab · part 3: functions, GROUP BY, JOINs ===== */
+
+/* GROUP BY as sorting attendance cards into piles */
+function simGroup(el,done){const R=[['نورة','أ',95],['ريم','ب',80],['هند','أ',88],['لمى','ج',70],['سارة','ب',92],['جود','ج',85],['دانة','أ',76],['أمل','ب',90],['رهف','ج',60]];let fn='COUNT',fd=false;const tried=new Set();
+ el.innerHTML=`<p style="margin-top:0">معلمة لديها أوراق درجات مختلطة لثلاث شعب. <b>GROUP BY</b> = أن تفرز الأوراق في <b>أكوام</b> حسب الشعبة، ثم الدالة التجميعية تُخرج <b>رقمًا واحدًا لكل كوم</b>:</p>
+ <div class="row2"><button class="btn" id="gg">افرزي حسب الشعبة</button> الدالة: ${['COUNT','AVG','MAX','MIN','SUM'].map(f=>`<span class="chip ${f==='COUNT'?'on':''}" data-f="${f}">${f}</span>`).join('')}</div>
+ <div id="gw" style="margin-top:8px"></div><pre class="console" id="gq" dir="ltr" style="text-align:left"></pre><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg');let grouped=false;
+ const card=r=>`<span class="tag" style="margin:3px;display:inline-block">${r[0]} · ${r[2]}</span>`;
+ const agg=(xs)=>({COUNT:xs.length,AVG:+(xs.reduce((a,r)=>a+r[2],0)/xs.length).toFixed(1),MAX:Math.max(...xs.map(r=>r[2])),MIN:Math.min(...xs.map(r=>r[2])),SUM:xs.reduce((a,r)=>a+r[2],0)})[fn];
+ const draw=()=>{const arg=fn==='COUNT'?'*':'score';$('#gq').textContent=grouped?`SELECT section, ${fn}(${arg})\nFROM grades\nGROUP BY section;`:`SELECT ${fn}(${arg}) FROM grades;   -- بلا تجميع: رقم واحد للكل`;
+  if(!grouped){$('#gw').innerHTML=`<div class="bucket">${R.map(card).join('')}<div style="margin-top:6px;font-weight:800">${fn}(${arg}) = ${agg(R)}</div></div>`;return}
+  $('#gw').innerHTML=`<div class="row" style="align-items:stretch">${['أ','ب','ج'].map(s=>{const xs=R.filter(r=>r[1]===s);return `<div class="bucket"><b>الشعبة ${s}</b><br>${xs.map(card).join('')}<div style="margin-top:6px;font-weight:800;color:var(--main)">${fn} = ${agg(xs)}</div></div>`}).join('')}</div>`;
+  tried.add(fn);if(tried.size>=3&&!fd){fd=true;say(m,'g','هكذا يعمل GROUP BY: أكوام ثم رقم لكل كوم. ولاحظي أن العمود section في SELECT يجب أن يكون في GROUP BY، لأن كل كوم له شعبة واحدة.');done()}else say(m,'i','جرّبي ثلاث دوال تجميعية مختلفة على الأكوام.')};
+ $('#gg').onclick=()=>{grouped=true;$('#gg').disabled=true;draw()};$$('.chip',el).forEach(c=>c.onclick=()=>{fn=c.dataset.f;$$('.chip',el).forEach(x=>x.classList.toggle('on',x===c));draw()});draw()}
+
+/* visual joins: students & clubs */
+function simJoin(el,done){const S=[['نورة',1],['ريم',2],['هند',1],['لمى',null]],K=[[1,'نادي البرمجة'],[2,'نادي الروبوت'],[3,'نادي التصميم']];let fd=false;const tried=new Set();
+ const J={INNER:()=>S.flatMap(s=>K.filter(k=>k[0]===s[1]).map(k=>[s[0],s[1],k[0],k[1]])),
+  LEFT:()=>S.flatMap(s=>{const ks=K.filter(k=>k[0]===s[1]);return ks.length?ks.map(k=>[s[0],s[1],k[0],k[1]]):[[s[0],s[1],null,null]]}),
+  RIGHT:()=>K.flatMap(k=>{const ss=S.filter(s=>s[1]===k[0]);return ss.length?ss.map(s=>[s[0],s[1],k[0],k[1]]):[[null,null,k[0],k[1]]]}),
+  CROSS:()=>S.flatMap(s=>K.map(k=>[s[0],s[1],k[0],k[1]]))};
+ const EX={INNER:'الطالبات المنضمات لنوادٍ فقط، مع اسم النادي. لمى ونادي التصميم اختفيا لأنهما بلا مطابق.',LEFT:'كل الطالبات (الجدول الأيسر)، ومن لا نادي لها تظهر بجانبها NULL، مثل لمى.',RIGHT:'كل النوادي (الجدول الأيمن)، والنادي بلا عضوات يظهر مع NULL، مثل نادي التصميم.',CROSS:`كل طالبة مع كل نادٍ: 4 × 3 = 12 صفًّا، بلا شرط ربط. مثل كل تشكيلات «طبق × عصير» في قائمة مطعم.`};
+ const cell=v=>v===null?'<i class="nul">NULL</i>':v;
+ el.innerHTML=`<p style="margin-top:0">كشف <b>الطالبات</b> فيه رقم النادي فقط، وكشف <b>النوادي</b> فيه الأسماء. الربط JOIN = مطابقة الكشفين بالرقم المشترك:</p>
+ <div class="row" style="align-items:start"><div><b>students (الأيسر)</b><table class="mini"><tr><th>name</th><th>club_id</th></tr>${S.map(s=>`<tr><td>${s[0]}</td><td>${cell(s[1])}</td></tr>`).join('')}</table></div><div><b>clubs (الأيمن)</b><table class="mini"><tr><th>club_id</th><th>club_name</th></tr>${K.map(k=>`<tr><td>${k[0]}</td><td>${k[1]}</td></tr>`).join('')}</table></div></div>
+ <div class="row2" style="margin:8px 0">${Object.keys(J).map(k=>`<button class="btn" data-j="${k}">${k} JOIN</button>`).join('')}</div><pre class="console" id="jq" dir="ltr" style="text-align:left"></pre><div id="jr"></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');$$('[data-j]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.j,rows=J[k]();tried.add(k);
+  el.querySelector('#jq').textContent=`SELECT s.name, s.club_id, c.club_id, c.club_name\nFROM students s ${k} JOIN clubs c${k==='CROSS'?'':' ON s.club_id = c.club_id'};`;
+  el.querySelector('#jr').innerHTML=`<table class="mini"><tr><th>name</th><th>s.club_id</th><th>c.club_id</th><th>club_name</th></tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${cell(v)}</td>`).join('')}</tr>`).join('')}</table><p class="sqcnt">${rows.length} صفوف</p>`;
+  say(m,tried.size===4?'g':'i',EX[k]);if(tried.size===4&&!fd){fd=true;done()}})}
+
+const D5={id:'functions',title:'الدوال والتجميع',sub:'الفصلان السابع والثامن: دوال الصف الواحد (الحرفية والرقمية والتاريخ والتحويل)، والدوال التجميعية وGROUP BY وHAVING',color:'#7048e8',soft:'light-dark(#efeafe,#221a47)',
+ art:ART('#ece6ff',`<text x="30" y="70" font-family="monospace" font-weight="800" font-size="30" fill="#7048e8">f(x)</text><g fill="#7048e8">${[0,1,2].map(i=>`<rect x="${150+i*40}" y="${110-(i+1)*25}" width="28" height="${(i+1)*25}" rx="4"/>`).join('')}</g><text x="150" y="135" font-family="monospace" font-weight="800" font-size="16" fill="#7048e8">GROUP BY</text>`),
+ stages:[
+ {n:'دوال الصف الواحد',g:'تطبّقين دوال النصوص والأرقام والتواريخ على كل صف.',b:[
+  ['نوعان من الدوال',MATCH('طابقي:',[['دالة الصف الواحد','ختم يُوضع على كل استمارة وحدها، فيعطي نتيجة لكل صف'],['الدالة التجميعية','آلة حاسبة تجمع عمودًا كاملًا في رقم واحد']])],
+  ['النصوص',SQLBOX({task:'مثال الملزمة لتنسيق الاسم: أول حرف كبير والباقي صغير، ثم اسم العائلة بحروف كبيرة. نفّذي ثم أكملي:',rows:5,sql:`SELECT CONCAT(UPPER(SUBSTRING(first_name, 1, 1)),
+              LOWER(SUBSTRING(first_name, 2)), ' ',
+              UPPER(last_name)) AS full_name
+FROM employees
+LIMIT 5;`,tasks:[['أضيفي عمود طول الاسم LENGTH(first_name)',c=>c.sql.includes('length(')&&c.res&&c.res.cols.length>=2],['اعرضي أول 3 حروف من البريد: LEFT(email, 3) أو SUBSTRING(email, 1, 3)',c=>(c.sql.includes('left(email')||c.sql.includes('substring(email'))&&c.res&&c.res.rows.length>0]]}),'w'],
+  ['الأرقام والتواريخ',SQLBOX({task:'دوال رقمية وتاريخية على رواتب الموظفين وتواريخ تعيينهم:',rows:6,sql:`SELECT first_name, salary,
+       ROUND(salary / 30, 2)    AS daily,
+       TRUNCATE(salary / 30, 0) AS daily_trunc,
+       MOD(salary, 1000)        AS remainder,
+       YEAR(hire_date)          AS hired_year
+FROM employees LIMIT 6;`,tasks:[['اعرضي عدد سنوات خدمة كل موظف: ROUND(DATEDIFF(CURDATE(), hire_date) / 365)',c=>c.sql.includes('datediff')&&c.res&&c.res.rows.length>0],["اعرضي تاريخ التعيين بصيغة عربية الترتيب: DATE_FORMAT(hire_date, '%d/%m/%Y')",c=>c.sql.includes('date_format')&&c.res&&c.res.rows.some(r=>r.some(v=>/^\d\d\/\d\d\/\d{4}$/.test(v)))]]}),'w'],
+  FIX('«دوال التحويل: TO_CHAR وTO_DATE وTO_NUMBER»','هذه دوال <b>Oracle</b>. مقابلها في MySQL: <b>DATE_FORMAT</b> (تاريخ ← نص)، و<b>STR_TO_DATE</b> (نص ← تاريخ)، و<b>CAST(… AS DECIMAL)</b> أو CONVERT (نص ← رقم)','لو جرّبت المتدربة TO_CHAR في MySQL Workbench فستظهر رسالة خطأ.')]},
+ {n:'الدوال التجميعية',g:'تحسبين المجموع والمتوسط والأكبر والأصغر والعدد.',b:[
+  ['خمس دوال',SQLBOX({task:'مثال الملزمة: عدد الموظفين ومجموع رواتبهم. نفّذي ثم أكملي:',rows:3,sql:`SELECT COUNT(*), SUM(salary)
+FROM hr.employees;`,tasks:[['أضيفي المتوسط والأكبر والأصغر: AVG وMAX وMIN',c=>['avg(','max(','min('].every(f=>c.sql.includes(f))&&c.res&&c.res.cols.length>=5],['قارني COUNT(*) مع COUNT(commission_pct)',c=>c.sql.includes('count(commission_pct)')&&c.res&&c.res.rows[0].includes(35)]],
+   ok:'COUNT(*) يعدّ كل الصفوف (107)، أما COUNT(commission_pct) فيتجاهل NULL فيعدّ 35 فقط. الدوال التجميعية كلها تتجاهل NULL ما عدا COUNT(*).'}),'w'],
+  ['أين الخطأ؟',MCQ('أرادت متدربة الموظفين الذين رواتبهم أكبر من المتوسط فكتبت: WHERE salary > AVG(salary). لماذا تفشل الجملة؟',['الدوال التجميعية لا تُكتب في WHERE لأن WHERE يفحص كل صف وحده','لأن AVG تحتاج GROUP BY دائمًا','لأن salary ليس رقمًا'],0,'الحل الصحيح باستعلام فرعي: WHERE salary > (SELECT AVG(salary) FROM employees).')]]},
+ {n:'التجميع GROUP BY وHAVING',g:'تفرزين البيانات في مجموعات وتصفّين المجموعات.',b:[
+  ['أوراق الدرجات',simGroup,'w'],
+  ['لكل قسم',SQLBOX({task:'مثال الملزمة: عدد الموظفين ومجموع الرواتب في كل قسم. نفّذي ثم أكملي:',rows:4,sql:`SELECT department_id, COUNT(*), SUM(salary)
+FROM hr.employees
+GROUP BY department_id;`,
+   tasks:[['الأقسام التي فيها أكثر من 5 موظفين فقط: HAVING COUNT(*) > 5',c=>c.sql.includes('having')&&c.res&&c.res.rows.length===4],['متوسط الراتب لكل مسمى وظيفي job_id، مرتبًا تنازليًا',c=>c.sql.includes('group by job_id')&&c.sql.includes('avg(')&&c.res&&c.res.rows.length===19],['جرّبي الخطأ: ضعي COUNT(*) > 5 في WHERE بدل HAVING',c=>c.err&&/تجميعية/.test(c.err.err)]],
+   hint:'الترتيب: SELECT … FROM … WHERE (يصفّي الصفوف) GROUP BY … HAVING (يصفّي المجموعات) ORDER BY …'}),'w'],
+  ['WHERE أم HAVING؟',SORT('صنّفي كل شرط:',[['w','WHERE (قبل التجميع، على الصفوف)'],['h','HAVING (بعد التجميع، على المجموعات)']],[['salary > 5000','w'],['COUNT(*) > 5','h'],["job_id = 'IT_PROG'",'w'],['AVG(salary) > 8000','h'],['hire_date >= \'1995-01-01\'','w'],['SUM(salary) < 20000','h']])],
+  BACK('groupby() في pandas (مختبر علم البيانات) هو GROUP BY نفسه: df.groupby("department_id")["salary"].sum().',C.ds)]}]};
+
+const D6={id:'joins',title:'الربط بين الجداول',sub:'الفصل التاسع: مفهوم الربط وأنواعه INNER وLEFT وRIGHT وCROSS، ربط الجدول بنفسه، والاختيار من أكثر من جدول',color:'#c2255c',soft:'light-dark(#fde8ef,#3a1424)',
+ art:ART('#fde3ec',`<circle cx="120" cy="75" r="48" fill="#c2255c" opacity=".55"/><circle cx="180" cy="75" r="48" fill="#f29111" opacity=".55"/><text x="132" y="82" font-family="monospace" font-weight="900" font-size="18" fill="#fff">JOIN</text>`),
+ stages:[
+ {n:'لماذا الربط؟',g:'تقارنين أنواع الربط الأربعة على جدولين صغيرين.',b:[
+  ['الطالبات والنوادي',simJoin,'w'],
+  ['اختاري الربط المناسب',MCQS([['تقرير بكل الموظفين حتى من لم يُعيَّن في قسم بعد:',['LEFT JOIN من employees إلى departments','INNER JOIN','CROSS JOIN'],0],['جدول كل احتمالات «مقاس × لون» لمنتج:',['CROSS JOIN','LEFT JOIN','INNER JOIN'],0],['الموظفون مع أسماء أقسامهم (لمن لديه قسم فقط):',['INNER JOIN','RIGHT JOIN','CROSS JOIN'],0]])],
+  BACK('في Access (مختبر تطبيقات الحاسب المتقدمة) رسمتِ خطوط العلاقات بين الجداول ثم بنيتِ استعلامًا منها؛ JOIN هو ذلك الخط مكتوبًا بلغة SQL.',C.adv)]},
+ {n:'الربط في قاعدة hr',g:'تربطين الموظفين بأقسامهم ووظائفهم ومدنهم.',b:[
+  ['مثال الملزمة',SQLBOX({task:'مثال الملزمة بأسلوب الشرط في WHERE. نفّذي، ثم أعيدي كتابته بأسلوب JOIN … ON:',rows:4,sql:`SELECT e.first_name, e.department_id, d.department_name
+FROM hr.employees e, hr.departments d
+WHERE e.department_id = d.department_id;`,
+   tasks:[['اكتبيه بـ INNER JOIN … ON (106 صفوف)',c=>c.sql.includes('join')&&c.sql.includes(' on ')&&c.res&&c.res.rows.length===106],['استخدمي LEFT JOIN لتظهر الموظفة التي بلا قسم (107 صفوف)',c=>c.sql.includes('left join')&&c.res&&c.res.rows.length===107],['من هي؟ اعرضيها وحدها: … WHERE d.department_id IS NULL',c=>c.res&&c.res.rows.length===1&&c.res.rows[0].includes('Kimberely')]],
+   hint:'SELECT e.first_name, d.department_name FROM employees e LEFT JOIN departments d ON e.department_id = d.department_id;'}),'w'],
+  FIX('مثال الملزمة: «select e.first_name , e.depart_id , d.department_name from hr.employees e ,hr.departments d where e.department_id = d.department_id»','<code dir="ltr">SELECT e.first_name, e.department_id, d.department_name …</code>','اسم العمود في جدول employees هو department_id وليس depart_id؛ الجملة كما في الملزمة تعطي خطأ «Unknown column».'),
+  ['ثلاثة جداول وأكثر',SQLBOX({task:'من يعمل في مدينة <b>Seattle</b>؟ نحتاج employees ← departments ← locations:',rows:6,sql:`SELECT e.first_name, d.department_name, l.city
+FROM employees e
+JOIN departments d ON e.department_id = d.department_id
+JOIN locations  l ON d.location_id   = l.location_id
+WHERE l.city = 'Seattle';`,tasks:[['نفّذي (18 موظفًا في Seattle)',c=>c.res&&c.res.rows.length===18],['أضيفي jobs لعرض المسمى الوظيفي job_title',c=>c.sql.includes('jobs')&&c.res&&c.res.cols.includes('job_title')],['RIGHT JOIN: الأقسام التي ليس فيها موظفون (16 قسمًا)',c=>c.sql.includes('right join')&&c.res&&c.res.rows.length===16]],
+   hint:'للأقسام الفارغة: SELECT d.department_name FROM employees e RIGHT JOIN departments d ON e.department_id = d.department_id WHERE e.employee_id IS NULL;'}),'w'],
+  ['CROSS JOIN',SQLBOX({task:'مثال الملزمة: كل دولة مع كل إقليم. كم صفًّا تتوقعين؟ (25 دولة × 4 أقاليم)',rows:3,sql:`SELECT COUNT(*) FROM hr.countries
+CROSS JOIN hr.regions;`,ok:'100 صف = 25 × 4. الربط المتقاطع بلا شرط نادرًا ما نحتاجه، وقد ينتج جداول ضخمة جدًا.'}),'w']]},
+ {n:'ربط الجدول بنفسه',g:'تعرضين كل موظف مع اسم مديره من الجدول نفسه.',b:[
+  ['الموظفة ومديرتها',T('<p style="margin-top:0">في ملف كل موظف رقم <b>مديره manager_id</b>، والمدير نفسه موظف في الجدول نفسه! نتخيل نسختين من الكشف: نسخة <b>e</b> للموظفين ونسخة <b>m</b> للمديرين، ثم نطابق e.manager_id مع m.employee_id.</p>')],
+  ['Self Join من الملزمة',SQLBOX({task:'مثال الملزمة. نفّذي ثم أكملي:',rows:4,sql:`SELECT e.employee_id, e.first_name "Employee Name", e.manager_id, m.first_name "Manager Name"
+FROM hr.employees e, hr.employees m
+WHERE e.manager_id = m.employee_id;`,
+   tasks:[['كم موظفًا يتبع Steven King (رقم 100) مباشرة؟ (14)',c=>c.res&&c.res.rows.length===1&&c.res.rows[0].includes(14)||c.res&&c.res.rows.length===14],['اعرضي كل الموظفين ومديريهم حتى Steven الذي لا مدير له (LEFT JOIN، 107 صفوف)',c=>c.sql.includes('left join')&&c.res&&c.res.rows.length===107]],
+   hint:'المهمة الأولى: أضيفي AND e.manager_id = 100 أو استخدمي COUNT(*).'}),'w']]},
+ {n:'التحدي الختامي',g:'تجمعين كل ما تعلمتِه في استعلامات حقيقية.',b:[
+  ['تقارير الموارد البشرية',SQLBOX({task:'أنتِ محللة بيانات في قسم الموارد البشرية. اكتبي استعلامًا لكل طلب (يمكنك كتابتها واحدًا بعد الآخر):',rows:6,sql:`-- اكتبي استعلامك هنا
+SELECT d.department_name, COUNT(*) AS staff
+FROM employees e JOIN departments d ON e.department_id = d.department_id
+GROUP BY d.department_name
+ORDER BY staff DESC;`,
+   tasks:[['عدد الموظفين في كل قسم باسم القسم (11 قسمًا)',c=>c.res&&c.res.rows.length===11&&c.res.cols.includes('department_name')],['متوسط الرواتب لكل قسم باسمه، أعلى 3 أقسام (LIMIT 3)',c=>c.sql.includes('avg(')&&c.sql.includes('limit 3')&&c.res&&c.res.rows.length===3&&c.res.rows[0][0]==='Executive'],["الموظفون المعيَّنون عام 1999 (YEAR(hire_date) = 1999)",c=>c.sql.includes('1999')&&c.res&&c.res.rows.length===18],["عدد الموظفين في كل دولة باسمها (عبر locations وcountries)",c=>c.sql.includes('countries')&&c.res&&c.res.rows.length===4&&c.res.cols.some(x=>/country_name/.test(x))]],
+   hint:'للدول: employees ← departments ← locations ← countries، ثم GROUP BY c.country_name.'}),'w'],
+  ['اختبار المختبر',QUIZ([['أي جملة تحذف صفوف جدول كلها وتُبقي هيكله؟',['TRUNCATE TABLE','DROP TABLE','ALTER TABLE'],0],['المفتاح الأساسي:',['فريد ولا يقبل NULL','يقبل التكرار','يربط بجدول آخر دائمًا'],0],['لاستبعاد التكرار من نتيجة الاستعلام:',['DISTINCT','LIMIT','HAVING'],0],["name LIKE '_a%' تعني:",['الحرف الثاني a','تبدأ بـ a','تنتهي بـ a'],0],['لتصفية المجموعات بعد GROUP BY:',['HAVING','WHERE','ORDER BY'],0],['LEFT JOIN يُظهر:',['كل صفوف الجدول الأيسر وما يطابقها من الأيمن','المتطابق فقط','كل التشكيلات'],0],['GRANT وREVOKE من لغة:',['DCL','DML','DDL'],0],['ناتج 100 + NULL:',['NULL','100','0'],0]])],
+  NEXT('قواعد البيانات تُستضاف اليوم على السحابة (مثل Amazon RDS وGoogle Cloud SQL)؛ سترين ذلك في الحوسبة السحابية والذكاء الاصطناعي.',C.sel)]}]};
+
+const LAB={key:'q5-db-v1',title:'مختبر أساسيات قواعد البيانات',course:'أساسيات قواعد البيانات',quarter:'الربع الخامس',
+ heroP:'ست مهمات تبدئين فيها من «دفتر سجلات الكلية» وتنتهين بتقارير حقيقية للموارد البشرية. تكتبين SQL <b>حقيقية</b> وتنفّذينها داخل الصفحة على قاعدة <b>hr</b> نفسها المرفقة بالمقرر: تنشئين الجداول وقيودها، وتضيفين وتعدّلين بأمان، وتستعلمين وتجمّعين وتربطين الجداول. كل فكرة بمثال من الحياة.',
+ chips:['SQL حقيقية داخل المتصفح','قاعدة hr كاملة','مقهى الكلية والتطبيع','التحويل البنكي وACID'],
+ certTitle:'شهادة إتمام مختبر أساسيات قواعد البيانات',certText:'أتمّت مهمات المختبر الست: مفاهيم قواعد البيانات، وMySQL وبناء الجداول، وإضافة البيانات وتعديلها، والاستعلام SELECT، والدوال والتجميع، والربط بين الجداول.',
+ footNote:'المحتوى مأخوذ من ملزمة مقرر أساسيات قواعد البيانات وقاعدة hr (hr-schema-mysql)، مع تنبيهات «تدقيق علمي». يعمل المختبر بمحرك SQLite داخل المتصفح مع طبقة تحاكي أوامر MySQL؛ قد تختلف رسائل الخطأ وبعض الدوال قليلًا عن MySQL Workbench.',
+ heroArt:`${CYL(80,80,'rgba(255,255,255,.9)')}${CYL(180,120,'#f29111')}${CYL(300,70,'rgba(255,255,255,.9)')}<path d="M140 115h40M240 140h60" stroke="#fff" stroke-width="4" stroke-dasharray="6 5"/>
+ <g font-family="monospace" font-size="22" font-weight="800" fill="#fff"><text x="60" y="260">SELECT *</text><text x="230" y="300" fill="#ffd8a8">FROM hr;</text></g>`,
+ missions:[D1,D2,D3,D4,D5,D6]};
+
+/* offline fallback: results of each starter query */
+const SQFB=[[{"err":"مخالفة <b>التكامل المرجعي</b>: المفتاح الخارجي يشير إلى سجل غير موجود، أو تحاولين حذف سجل ترتبط به سجلات في جدول آخر.","st":"DELETE FROM departments WHERE department_id = 90"}],[{"msg":"✓ تم إنشاء قاعدة البيانات <b>college</b> (فارغة). اختاريها بـ USE college;"},{"msg":"تم اختيار قاعدة البيانات <b>college</b> للعمل عليها."},{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":0},{"cols":["Field","Type","Null","Key","Default"],"rows":[["student_id","int","NO","PRI",null],["name","varchar(40)","NO","",null],["gpa","decimal(3,2)","YES","",null],["city","varchar(20)","YES","","'الرياض'"]]},{"msg":"✓ تمت إضافة 1 صف.","kind":"INSERT","n":1},{"msg":"✓ تمت إضافة 1 صف.","kind":"INSERT","n":1},{"cols":["student_id","name","gpa","city"],"rows":[[4411,"نورة",4.6,"جدة"],[4412,"ريم",3.9,"الرياض"]]}],[{"err":"مخالفة قيد التحقق CHECK: القيمة لا تحقق الشرط المحدد للعمود.","st":"INSERT INTO students VALUES (4415, 'سارة', 7, 'تبوك')"}],[{"cols":["Field","Type","Null","Key","Default"],"rows":[["empID","int","NO","PRI",null],["LastName","varchar(30)","YES","",null],["FirstName","varchar(30)","YES","",null],["Address","varchar(60)","YES","",null],["City","varchar(30)","YES","",null]]},{"msg":"✓ تم تعديل هيكل الجدول.","kind":"ALTER","n":1},{"msg":"✓ تم تعديل هيكل الجدول.","kind":"ALTER","n":1},{"cols":["empID","LastName","EmpName","Address","City","Email"],"rows":[[1,"Alqahtani","Noura","King Fahd Rd","Riyadh",null]]}],[{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":10},{"msg":"✓ تمت إضافة 4 صفوف.","kind":"INSERT","n":4},{"cols":["EmployeeID","Name","Department","Salary"],"rows":[[1,"Alice","IT",5000],[3,"Charlie","IT",6000]]},{"cols":["Table","Non_unique","Key_name","Seq_in_index","Column_name"],"rows":[["Employees",1,"idx_salary",1,"Salary"],["Employees",1,"idx_department",1,"Department"]]}],[{"msg":"✓ تم إنشاء العرض VIEW.","kind":"CREATE","n":10},{"cols":["first_name","last_name","email","department_name"],"rows":[["Steven","King","SKING","Executive"],["Neena","Kochhar","NKOCHHAR","Executive"],["Lex","De Haan","LDEHAAN","Executive"],["Alexander","Hunold","AHUNOLD","IT"],["Bruce","Ernst","BERNST","IT"],["David","Austin","DAUSTIN","IT"],["Valli","Pataballa","VPATABAL","IT"],["Diana","Lorentz","DLORENTZ","IT"],["Nancy","Greenberg","NGREENBE","Finance"],["Daniel","Faviet","DFAVIET","Finance"],["John","Chen","JCHEN","Finance"],["Ismael","Sciarra","ISCIARRA","Finance"]],"total":106}],[{"msg":"✓ تم إنشاء قاعدة البيانات <b>sales</b> (فارغة). اختاريها بـ USE sales;"},{"msg":"تم اختيار قاعدة البيانات <b>sales</b> للعمل عليها."},{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":0},{"cols":["Field","Type","Null","Key","Default"],"rows":[["id","int","NO","PRI",null],["name","varchar(50)","YES","",null],["salary","decimal(10,2)","YES","",null]]},{"cols":[],"rows":[],"empty":1},{"msg":"✓ تمت إضافة 1 صف.","kind":"INSERT","n":1},{"cols":["id","name","salary"],"rows":[[1,"Ali",12000]]}],[{"msg":"✓ تم إنشاء قاعدة البيانات <b>sales</b> (فارغة). اختاريها بـ USE sales;"},{"msg":"تم اختيار قاعدة البيانات <b>sales</b> للعمل عليها."},{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":0},{"err":"الجملة ناقصة: ربما نسيتِ قوسًا أو علامة تنصيص أو جزءًا من الأمر.","st":"INSERT INTO employees (id, name, salary)\nVALUES (2,Sara,6000), (3,'Amed',7000), (4,'Omar',4500), (5,'Maha',8000), (7,'Sara',6000),"}],[{"msg":"✓ تم إنشاء قاعدة البيانات <b>sales</b> (فارغة). اختاريها بـ USE sales;"},{"msg":"تم اختيار قاعدة البيانات <b>sales</b> للعمل عليها."},{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":0},{"msg":"✓ تمت إضافة 1 صف.","kind":"INSERT","n":1},{"msg":"✓ تمت إضافة 1 صف.","kind":"INSERT","n":1},{"cols":["id","name","salary"],"rows":[[8,"Noura",null],[9,"Reem",null]]},{"cols":["id","name","salary"],"rows":[[8,"Noura",null],[9,"Reem",null]]}],[{"msg":"✓ تم إنشاء قاعدة البيانات <b>sales</b> (فارغة). اختاريها بـ USE sales;"},{"msg":"تم اختيار قاعدة البيانات <b>sales</b> للعمل عليها."},{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":0},{"msg":"✓ تمت إضافة 6 صفوف.","kind":"INSERT","n":6},{"cols":["id","name","salary"],"rows":[[4,"Omar",4500]]},{"msg":"✓ تم تعديل 1 صف.","kind":"UPDATE","n":1},{"cols":["id","name","salary"],"rows":[[1,"Ali",12000],[2,"Sara",6000],[3,"Amed",7000],[4,"Omar",5000],[5,"Maha",8000],[7,"Sara",6000]]}],[{"msg":"✓ تم إنشاء قاعدة البيانات <b>sales</b> (فارغة). اختاريها بـ USE sales;"},{"msg":"تم اختيار قاعدة البيانات <b>sales</b> للعمل عليها."},{"msg":"✓ تم إنشاء الجدول.","kind":"CREATE","n":0},{"msg":"✓ تمت إضافة 2 صفوف.","kind":"INSERT","n":2},{"msg":"✓ تم تنفيذ REPLACE (1 صف).","kind":"REPLACE","n":1},{"msg":"✓ تم تنفيذ REPLACE (1 صف).","kind":"REPLACE","n":1},{"cols":["id","name","salary"],"rows":[[1,"Ali",12000],[2,"Sara",6500],[3,"Huda",7200]]}],[{"msg":"تم اختيار قاعدة البيانات <b>hr</b> للعمل عليها."},{"cols":["job_id","job_title","min_salary","max_salary"],"rows":[["AD_PRES","President",20000,40000],["AD_VP","Administration Vice President",15000,30000],["AD_ASST","Administration Assistant",3000,6000],["FI_MGR","Finance Manager",8200,16000],["FI_ACCOUNT","Accountant",4200,9000],["AC_MGR","Accounting Manager",8200,16000],["AC_ACCOUNT","Public Accountant",4200,9000],["SA_MAN","Sales Manager",10000,20000],["SA_REP","Sales Representative",6000,12000],["PU_MAN","Purchasing Manager",8000,15000],["PU_CLERK","Purchasing Clerk",2500,5500],["ST_MAN","Stock Manager",5500,8500]],"total":19}],[{"cols":["first_name","job_id","salary"],"rows":[["Steven","AD_PRES",24000],["Neena","AD_VP",17000],["Lex","AD_VP",17000],["Alexander","IT_PROG",9000],["Nancy","FI_MGR",12000],["Daniel","FI_ACCOUNT",9000],["John","FI_ACCOUNT",8200],["Ismael","FI_ACCOUNT",7700],["Jose Manuel","FI_ACCOUNT",7800],["Den","PU_MAN",11000],["Matthew","ST_MAN",8000],["Adam","ST_MAN",8200]],"total":47}],[{"cols":["Name of Employees","salary"],"rows":[["David",4800],["Diana",4200],["Daniel",9000],["Den",11000],["David",9500],["Danielle",9500],["David",6800],["Donald",2600],["Douglas",2600]]}],[{"cols":["first_name","salary","commission_pct","total"],"rows":[["Steven",24000,null,null],["Neena",17000,null,null],["Lex",17000,null,null],["John",14000,0.4,19600],["Karen",13500,0.3,17550],["Michael",13000,null,null],["Nancy",12000,null,null],["Alberto",12000,0.3,15600],["Shelley",12000,null,null],["Lisa",11500,0.25,14375]]}],[{"cols":["first_name","department_id","salary"],"rows":[["John",80,14000],["Karen",80,13500],["Alberto",80,12000],["Gerald",80,11000],["Eleni",80,10500],["Clara",80,10500],["Lisa",80,11500],["Ellen",80,11000]]}],[{"cols":["full_name"],"rows":[["Steven KING"],["Neena KOCHHAR"],["Lex DE HAAN"],["Alexander HUNOLD"],["Bruce ERNST"]]}],[{"cols":["first_name","salary","daily","daily_trunc","remainder","hired_year"],"rows":[["Steven",24000,800,800,0,1987],["Neena",17000,566,566,0,1989],["Lex",17000,566,566,0,1993],["Alexander",9000,300,300,0,1990],["Bruce",6000,200,200,0,1991],["David",4800,160,160,800,1997]]}],[{"cols":["COUNT(*)","SUM(salary)"],"rows":[[107,691400]]}],[{"cols":["department_id","COUNT(*)","SUM(salary)"],"rows":[[null,1,7000],[10,1,4400],[20,2,19000],[30,6,24900],[40,1,6500],[50,45,156400],[60,5,28800],[70,1,10000],[80,34,304500],[90,3,58000],[100,6,51600],[110,2,20300]]}],[{"cols":["first_name","department_id","department_name"],"rows":[["Steven",90,"Executive"],["Neena",90,"Executive"],["Lex",90,"Executive"],["Alexander",60,"IT"],["Bruce",60,"IT"],["David",60,"IT"],["Valli",60,"IT"],["Diana",60,"IT"],["Nancy",100,"Finance"],["Daniel",100,"Finance"],["John",100,"Finance"],["Ismael",100,"Finance"]],"total":106}],[{"cols":["first_name","department_name","city"],"rows":[["Steven","Executive","Seattle"],["Neena","Executive","Seattle"],["Lex","Executive","Seattle"],["Nancy","Finance","Seattle"],["Daniel","Finance","Seattle"],["John","Finance","Seattle"],["Ismael","Finance","Seattle"],["Jose Manuel","Finance","Seattle"],["Luis","Finance","Seattle"],["Den","Purchasing","Seattle"],["Alexander","Purchasing","Seattle"],["Shelli","Purchasing","Seattle"]],"total":18}],[{"cols":["COUNT(*)"],"rows":[[100]]}],[{"cols":["employee_id","Employee Name","manager_id","Manager Name"],"rows":[[101,"Neena",100,"Steven"],[102,"Lex",100,"Steven"],[103,"Alexander",102,"Lex"],[104,"Bruce",103,"Alexander"],[105,"David",103,"Alexander"],[106,"Valli",103,"Alexander"],[107,"Diana",103,"Alexander"],[108,"Nancy",101,"Neena"],[109,"Daniel",108,"Nancy"],[110,"John",108,"Nancy"],[111,"Ismael",108,"Nancy"],[112,"Jose Manuel",108,"Nancy"]],"total":106}],[{"cols":["department_name","staff"],"rows":[["Shipping",45],["Sales",34],["Purchasing",6],["Finance",6],["IT",5],["Executive",3],["Marketing",2],["Accounting",2],["Public Relations",1],["Human Resources",1],["Administration",1]]}]];
+
+/* ===== shared lab engine: shell, routing, progress ===== */
+const TRAINER='صافية محمد القرني';
+let store={name:'',done:{}};
+try{const s=JSON.parse(localStorage.getItem(LAB.key)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(LAB.key,JSON.stringify(store))}catch(e){}};
+let teacher=false,cur=null,stage=0;
+const norm=b=>Array.isArray(b)?{t:b[0],fn:b[1],wide:b[2]==='w'}:b;
+const MS=LAB.missions;
+const doneOf=id=>store.done[id]||[];
+const QN=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
+
+function shell(){
+ document.title=LAB.title;
+ $('#series').innerHTML=`<span><b>دبلوم الذكاء الاصطناعي</b> · مختبرات افتراضية متصلة</span><span>${LAB.quarter} · <b>إعداد المدربة: ${TRAINER}</b></span>`;
+ $('#ht').textContent=LAB.title;$('#hp').innerHTML=LAB.heroP;
+ $('#hchips').innerHTML=LAB.chips.map(c=>`<span>${c}</span>`).join('');
+ $('#heroart').innerHTML=LAB.heroArt;
+ $('#by').innerHTML=`مختبر مقرر «${LAB.course}» · ${LAB.quarter} من ثمانية أرباع · تصميم وإعداد المدربة <b>${TRAINER}</b>`;
+ $('#certh').textContent=LAB.certTitle;$('#certt').innerHTML=LAB.certText;$('#trainer').textContent=TRAINER;
+ $('#footnote').textContent=LAB.footNote;
+ /* link map from missions */
+ const L={back:[],side:[],next:[]};MS.forEach((m,mi)=>m.stages.forEach(s=>s.b.map(norm).forEach(b=>{if(b.link)L[b.link.kind].push({...b.link,m:m.title,mi})})));
+ const col=(k,h,empty)=>`<div class="card mapcol"><h3>${ICO[k]} ${h}</h3><ul>${L[k].length?L[k].map(x=>`<li>${x.text.replace(/<[^>]+>/g,'').slice(0,150)}${x.text.length>150?'…':''}<small>${x.src} ← من مهمة «${esc(x.m)}»</small></li>`).join(''):`<li>${empty}</li>`}</ul></div>`;
+ $('#map').innerHTML=col('back','تذكّري: مما سبق',LAB.noBack||'هذه بداية الرحلة؛ لا مقررات قبلها. كل ما سيأتي يُبنى على ما هنا.')+col('side','في الربع نفسه','—')+col('next','نلتقي به لاحقًا','—');
+}
+function homeRender(){
+ $('#mlist').innerHTML=MS.map((m,i)=>{const n=doneOf(m.id).length,tot=m.stages.length;return `<button class="ms" data-k="${m.id}" style="--pc:${m.color}"><span class="num">المهمة ${i+1}</span>${n>=tot?'<span class="ok">✓ مكتملة</span>':''}${m.art}<div class="tx"><h3>${m.title}</h3><p>${m.sub}</p><div class="bar"><i style="width:${n/tot*100}%"></i></div><p style="margin-top:6px;font-size:13px">${n?`${n} من ${tot} مراحل`:'ابدئي من هنا'}</p></div></button>`}).join('');
+ $$('.ms').forEach(b=>b.onclick=()=>openMission(b.dataset.k));
+ const all=MS.every(m=>doneOf(m.id).length>=m.stages.length);
+ $('#cert').classList.toggle('show',all);$('#certname').textContent=store.name||'المتدربة';
+ $('#certb').innerHTML=MS.map(m=>`<span class="tag" style="background:${m.color};color:#fff;padding:6px 14px">${m.title}</span>`).join('');
+ const d=new Date();$('#certdate').textContent=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+ $('#nm').value=store.name||'';
+ const tot=MS.reduce((a,m)=>a+m.stages.length,0),got=MS.reduce((a,m)=>a+Math.min(doneOf(m.id).length,m.stages.length),0);
+ $('#overall').innerHTML=`<span class="pill">تقدّمك: ${got} من ${tot} مرحلة</span>`;
+}
+function setPC(c,s){const m=$('#mission');m.style.setProperty('--pc',c);m.style.setProperty('--pcs',s)}
+function openMission(k){const m=MS.find(x=>x.id===k);if(!m)return;cur=m;setPC(m.color,m.soft);$('#mt').textContent=m.title;$('#msub').textContent=m.sub;
+ $('#home').style.display='none';$('#home-top').style.display='none';$('#mission').style.display='block';
+ stage=Math.min(doneOf(k).length,m.stages.length-1);if(location.hash.slice(1)!==k)location.hash=k;go(stage)}
+const maxOpen=()=>teacher?cur.stages.length-1:Math.min(doneOf(cur.id).length,cur.stages.length-1);
+function drawSteps(){const d=doneOf(cur.id);$('#steps').innerHTML=cur.stages.map((s,i)=>`<button class="${i===stage?'on':''} ${d.includes(i)?'ok':''}" ${i>maxOpen()?'disabled':''} data-i="${i}"><b>${d.includes(i)?'✓':i+1}</b>${s.n}</button>`).join('');
+ $$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.i));const on=$('#steps .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function complete(i){const d=store.done[cur.id]=store.done[cur.id]||[];if(!d.includes(i)){d.push(i);save();confetti();toast(i<cur.stages.length-1?'أحسنتِ! فُتحت المرحلة التالية':'ما شاء الله! أنجزتِ المهمة كاملة')}drawSteps();const n=$('#nextb');if(n)n.disabled=false}
+function clean(){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[]}
+function go(i){clean();stage=i;drawSteps();const s=cur.stages[i],last=i===cur.stages.length-1;
+ $('#stage').innerHTML=`<h2>${i+1}. ${s.n}</h2><div class="goal"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><div><b>هدف المرحلة:</b> ${s.g}</div></div><p class="sprog" id="sp"></p><div class="blocks" id="bk"></div>
+ <div class="nav"><button id="prevb" ${i===0?'disabled':''}>→ السابقة</button>${!last?`<button class="btn" id="nextb" ${doneOf(cur.id).includes(i)||teacher?'':'disabled'}>التالية ←</button>`:`<button class="btn" id="homeb">العودة إلى المهمات</button>`}</div>`;
+ $('#prevb').onclick=()=>go(i-1);if($('#nextb'))$('#nextb').onclick=()=>go(i+1);if($('#homeb'))$('#homeb').onclick=goHome;
+ const bs=s.b.map(norm),got=new Set(),need=bs.filter(b=>!b.plain).length||0;
+ const upd=()=>{const n=[...got].filter(j=>!bs[j].plain).length;$('#sp').textContent=need?(n>=need?'اكتملت أنشطة المرحلة ✓':`أنجزتِ ${n} من ${need} أنشطة`):'';if(n>=need)complete(i)};
+ bs.forEach((b,j)=>{const c=document.createElement('div');c.className=(b.plain?'':'card blk')+(b.wide?' w':'');
+  c.innerHTML=b.plain?'<div class="bb"></div>':`<h3>${b.t}<span class="tick">✓ تم</span></h3><div class="bb"></div>`;$('#bk').appendChild(c);
+  try{b.fn(c.querySelector('.bb'),()=>{if(got.has(j))return;got.add(j);if(!b.plain)c.classList.add('done');upd()})}catch(e){console.error(e);c.querySelector('.bb').textContent='تعذّر تحميل هذا النشاط.';got.add(j)}});
+ upd();window.scrollTo({top:0,behavior:'smooth'})}
+function goHome(){clean();cur=null;$('#mission').style.display='none';$('#home').style.display='';$('#home-top').style.display='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}homeRender();window.scrollTo(0,0)}
+$('#back').onclick=goHome;
+shell();homeRender();
+$('#go').onclick=()=>{store.name=$('#nm').value.trim();save();homeRender();toast(store.name?`أهلًا ${store.name}! اختاري مهمتك الأولى`:'اختاري مهمتك الأولى');$('#home').scrollIntoView({behavior:'smooth'})};
+$('#nm').onchange=()=>{store.name=$('#nm').value.trim();save();$('#certname').textContent=store.name||'المتدربة'};
+$('#tmode').onchange=e=>{teacher=e.target.checked;if(cur)drawSteps()};
+const route=()=>{const h=location.hash.slice(1);if(MS.find(m=>m.id===h))openMission(h)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h&&cur)goHome();else if(!cur||h!==cur.id)route()});
+route();
+
+}
+</script>
+</body>
+</html>

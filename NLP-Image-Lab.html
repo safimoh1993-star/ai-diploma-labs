@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر معالجة اللغة الطبيعية والصورة الرقمية</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4fc,#0d1020);--ink:light-dark(#161c38,#e8ebfa);--soft:light-dark(#5a6386,#a3abcf);--card:light-dark(#fff,#161b31);--line:light-dark(#d9def5,#2c3459);--main:#3b5bdb;--acc:#fcc419;--good:#2b8a3e;--bad:#e5484d;--hero:linear-gradient(160deg,#22348a,#3b5bdb 60%,#4c6ef5);--strip:#1a2766;--pc:var(--main);--pcs:light-dark(#e7ecff,#1d2650);--fill:light-dark(#fff,#1b2140)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}h4{font-size:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);font-weight:700}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.06)}
+svg{direction:ltr}svg text{font-family:Tajawal,sans-serif}
+select{background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:2px 8px}
+input[type=text],input[type=number],textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pc);height:36px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* series strip */
+.series{background:var(--strip);color:#fff;font-size:14px;padding:6px max(5vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+.series b{font-weight:700}
+/* hero */
+.top{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero p{font-size:18px;max-width:58ch;opacity:.95}
+.hero .fig{position:relative;min-height:330px}.hero .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.namebox input{flex:1 1 220px;min-height:48px;border-radius:14px;border:0;padding:8px 14px;font-size:17px;background:#fff;color:#1b1b2b}
+.chipline{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chipline span{background:rgba(255,255,255,.16);padding:4px 12px;border-radius:30px;font-size:14px}
+.by{margin-top:14px;font-size:15px;opacity:.9}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .fig{min-height:240px;order:-1}}
+.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+/* home */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.ms{position:relative;text-align:start;padding:0;overflow:hidden;border-radius:24px;background:var(--card);box-shadow:0 2px 0 var(--line),0 12px 28px rgba(0,0,0,.08)}
+.ms .art{height:150px;display:block;width:100%}
+.ms .tx{padding:14px 18px 18px}.ms h3{margin:0 0 4px}.ms p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--pc);border-radius:9px;transition:width .5s}
+.ms .num{position:absolute;top:12px;inset-inline-start:12px;background:#fff;color:#1b1b2b;font-weight:800;border-radius:30px;padding:2px 12px;font-size:14px}
+.ms .ok{position:absolute;top:12px;inset-inline-end:12px;background:var(--good);color:#fff;font-weight:800;border-radius:30px;padding:2px 10px;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.mapcol h3{display:flex;gap:8px;align-items:center}
+.mapcol ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mapcol li{border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;background:var(--pcs)}
+.mapcol li small{display:block;color:var(--soft);font-size:13px}
+.cert{margin-top:26px;display:none;text-align:center;border:3px dashed var(--acc);background:var(--card)}
+.cert.show{display:block}.cert .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cert .who{font-family:"Baloo Bhaijaan 2";font-size:clamp(30px,5vw,46px);color:var(--main)}
+.cert .sig{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--soft);font-size:15px}
+.cert .sig b{display:block;color:var(--ink);font-size:18px;font-family:"Baloo Bhaijaan 2"}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:22px}
+.foot label{display:flex;gap:8px;align-items:center}
+/* mission */
+#mission{display:none}
+.mhead{background:var(--pc);color:#fff}
+.mhead .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mhead .back{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.mhead p{margin:0;opacity:.92}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scroll-snap-type:x proximity}
+.steps button{flex:none;font-size:15px;display:flex;gap:8px;align-items:center;scroll-snap-align:start}
+.steps button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+.steps button.on{background:var(--pc);color:#fff;box-shadow:none}.steps button.on b{background:rgba(255,255,255,.3)}
+.steps button.ok b{background:var(--good);color:#fff}
+.stage{max-width:1240px;margin:auto}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--pcs);border-radius:16px;padding:12px 16px;margin:0 0 18px}
+.goal svg{flex:none;margin-top:4px}
+.sprog{font-weight:700;color:var(--pc);font-size:15px;margin:-8px 0 14px}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.blocks>.w{grid-column:1/-1}
+@media(max-width:860px){.blocks{grid-template-columns:1fr}}
+.blk{position:relative}.blk.done{box-shadow:0 0 0 3px var(--good) inset,0 10px 30px rgba(0,0,0,.05)}
+.blk>h3{display:flex;gap:8px;align-items:center}
+.blk>h3 .tick{margin-inline-start:auto;font-size:13px;background:var(--good);color:#fff;border-radius:20px;padding:0 10px;display:none}
+.blk.done>h3 .tick{display:inline-block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+/* callouts */
+.lnk{border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;border:2px solid}
+.lnk svg{flex:none;margin-top:3px}
+.lnk .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px}
+.lnk .src{display:inline-block;font-size:13px;border-radius:20px;padding:1px 10px;margin-inline-start:6px;font-family:Tajawal;font-weight:700}
+.lnk p{margin:4px 0 0}
+.lnk.back{background:light-dark(#eef4ff,#152039);border-color:light-dark(#b9ccf7,#2c4277)}.lnk.back .src{background:#3866d6;color:#fff}
+.lnk.next{background:light-dark(#fff5e6,#33260f);border-color:light-dark(#f4cf91,#6b4b14)}.lnk.next .src{background:#c97800;color:#fff}
+.lnk.side{background:light-dark(#eefaf3,#12301f);border-color:light-dark(#a9dfbf,#24593a)}.lnk.side .src{background:#23864a;color:#fff}
+.fix{border-radius:18px;padding:14px 16px;background:light-dark(#fff0f3,#3a1820);border:2px dashed light-dark(#ef9aab,#8a3446)}
+.fix .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px;color:light-dark(#b0213f,#ff9db1)}
+.fix .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+@media(max-width:600px){.fix .row{grid-template-columns:1fr}}
+.fix .row div{border-radius:12px;padding:8px 10px;background:var(--card);font-size:15.5px}
+.fix .row small{display:block;font-weight:700;color:var(--soft);font-size:13px}
+.fix p{margin:4px 0 0;font-size:15px}
+/* interaction pieces */
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.opts.col{flex-direction:column}.opts.col button{text-align:start}
+.good{background:var(--good)!important;color:#fff!important;box-shadow:none!important}
+.bad{background:var(--bad)!important;color:#fff!important;box-shadow:none!important;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{border-radius:14px;padding:10px 14px;margin-top:10px;display:none}
+.msg.show{display:block}.msg.g{background:light-dark(#e3f6e8,#173a24)}.msg.b{background:light-dark(#ffe9e5,#43201b)}.msg.i{background:var(--pcs)}
+.tag{display:inline-block;background:var(--pcs);border-radius:30px;padding:2px 10px;font-size:14px;margin:2px}
+.prog{font-weight:700;color:var(--pc)}
+.big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,4vw,36px);font-weight:500;direction:ltr;display:inline-block}
+.ctrl{display:grid;gap:4px;margin:10px 0}.ctrl label{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.pc{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:6px}
+.pc.done{box-shadow:0 0 0 3px var(--good) inset}
+.pc h4{margin:0;font-size:16.5px}.pc p{margin:0;font-size:14.5px;line-height:1.55;color:var(--soft)}
+.pc .cats{display:flex;flex-wrap:wrap;gap:6px}
+.pc .cats button{font-size:13.5px;min-height:38px;padding:4px 10px;border-radius:10px;flex:1 1 auto}
+.seq{display:flex;flex-wrap:wrap;gap:8px}
+.seq button.used{background:var(--good);color:#fff;box-shadow:none;opacity:.85}
+ol.built{padding-inline-start:22px;margin:6px 0}ol.built li{padding:2px 0}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+table.t th{background:var(--pcs)}
+td.n,th.n{font-family:"JetBrains Mono";direction:ltr;text-align:center}
+.scroll{overflow-x:auto}
+.code{font-family:"JetBrains Mono",ui-monospace,monospace;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 0;font-size:14px;line-height:1.9;overflow-x:auto;direction:ltr;text-align:left}
+.code .ln{padding:0 14px;white-space:pre;cursor:pointer;border-inline-start:4px solid transparent}
+.code .ln:hover{background:#1e3240}.code .ln.sel{background:#22404f;border-color:var(--acc)}
+.code .ln.on{background:#24503a;border-color:#5be08a}
+.code select{background:#2b4a55;color:#fff;border:1px solid #57818c;border-radius:6px;font:inherit;font-size:13.5px;padding:0 2px;min-height:28px}
+.code select.ok{background:#2e7d4f;border-color:#5be08a}.code select.no{background:#9b3a30}
+.kw{color:#ffcf6b}.cm{color:#8fb3ad}.st{color:#a6e3a1}.nu{color:#ffa07a}
+.console{background:#0e1a20;color:#9ff5d6;border-radius:14px;padding:10px 12px;min-height:110px;max-height:220px;overflow:auto;font-size:13.5px;line-height:1.6;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;white-space:pre-wrap}
+.qz .q{font-weight:700;font-size:18px}
+.qz .opts button{width:100%;text-align:start}
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.celebrate i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--good);color:#fff;padding:10px 22px;border-radius:30px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{font-family:"JetBrains Mono";direction:ltr}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:3px 12px;background:var(--pcs);font-weight:700;font-size:14px}
+.hl{background:light-dark(#fff3b0,#5a4b00);border-radius:4px;padding:0 3px}
+/* simulator helpers */
+.tr-fade{animation:trf .7s ease}.tr-push{animation:trp .6s ease}.tr-wipe{animation:trw .7s ease}
+@keyframes trf{from{opacity:0}}@keyframes trp{from{transform:translateX(-60%);opacity:.2}}@keyframes trw{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.pan{animation:pan .5s ease both}@keyframes pan{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.mgrid,.pgrid{grid-template-columns:1fr!important}}
+.tests li,.pc{line-height:1.5}
+.ex{background:light-dark(#fff7e0,#2b2412);border:1px solid light-dark(#ffe08a,#5c4a17);border-radius:14px;padding:10px 14px;margin:4px 0 12px;line-height:1.95}
+.ex .exi{display:inline-block;font-weight:700;font-size:13.5px;background:light-dark(#ffe8a3,#4a3b12);color:light-dark(#7a5300,#ffd66b);border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.ex p{margin:4px 0}
+.nm{display:block;margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:var(--pcs);border-inline-start:4px solid var(--pc)}
+.how{counter-reset:h;list-style:none;padding:0;margin:8px 0 4px}
+.how li{position:relative;padding-inline-start:36px;margin:7px 0;line-height:1.85}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;inset-inline-start:0;top:2px;width:25px;height:25px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.how .hh{display:block;font-weight:700;margin:0 0 2px}
+.mini{font-size:14px;color:var(--soft)}
+code[dir=ltr],span[dir=ltr],b[dir=ltr]{unicode-bidi:isolate;display:inline-block}
+.hubfab{position:fixed;bottom:16px;inset-inline-end:16px;z-index:70;display:inline-flex;align-items:center;gap:6px;background:#1b1450;color:#fff!important;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35)}.hubfab:hover{transform:translateY(-2px)}.hubfab:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media print{.hubfab{display:none}}body{padding-bottom:72px}
+
+</style>
+</head>
+<body>
+<a class="hubfab" href="../index.html" aria-label="العودة إلى الصفحة الرئيسية لمختبرات الدبلوم"><span aria-hidden="true">🏠</span> الرئيسية</a>
+<div class="series" id="series"></div>
+<header class="top band" id="home-top">
+ <div class="wrap hero">
+  <div>
+   <h1 id="ht">مختبر معالجة اللغة الطبيعية والصورة الرقمية</h1>
+   <p id="hp"></p>
+   <div class="namebox"><input id="nm" placeholder="اكتبي اسمك ليظهر في شهادتك" maxlength="40" aria-label="اسم المتدربة"><button class="btn" id="go" style="--pc:#ffffff;color:#1b1b2b">ابدئي الرحلة</button></div>
+   <div class="chipline" id="hchips"></div>
+   <p class="by" id="by"></p>
+  </div>
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 520 340" id="heroart"></svg></div>
+ </div>
+</header>
+<main id="home" class="band"><div class="wrap">
+ <div class="row2" style="justify-content:space-between"><h2 style="margin:0">اختاري مهمتك</h2><span id="overall"></span></div>
+ <div class="missions" id="mlist" style="margin-top:16px"></div>
+ <h2 style="margin-top:36px">خريطة الربط بمقررات الدبلوم</h2>
+ <p style="margin:0;color:var(--soft)">كل فكرة في هذا المختبر لها جذور أو امتداد في مقرر آخر. هذه الخريطة تجمع كل التنبيهات المنثورة في المهمات.</p>
+ <div class="mapgrid" id="map"></div>
+ <div class="card cert" id="cert">
+  <h2 id="certh"></h2>
+  <p>يشهد هذا المختبر بأن</p>
+  <div class="who" id="certname">المتدربة</div>
+  <p id="certt"></p>
+  <div class="badges" id="certb"></div>
+  <div class="sig"><div>المدربة<b id="trainer"></b></div><div>التاريخ<b class="mono" id="certdate"></b></div></div>
+ </div>
+ <div class="foot"><span id="footnote"></span>
+  <label><input type="checkbox" id="tmode"> وضع المدربة: فتح كل المراحل</label></div>
+</div></main>
+<section id="mission">
+ <div class="mhead band" style="padding-block:20px"><div class="wrap row">
+  <button class="back" id="back">← المهمات</button>
+  <div><h2 id="mt" style="margin:0"></h2><p id="msub"></p></div>
+ </div></div>
+ <nav class="steps" id="steps" aria-label="مراحل المهمة"></nav>
+ <div class="band"><div class="stage" id="stage"></div></div>
+</section>
+<div class="celebrate" id="conf"></div><div class="toast" id="toast"></div>
+<style>.pyed{width:100%;font:14px/1.8 "JetBrains Mono",monospace;direction:ltr;text-align:left;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 14px;border:2px solid transparent;resize:vertical;tab-size:4}
+.pyed:focus{outline:none;border-color:var(--acc)}
+.stdin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}.stdin input{flex:1;min-width:180px;direction:ltr}
+.term{background:#012456;border-radius:14px;overflow:hidden;direction:ltr;text-align:left;font:13.5px/1.6 "JetBrains Mono",monospace;color:#eef3ff;cursor:text}
+.term .tbar{display:flex;gap:6px;align-items:center;background:#0b1a3a;padding:7px 12px}.term .tbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tbar i+i{background:#febc2e}.term .tbar i+i+i{background:#28c840}.term .tbar span{margin-left:8px;font-size:12px;color:#aebddc;font-family:Tajawal,sans-serif}
+.term .tout{margin:0;padding:10px 12px 0;white-space:pre-wrap;max-height:260px;overflow:auto;min-height:60px}
+.term .tin{display:flex;gap:6px;padding:2px 12px 12px;align-items:center}.term .tp{white-space:nowrap;color:#ffe08a}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;min-height:30px;padding:0}
+.grid28{display:grid;gap:1px;background:var(--line);direction:ltr;touch-action:none;user-select:none;border-radius:8px;overflow:hidden}
+.grid28 i{aspect-ratio:1;background:var(--card)}.grid28 i.on{background:var(--ink)}
+.idx{display:flex;gap:2px;direction:ltr;overflow-x:auto;padding-bottom:6px}.idx div{flex:none;width:32px;text-align:center;font-family:"JetBrains Mono",monospace}
+.idx b{display:block;border:2px solid var(--line);border-radius:8px;padding:4px 0;font-size:17px;background:var(--card)}.idx b.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+.idx small{display:block;font-size:11.5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}.chips span{background:var(--pcs);border-radius:10px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:auto}.xo button{aspect-ratio:1;font-size:44px;font-weight:800;border-radius:16px;position:relative;padding:0}
+.xo button small{position:absolute;bottom:4px;inset-inline:0;font-size:12px;color:var(--soft);font-weight:700}
+.envt td{text-align:center}.envt button{min-height:34px;padding:2px 10px;font-size:13px}.envt button.sel{background:var(--pc);color:#fff;border-color:var(--pc)}
+mark.rx{background:#ffd43b;color:#1b1b2b;border-radius:4px;padding:0 1px}
+.flowblk{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;transition:.25s;opacity:.45}
+.flowblk.on{opacity:1;border-color:var(--good);background:light-dark(#e6f7ee,#11301f)}.flowblk.skip{opacity:.3;text-decoration:line-through}
+.xlw{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.xlbar{display:flex;gap:6px;align-items:center;padding:6px;background:var(--pcs);direction:ltr}
+.xlnm{min-width:52px;text-align:center;font:700 14px "JetBrains Mono",monospace;background:var(--card);border-radius:8px;padding:6px}
+.fx{font-style:italic;font-weight:800;color:var(--soft)}.xlf{flex:1;direction:ltr;font:15px "JetBrains Mono",monospace;min-height:38px}
+table.xl{border-collapse:collapse;direction:ltr;font-size:14px;width:100%}
+.xl th{background:var(--pcs);color:var(--soft);font-weight:700;padding:3px 6px;border:1px solid var(--line);min-width:30px}
+.xl td{border:1px solid var(--line);padding:4px 8px;min-width:74px;height:32px;cursor:cell;white-space:nowrap;text-align:right;unicode-bidi:plaintext}
+.xl td.nm{text-align:right;font-family:"JetBrains Mono",monospace}.xl td.sel{outline:3px solid var(--pc);outline-offset:-3px;background:light-dark(#eef7f1,#16301f)}
+.xl td.er{color:var(--bad);font-weight:800}.xl td.b{font-weight:800;background:light-dark(#f2f5f3,#1b2a22)}.xl td.cf{background:#ffe066;color:#1b1b2b}
+.xlact{padding:6px;border-top:1px solid var(--line)}.xltasks li{margin:4px 0}.xltasks li.ok{color:var(--good);font-weight:700}.xltasks li.ok::after{content:" ✓"}
+.doc{background:#fff;color:#1b1b2b;border-radius:10px;padding:22px 26px;box-shadow:0 2px 14px rgba(0,0,0,.12);line-height:1.9;min-height:120px}
+.doc .sp{text-decoration:underline wavy #e03131;text-underline-offset:4px;cursor:pointer}.doc .fld{background:#e7f5ff;border:1px dashed #1c7ed6;border-radius:4px;padding:0 4px;color:#1864ab;font-weight:700}
+.ctx{position:absolute;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:170px}
+.ctx button{display:block;width:100%;text-align:right;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:36px}.ctx button:hover{background:var(--pcs)}
+.ribbon{display:flex;gap:6px;flex-wrap:wrap;background:var(--pcs);padding:6px;border-radius:10px;margin-bottom:8px}
+.acc{border-collapse:collapse;width:100%;font-size:14px}.acc th{background:var(--pc);color:#fff;padding:6px;text-align:right}.acc td{border:1px solid var(--line);padding:6px}
+.acc tr.hit td{background:light-dark(#fff3bf,#3a320f)}
+.relbox{display:inline-block;vertical-align:top;border:2px solid var(--pc);border-radius:10px;min-width:150px;margin:6px;background:var(--card)}.relbox b{display:block;background:var(--pc);color:#fff;padding:4px 10px;border-radius:7px 7px 0 0}.relbox div{padding:3px 10px;font-size:14px}
+.pyimg{max-width:100%;background:#fff;border-radius:10px;margin-top:8px;display:block}
+.sqed{background:#10202a}
+.sqout{margin-top:10px}
+table.sqt{border-collapse:collapse;font:13.5px "JetBrains Mono",monospace;direction:ltr;min-width:100%}
+.sqt th{background:var(--main);color:#fff;padding:6px 10px;text-align:left;white-space:nowrap}
+.sqt td{border-bottom:1px solid var(--line);padding:5px 10px;white-space:nowrap;text-align:left;unicode-bidi:plaintext}
+.sqt td.nm{text-align:right}.sqt tr:nth-child(even) td{background:var(--pcs)}
+.sqs{max-height:340px;overflow:auto;border:2px solid var(--line);border-radius:12px}
+.nul{color:var(--soft);font-style:italic;opacity:.8}
+.sqok{background:light-dark(#e6f6ec,#12301f);color:var(--good);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqerr{background:light-dark(#fdecec,#3a1416);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqmsg{color:var(--soft);margin:6px 0}.sqcnt{color:var(--soft);font-size:13px;margin:4px 2px}
+.mini{border-collapse:collapse;font-size:14px;margin:6px 0}.mini th,.mini td{border:1px solid var(--line);padding:5px 9px;text-align:center}.mini th{background:var(--pcs)}
+.mini tr.hit td{background:light-dark(#fff3bf,#3d3510);font-weight:700}.mini tr.out td{opacity:.35}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;border:2px solid var(--line);margin:3px;cursor:pointer;background:var(--card);font-weight:700}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.bucket{border:2px dashed var(--line);border-radius:14px;padding:8px;min-height:70px}
+.arc-wrap{border-radius:16px;overflow:hidden;border:2px solid var(--line);margin:8px auto;max-width:620px}
+.arc-scene{display:block;width:100%;height:auto}
+.arc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.arc-st{border:2px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;transition:.25s;background:var(--card)}
+.arc-st b{display:block;font-size:13.5px}.arc-st small{color:var(--soft);font-size:11.5px}
+.arc-st.on{border-color:#e8590c;background:light-dark(#fff4e6,#3a250f);transform:translateY(-2px);box-shadow:0 4px 12px rgba(232,89,12,.25)}
+.arc-panel{margin-top:4px}.arc-g{margin:6px 0}.arc-gl{font-weight:700;font-size:14px}.arc-gl small{color:var(--soft);font-weight:400}
+.arc-bar{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#ffe3e3,#d3f9d8 45%,#d3f9d8 55%,#ffe3e3);margin-top:4px;direction:ltr}
+.arc-bar i{position:absolute;top:-5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#7048e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .6s}
+.arc-bar .arc-ok{position:absolute;top:-6px;width:3px;height:26px;margin-left:-1px;background:#2b8a3e;border-radius:2px}
+.arc-lr{display:block;margin:8px 0}
+.arc-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.arc-c{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.arc-c .arc-i{font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:light-dark(#fff4e6,#3a250f);flex:none}
+.arc-c b{display:block;font-size:14px}.arc-c small{color:var(--pc);font-weight:700;font-size:13px}
+@media(max-width:520px){.arc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arc-wrap{scroll-margin-top:90px}
+.arc-tag{min-height:1.7em;text-align:center;font-weight:800;color:#e8590c;font-size:15.5px;margin:2px 0 4px}
+</style>
+<script>
+{
+const PYHAVE=['numpy','pandas','matplotlib','scikit-learn','sqlite3','opencv-python'];
+/* ===== shared lab engine: helpers + activity blocks ===== */
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const AR=['أ','ب','ج','د','هـ','و'];
+let CLEAN=[];const onClean=f=>CLEAN.push(f);
+const every=(f,ms)=>{const t=setInterval(f,ms);onClean(()=>clearInterval(t));return t};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2000)}
+function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#f5b00b','#ff6352','#2e9d55','#3a6fd8','#e0457b'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2300)}
+const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')};
+const say=(m,cls,html)=>{m.className='msg show '+cls;m.innerHTML=html};
+const ICO={
+ back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3866d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ next:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c97800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+ side:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#23864a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10M7 17h10"/><path d="m14 4 3 3-3 3M10 14l-3 3 3 3"/></svg>',
+ fix:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b0213f" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v3.5M11 14h.01"/></svg>'};
+const LTITLE={back:'تذكّري',next:'نلتقي به لاحقًا',side:'في الربع نفسه'};
+
+/* link callouts: plain wide blocks that also feed the home link map */
+function LINKB(kind,text,src){return{plain:1,wide:1,link:{kind,text,src},fn:(el,done)=>{el.innerHTML=`<div class="lnk ${kind}">${ICO[kind]}<div><span class="t">${LTITLE[kind]}</span><span class="src">${src}</span><p>${text}</p></div></div>`;done()}}}
+const BACK=(t,s)=>LINKB('back',t,s),NEXT=(t,s)=>LINKB('next',t,s),SIDE=(t,s)=>LINKB('side',t,s);
+function FIX(book,right,why){return{plain:1,wide:1,fix:1,fn:(el,done)=>{el.innerHTML=`<div class="fix"><div style="display:flex;gap:10px;align-items:center">${ICO.fix}<span class="t">تدقيق علمي: لمسة دقة على الملزمة</span></div><div class="row"><div><small>ورد في الملزمة</small>${book}</div><div><small>الأدق</small>${right}</div></div>${why?`<p>${why}</p>`:''}<p style="color:var(--soft);font-size:13.5px">الملاحظة للنقاش في القاعة، والقرار النهائي للمدربة.</p></div>`;done()}}}
+
+/* text */
+const EX=(t,lab='💡 من حياتك')=>`<div class="ex"><span class="exi">${lab}</span><div>${t}</div></div>`;
+const NM=t=>`<div class="nm">${t}</div>`;
+const HOW=(...a)=>`<div class="hh" style="font-weight:700;margin-top:8px">ماذا تفعلين؟</div><ol class="how">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const T=html=>(el,done)=>{el.innerHTML=html;done()};
+
+/* multiple choice */
+const MCQ=(q,opts,ans,why,bad)=>(el,done)=>{const ord=shuffle(opts.map((o,i)=>i));
+ const w=document.createElement('div');el.appendChild(w);
+ w.innerHTML=`<p style="font-weight:700;margin:0">${q}</p><div class="opts ${opts.some(o=>o.length>28)?'col':''}">${ord.map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('')}</div><div class="msg"></div>`;
+ const m=w.querySelector('.msg');$$('.opts button',w).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===ans){b.classList.add('good');$$('button',b.parentNode).forEach(x=>x.disabled=true);say(m,'g','صحيح! '+(why||''));done()}else{shake(b);say(m,'b',(bad&&bad[i])||'ليست هذه، فكّري مرة أخرى.')}})};
+/* several MCQs in one card */
+const MCQS=list=>(el,done)=>{let n=0;list.forEach(([q,o,a,w])=>{const d=document.createElement('div');d.style.marginBottom='12px';el.appendChild(d);MCQ(q,o,a,w)(d,()=>{if(++n===list.length)done()})})};
+
+/* true / false list */
+const TF=items=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p class="prog" style="margin-top:0"></p>`+items.map(([s],i)=>`<div class="pc" style="margin-bottom:10px" data-i="${i}"><p style="color:var(--ink);font-size:16px">${s}</p><div class="cats"><button data-v="1">صح ✓</button><button data-v="0">خطأ ✗</button></div><div class="msg"></div></div>`).join('');
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left} من ${items.length}`:'أحسنتِ، اكتملت العبارات!';u();
+ $$('.pc',el).forEach(c=>{const [s,v,why]=items[+c.dataset.i],m=c.querySelector('.msg');$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;
+  if(!!+b.dataset.v===v){b.classList.add('good');c.classList.add('done');left--;u();if(why)say(m,'g',why);if(!left)done()}else{shake(b);say(m,'b','راجعي العبارة جيدًا.')}})})};
+
+/* sort cards into categories */
+const SORT=(intro,cats,items)=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p style="margin-top:0">${intro} <span class="prog"></span></p><div class="cards">${shuffle(items.map((x,i)=>i)).map(i=>{const [n,k,d]=items[i];return `<div class="pc" data-k="${k}"><h4>${n}</h4>${d?`<p>${d}</p>`:''}<div class="cats">${cats.map(([ck,cl])=>`<button data-k="${ck}">${cl}</button>`).join('')}</div></div>`}).join('')}</div>`;
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left}`:'اكتمل التصنيف!';u();
+ $$('.pc',el).forEach(c=>$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;if(b.dataset.k===c.dataset.k){b.classList.add('good');c.classList.add('done');left--;u();if(!left)done()}else shake(b)}))};
+
+/* match left items with right answers */
+const MATCH=(intro,rows,note)=>(el,done)=>{const ans=shuffle([...new Set(rows.map(r=>r[1]))]);
+ el.innerHTML=`${intro?`<p style="margin-top:0">${intro}</p>`:''}<table class="t stack"><tbody>${rows.map(([l],i)=>`<tr><td style="width:45%">${l}</td><td><select data-i="${i}" style="width:100%"><option value="">اختاري…</option>${ans.map(a=>`<option>${esc(a)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><button class="btn" style="margin-top:10px">تحققي</button><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===rows[+s.dataset.i][1];s.style.outline=g?'3px solid var(--good)':'3px solid var(--bad)';if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} يحتاج مراجعة (المحاط بالأحمر).`);else{say(m,'g','مطابقة صحيحة كاملة! '+(note||''));done()}}};
+
+/* order steps */
+const ORDER=(intro,steps,fin)=>(el,done)=>{let n=0;
+ el.innerHTML=`<p style="margin-top:0">${intro}</p><div class="seq">${shuffle(steps.map((s,i)=>i)).map(i=>`<button data-i="${i}">${steps[i]}</button>`).join('')}</div><ol class="built"></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),o=el.querySelector('ol');$$('.seq button',el).forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;
+  if(+b.dataset.i===n){b.classList.add('used');o.insertAdjacentHTML('beforeend',`<li>${steps[n]}</li>`);n++;m.className='msg';if(n===steps.length){say(m,'g',fin||'ترتيب صحيح!');done()}}else{shake(b);say(m,'b','ليست هذه الخطوة التالية. ماذا يأتي قبلها؟')}})};
+
+/* fill-the-blank code: {{answer¦wrong¦wrong}} */
+function hiCode(s,lang){let h=esc(s);if(lang==='sql'){h=h.replace(/(&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|ORDER|BY|GROUP|HAVING|LIMIT|DISTINCT|AS|JOIN|INNER|LEFT|RIGHT|CROSS|ON|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|VIEW|INDEX|ALTER|ADD|DROP|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|DEFAULT|CHECK|USE|DESC|ASC|COUNT|SUM|AVG|MAX|MIN)\b/gi,'<span class="kw">$1</span>');return h.replace(/--.*$/,m=>'<span class="cm">'+m+'</span>')}const kw=lang==='py'?'def|return|if|elif|else|for|while|in|range|print|input|int|and|or|not|True|False|import':lang==='c'?'int|char|float|const|for|while|if|else|return|void|do':lang==='mm'?'flowchart|graph|TD|TB|BT|LR|RL':'REM|PRINT|INPUT|IF|THEN|GOTO|LET|END';
+ h=h.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(new RegExp('\\b('+kw+')\\b','g'),'<span class="kw">$1</span>');
+ h=h.replace(/(?<!&)#(?!\d+;).*$|\/\/.*$/,m=>'<span class="cm">'+m+'</span>');return h}
+const CODE=(lines,o={})=>(el,done)=>{const lang=o.lang||'py';
+ const html=lines.map(([l],i)=>{let out='',last=0;l.replace(/\{\{(.+?)\}\}/g,(m,g,idx)=>{out+=hiCode(l.slice(last,idx),lang);const op=g.split('¦');out+=`<select data-a="${esc(op[0])}" aria-label="فراغ"><option value="">؟</option>${shuffle(op).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`;last=idx+m.length});out+=hiCode(l.slice(last),lang);return `<div class="ln" data-i="${i}">${out||' '}</div>`}).join('');
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="code">${html}</div><div class="row2" style="margin-top:10px"><button class="btn">تحققي من الكود</button></div><div class="msg"></div><div class="msg i show exp">انقري أي سطر لتعرفي معناه.</div>`;
+ $$('.ln',el).forEach(d=>d.onclick=e=>{if(e.target.tagName==='SELECT')return;$$('.ln',el).forEach(x=>x.classList.remove('sel'));d.classList.add('sel');const [l,ex]=lines[+d.dataset.i];el.querySelector('.exp').innerHTML=`<code>${esc(l.replace(/\{\{(.+?)¦.*?\}\}/g,'$1'))}</code><br>${ex||'سطر تنظيمي.'}`});
+ $$('select',el).forEach(s=>s.onchange=()=>s.classList.remove('ok','no'));
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===s.dataset.a;s.classList.toggle('ok',g);s.classList.toggle('no',!g);if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} فراغ يحتاج مراجعة (الأحمر).`);else{say(m,'g',o.ok||'الكود صحيح!');done()}}};
+
+/* scored quiz */
+const QUIZ=(qs,pass=.6)=>(el,done)=>{let qi=0,sc=0;const box=document.createElement('div');box.className='qz';el.appendChild(box);
+ const show=()=>{if(qi>=qs.length){const okk=sc/qs.length>=pass;box.innerHTML=`<p class="big">${sc} / ${qs.length}</p><p>${okk?(sc===qs.length?'علامة كاملة! ما شاء الله.':'أحسنتِ، فهمك متين.'):'راجعي المراحل السابقة ثم أعيدي المحاولة؛ المطلوب '+Math.ceil(pass*qs.length)+' إجابات صحيحة على الأقل.'}</p><button class="rq">أعيدي الاختبار</button>`;box.querySelector('.rq').onclick=()=>{qi=0;sc=0;show()};if(okk)done();return}
+  const [q,o,a]=qs[qi],ord=shuffle(o.map((x,i)=>i));box.innerHTML=`<p class="prog">السؤال ${qi+1} من ${qs.length} · النتيجة ${sc}</p><p class="q">${q}</p><div class="opts">${ord.map((i,k)=>`<button data-i="${i}">${AR[k]}. ${o[i]}</button>`).join('')}</div>`;
+  $$('.opts button',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('.opts button',box).forEach(x=>x.disabled=true);if(i===a){b.classList.add('good');sc++}else{b.classList.add('bad');box.querySelector(`[data-i="${a}"]`).classList.add('good')}setTimeout(()=>{qi++;show()},1100)})};show()};
+
+/* flowchart drawing helper: shape svg for a node type */
+function shape(type,x,y,w,h,txt,cls=''){const t=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" style="direction:rtl;unicode-bidi:plaintext">${esc(txt)}</text>`;
+ if(type==='term')return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='io')return `<g class="${cls}"><path d="M${x-w/2+14} ${y-h/2}h${w}l-14 ${h}h-${w}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='dec')return `<g class="${cls}"><path d="M${x} ${y-h/2-8}l${w/2} ${h/2+8}l-${w/2} ${h/2+8}l-${w/2}-${h/2+8}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`}
+
+/* ===== Quarter 2 shared kit: course labels, live Python runner, terminal, code view ===== */
+const C={alg:'الخوارزميات والمنطق · الربع الأول',app:'مقدمة في تطبيقات الحاسب · الربع الأول',ai:'مقدمة في الذكاء الاصطناعي · الربع الثاني',py:'أساسيات البرمجة بالبايثون · الربع الثاني',adv:'تطبيقات الحاسب المتقدمة · الربع الثالث',ds:'علم البيانات وتحليلها · الربع الثالث',srch:'خوارزميات البحث · الربع الرابع',aia:'خوارزميات الذكاء الاصطناعي · الربع الرابع',db:'أساسيات قواعد البيانات · الربع الخامس',ml:'تعلم الآلة · الربع الخامس',es:'النظم الخبيرة · الربع السادس',nlp:'معالجة اللغة الطبيعية والصورة الرقمية · الربع السادس',dl:'التعلم العميق · الربع السابع',sel:'موضوعات مختارة في الذكاء الاصطناعي · الربع السابع',rl:'التعلم المعزز · الربع الثامن',rob:'الروبوتية · الربع الثامن'};
+
+/* read-only code listing with highlighting */
+const PRE=(code,lang='py')=>`<div class="code" style="cursor:default">${code.split('\n').map(l=>`<div class="ln" style="cursor:default">${hiCode(l,lang)||' '}</div>`).join('')}</div>`;
+/* predict-the-output question */
+const PRED=(code,q,opts,ans,why)=>(el,done)=>{el.innerHTML=PRE(code);const d=document.createElement('div');d.style.marginTop='10px';el.appendChild(d);MCQ(q,opts,ans,why)(d,done)};
+
+/* ---------- live Python (Pyodide, loaded once on first run) ---------- */
+const PYURL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';let PYO=null;
+/* Python runs from the lab's own files (the viewer blocks downloads from other sites). PYHAVE = libraries this lab carries; null = no Python here */
+const pyCan=pk=>Array.isArray(PYHAVE)&&(pk||[]).every(p=>PYHAVE.includes(p));
+/* the viewer serves .txt but not .zip/.whl: the files are stored with .txt added, so requests are pointed there */
+function pyFetch(){return;window.__pyf=1;const of=window.fetch.bind(window);window.fetch=(u,o)=>{const s=typeof u==='string'?u:(u&&u.url)||String(u);if(s.startsWith(PYURL)&&/\.(whl|zip)$/.test(s))return of(s+'.txt',o);return of(u,o)}}
+function loadPy(stat){if(PYO)return PYO;pyFetch();PYO=new Promise((res,rej)=>{let t=setTimeout(()=>rej(new Error('slow')),180000);
+ const go=()=>window.loadPyodide({indexURL:PYURL}).then(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)});
+ if(window.loadPyodide){go();return}stat&&stat('جارٍ تجهيز بايثون داخل الصفحة (أول مرة فقط، قد تستغرق دقيقة)…');
+ const s=document.createElement('script');s.src=PYURL+'pyodide.js';s.onload=go;s.onerror=()=>{clearTimeout(t);rej(new Error('net'))};document.head.appendChild(s)});PYO.catch(()=>{PYO=null});return PYO}
+const ERRAR={SyntaxError:'خطأ لغوي: صياغة السطر لا تتبع قواعد بايثون (قوس أو نقطتان : أو علامة تنصيص ناقصة).',IndentationError:'خطأ في الإزاحة: الأسطر داخل الكتلة يجب أن تبدأ بالمسافة البادئة نفسها (4 مسافات).',NameError:'استخدمتِ اسمًا لم يُعرَّف بعد، أو كتبتِه بحالة أحرف مختلفة (بايثون تميّز بين note وNote).',TypeError:'نوع القيمة لا يناسب العملية، أو عدد المعاملات الممرَّرة للدالة غير صحيح.',IndexError:'رقم الخانة (index) خارج حدود القائمة أو النص.',KeyError:'المفتاح غير موجود في القاموس.',ValueError:'النوع صحيح لكن القيمة غير مقبولة، مثل int("abc").',ZeroDivisionError:'قسمة على صفر.',AttributeError:'الكائن لا يملك هذا التابع أو الخاصية.',FileNotFoundError:'الملف غير موجود في المسار المطلوب.',ModuleNotFoundError:'المكتبة غير مثبتة أو اسمها مكتوب خطأ.',FileExistsError:'الملف أو المجلد موجود مسبقًا.',UnboundLocalError:'استخدمتِ متغيرًا محليًا قبل إسناد قيمة له.'};
+/* RUN({code, task, out, check(stdout), err:'TypeError', stdin:[..], pkgs:[..], rows}) */
+const RUN=(o)=>(el,done)=>{const orig=o.code.trim();
+ el.innerHTML=`${o.task?`<p style="margin-top:0">${o.task}</p>`:''}<textarea class="pyed" spellcheck="false" rows="${o.rows||Math.min(16,orig.split('\n').length+1)}" aria-label="محرر بايثون">${esc(orig)}</textarea>
+ ${o.stdin?`<label class="stdin">مدخلات input() (سطر لكل قيمة): <input value="${esc(o.stdin.join(' | '))}"></label>`:''}
+ <div class="row2" style="margin-top:8px"><button class="btn run">▶ شغّلي</button><button class="rst">استعيدي الكود الأصلي</button><span class="pill py-st">${pyCan(o.pkgs)?'بايثون حقيقي داخل الصفحة':'ناتج محفوظ من تشغيل حقيقي'}</span></div>
+ <pre class="console out" aria-live="polite">الناتج يظهر هنا بعد التشغيل.</pre><div class="msg"></div>`;
+ const ta=el.querySelector('textarea'),con=el.querySelector('.out'),m=el.querySelector('.msg'),st=el.querySelector('.py-st');
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end')}});
+ el.querySelector('.rst').onclick=()=>{ta.value=orig;con.textContent='الناتج يظهر هنا بعد التشغيل.';m.className='msg'};
+ const judge=(out,errName)=>{if(o.err){if(errName===o.err){say(m,'g',o.ok||`ظهر الخطأ المتوقَّع <b>${o.err}</b>. ${ERRAR[o.err]||''}`);done()}else say(m,'i',o.hintErr||`المهمة أن تظهر رسالة <b>${o.err}</b>.`);return}
+  if(errName){say(m,'b',`<b>${errName}</b>: ${ERRAR[errName]||'راجعي السطر المشار إليه.'}`);return}
+  if(!o.check||o.check(out)){say(m,'g',o.ok||'تم التشغيل بنجاح! جرّبي تعديل القيم وأعيدي التشغيل لتري الفرق.');done()}else say(m,'i',o.hint||'اشتغل الكود، لكن الناتج لا يطابق المطلوب بعد. عدّلي وأعيدي.')};
+ el.querySelector('.run').onclick=async()=>{const b=el.querySelector('.run');b.disabled=true;con.textContent='…';
+  if(!pyCan(o.pkgs)){const big=(o.pkgs||[]).filter(p=>!(PYHAVE||[]).includes(p));say(m,'i',`مكتبة <b dir="ltr">${big.join('، ')}</b> كبيرة جدًا على المتصفح، لذلك نعرض لكِ <b>الناتج الحقيقي لهذا الكود محفوظًا</b> من تشغيله على حاسب. لتجربيه بنفسك: انسخي الكود والصقيه في <b>Google Colab</b> أو Jupyter.`);
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل في Colab)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src=o.outImg;con.after(im)}b.disabled=false;done();return}
+  try{const py=await loadPy(t=>con.textContent=t);st.textContent='المفسّر جاهز ✓';
+   if(o.pkgs){con.textContent='جارٍ تحميل المكتبة '+o.pkgs.join('، ')+'…';await py.loadPackage(o.pkgs)}
+   let out='';const dec=new TextDecoder(),w={write:buf=>{out+=dec.decode(buf);return buf.length}};py.setStdout(w);py.setStderr(w);
+   const inp=el.querySelector('.stdin input'),lines=inp?inp.value.split('|').map(s=>s.trim()):[];py.setStdin({stdin:()=>{const v=lines.shift();if(v===undefined)return null;out+=v+'\n';return v}});
+   if(o.files)Object.entries(o.files).forEach(([n,t])=>{const d=n.includes('/')?n.slice(0,n.lastIndexOf('/')):'';if(d)py.FS.mkdirTree(d.startsWith('/')?d:py.FS.cwd()+'/'+d);py.FS.writeFile(n,typeof t==='string'&&t.startsWith('b64:')?Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)):t)});
+   if(o.pkgs&&o.pkgs.includes('matplotlib'))py.runPython("import matplotlib\nmatplotlib.use('Agg')\nimport warnings\nwarnings.filterwarnings('ignore')\nimport matplotlib.pyplot as _p\n_p.close('all')");
+   const g=py.globals.get('dict')();let errName=null;
+   try{await py.runPythonAsync(ta.value,{globals:g});py.runPython('import sys;sys.stdout.flush()')}
+   catch(e){const msg=String(e.message||e).trim().split('\n'),ln=[...String(e.message).matchAll(/File "<exec>", line (\d+)/g)].pop(),last=msg[msg.length-1];const el2=msg.filter(x=>/^\w+(Error|Exception|Interrupt)\b/.test(x)).pop()||last;errName=(el2.match(/^(\w+(Error|Exception|Interrupt))/)||[])[1]||'Error';out+=(ln?`السطر ${ln[1]}\n`:'')+el2;
+    if(o.pkgs&&(errName==='ModuleNotFoundError'||/loading-packages/.test(String(e.message))))throw new Error('pkg')}
+   try{g.destroy()}catch(e){}
+   con.textContent=out||(o.plot?'(رسم بياني)':'(لا يوجد ناتج مطبوع)');const oi=el.querySelector('.pyimg');if(oi)oi.remove();
+   if(o.plot&&!errName){const b64=py.runPython("import sys\n_r=''\nif 'matplotlib.pyplot' in sys.modules:\n    import matplotlib.pyplot as plt, io, base64\n    if plt.get_fignums():\n        _b=io.BytesIO(); plt.savefig(_b,format='png',dpi=80,bbox_inches='tight'); plt.close('all'); _r=base64.b64encode(_b.getvalue()).decode()\n_r");
+    if(b64){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src='data:image/png;base64,'+b64;con.after(im)}}
+   judge(out,errName)}
+  catch(e){con.innerHTML='';say(m,'i',(e&&e.message==='pkg'?'تعذّر تحميل المكتبة الآن.':'تعذّر تجهيز بايثون الآن (الاتصال بطيء أو متقطع).')+' هذا هو الناتج المتوقَّع، وجرّبي الكود لاحقًا في IDLE أو PyCharm:');
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل الفعلي)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم المتوقع';im.src=o.outImg;con.after(im)}done()}
+  finally{b.disabled=false}}};
+
+/* ---------- terminal simulator: steps [regex, output, hint, newPrompt] ---------- */
+const TERM=(o)=>(el,done)=>{let k=0,prompt=o.prompt||'PS C:\\>';
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="term"><div class="tbar"><i></i><i></i><i></i><span>${o.title||'Windows PowerShell (Administrator)'}</span></div><pre class="tout"></pre><div class="tin"><span class="tp"></span><input spellcheck="false" autocomplete="off" aria-label="اكتبي الأمر ثم Enter"></div></div>
+ <div class="row2" style="margin-top:8px"><span class="pill tstep"></span><button class="thint">تلميح</button></div><div class="msg"></div>`;
+ const out=el.querySelector('.tout'),inp=el.querySelector('input'),m=el.querySelector('.msg'),tp=el.querySelector('.tp'),ts=el.querySelector('.tstep');
+ const u=()=>{tp.textContent=prompt+' ';ts.textContent=k<o.steps.length?`الخطوة ${k+1} من ${o.steps.length}: ${o.steps[k][3]||''}`:'اكتملت الأوامر ✓';out.scrollTop=1e6};
+ out.textContent=o.banner||'';u();
+ el.querySelector('.thint').onclick=()=>{if(k>=o.steps.length)return;inp.value=o.steps[k][2];inp.focus();say(m,'i','وضعتُ الأمر في السطر، اقرئيه ثم اضغطي Enter.')};
+ inp.onkeydown=e=>{if(e.key!=='Enter')return;const v=inp.value.trim();inp.value='';if(!v)return;out.textContent+=`${prompt} ${v}\n`;
+  if(k>=o.steps.length){out.textContent+='\n';u();return}const s=o.steps[k];
+  if(s[0].test(v)){out.textContent+=(s[1]?s[1]+'\n':'');if(s[4])prompt=s[4];k++;m.className='msg';u();if(k===o.steps.length){say(m,'g',o.fin||'أحسنتِ!');done()}}
+  else{out.textContent+=(o.err||"The term is not recognized as the name of a cmdlet, or the command is incomplete.")+'\n';say(m,'b','الأمر غير متوقَّع في هذه الخطوة. انظري وصف الخطوة، أو استعيني بالتلميح.');u()}};
+ inp.onfocus=()=>{};el.querySelector('.term').onclick=()=>inp.focus()};
+
+/* synthetic desert scene used by the OpenCV activities */
+const SCENE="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fiP/AMkb8W/9gW8/9EPX551+hnxH/wCSN+Lf+wLef+iHr886zzL4onRl3wyPpn9kb/mcf+3L/wBr19M18zfsjf8AM4/9uX/tevpmu3BfwY/P8zixv8aXy/Iz9d/5FbU/+vSX/wBANeI17drv/Iran/16S/8AoBrxGvneI/4kPQ9fJvgl6hRRTXdI0LyOqKOrMcAV84eyOorOk1ywTG1pJM/3F6fniqMniGY48m3jT13ktn+VOzHZm/TJJoYcedNHHnpvYDNcrJqV/LjddSDH9z5f5VUp8o+U6r+2NO/5+P8Axxv8KP7Y07/n4/8AHG/wrlaKOUfKdV/bGnf8/H/jjf4VZhubefHkzxuSN2AecfSuMoo5Rcp3FFcat3dqoVbqYKBgAOcCl+23n/P3P/38NHKHKdjRXHfbbz/n7n/7+Gj7bef8/c//AH8NHKHKdjVWTUrCLG66jOf7nzfyrkaKOUOU2p/ED78W0KhfWTkn8AeKoSalfy43XUgx/c+X+VVKKdh2CuL+IGia1rcNhFpUDTxxtI0qCVUGfl2khiMn730yfWu0orSnNwkpIU4qSszh/h/4c1LRJr+XVbFYJJFjWJyyOcfNuAKk4H3frgeldxRRRUqOpLmYQioqyCiiioKCiiigAooooAKKKKALUGoXluylJ3KgY2Mcrj0xWpD4hQ4E9uw45KHOT9D/AI1g0UrCsdpYeIxBuFjqk1oXALhZGizj1PAOMn9a011/WmUMutX5UjIIuXwf1rziirU5xVoyaM3Rg3do9DudU1O8sprO81G7uLeZGjlhlmZ0kQjBVlJwQQSCDXPf8Ir4Y/6FzSP/AADj/wAKw1u7tVCrdTBQMABzgUv228/5+5/+/hpOc3vJjVKK2R12kQw+H/O/sGJNL8/b5v2FRB5m3O3dsxnGTjPTJrT/ALd1v/oM6h/4EP8A41599tvP+fuf/v4aZJNNNjzppJMdN7E4pqpUWik/vE6MXq0jvrjxBqQiMV1rd0EkBUrLcthh3GCeetYkmuWCY2tJJn+4vT88VzFFKTlL4ncqNOMdkac+uXkj5h2wqOwAYn6k1Qkmmmx500kmOm9icVHRSsXYKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q==";
+
+/* ===== NLP & digital image lab · part 1: NLP intro, text pipeline, classification ===== */
+const ARTN=(bg,inner)=>`<svg class="art" viewBox="0 0 300 150"><rect width="300" height="150" fill="${bg}"/>${inner}</svg>`;
+/* illustrative restaurant reviews (written for the lab, same format as the course's Kaggle file) */
+const REVS=[['Wow... Loved this place.',1],['Crust is not good.',0],['The food was really good.',1],['Not tasty and the texture was just nasty.',0],['Great service and tasty food.',1],['The food was not fresh.',0],['The bread was fresh and warm.',1],['Service was slow and rude.',0],['Amazing coffee, will come back.',1],['The coffee was not hot.',0],['The staff were friendly and fast.',1],['Not good at all.',0],['Good prices and good portions.',1],['The bread was not fresh.',0],['Tasty dates and fresh juice.',1],['Terrible place, never again.',0],['I loved the desserts.',1],['The rice was not tasty.',0],['Highly recommended for families.',1],['Waited too long for cold food.',0],['The rice was delicious.',1],['The chicken was not good.',0],['Clean place and great view.',1],['Prices are high and portions small.',0],['Fresh salad, good taste.',1],['The salad was not fresh.',0],['The soup was tasty and hot.',1],['Dirty tables and bad smell.',0],['Friendly waiter and quick service.',1],['The soup was not tasty.',0],['Good food, nice place.',1],['Not worth the price.',0],['Everything was fresh.',1],['The staff were not friendly.',0],['Delicious and worth the price.',1],['Bad service, cold food.',0],['The chicken was good.',1],['The juice was not fresh.',0],['Great experience, loved it.',1],['I did not like the desserts.',0]];
+const REVTSV='Review\tLiked\n'+REVS.map(r=>r.join('\t')).join('\n')+'\n';
+const STOPEN="i me my myself we our ours ourselves you you're you've you'll you'd your yours yourself yourselves he him his himself she she's her hers herself it it's its itself they them their theirs themselves what which who whom this that that'll these those am is are was were be been being have has had having do does did doing a an the and but if or because as until while of at by for with about against between into through during before after above below to from up down in out on off over under again further then once here there when where why how all any both each few more most other some such no nor not only own same so than too very s t can will just don don't should should've now d ll m o re ve y ain aren aren't couldn couldn't didn didn't doesn doesn't hadn hadn't hasn hasn't haven haven't isn isn't ma mightn mightn't mustn mustn't needn needn't shan shan't shouldn shouldn't wasn wasn't weren weren't won won't wouldn wouldn't";
+const STOPS=new Set(STOPEN.split(' '));
+/* simplified Porter stemmer (steps 1a, 1b, 1c, 5a) — enough for the lab's words */
+function pstem(w){if(w.length<3)return w;const V=c=>/[aeiou]/.test(c),cons=(s,i)=>!V(s[i])&&!(s[i]==='y'&&i>0&&cons(s,i-1)),m=s=>{let n=0,prev=null;for(let i=0;i<s.length;i++){const c=cons(s,i)?'c':'v';if(prev==='v'&&c==='c')n++;prev=c}return n},hasV=s=>[...s].some((_,i)=>!cons(s,i)),
+ cvc=s=>s.length>=3&&cons(s,s.length-3)&&!cons(s,s.length-2)&&cons(s,s.length-1)&&!/[wxy]$/.test(s);
+ if(w.endsWith('sses'))w=w.slice(0,-2);else if(w.endsWith('ies'))w=w.slice(0,-2);else if(w.endsWith('s')&&!w.endsWith('ss'))w=w.slice(0,-1);
+ let fix=false;if(w.endsWith('eed')){if(m(w.slice(0,-3))>0)w=w.slice(0,-1)}else for(const suf of['ed','ing'])if(w.endsWith(suf)&&hasV(w.slice(0,-suf.length))){w=w.slice(0,-suf.length);fix=true;break}
+ if(fix){if(/(at|bl|iz)$/.test(w))w+='e';else if(/([^aeiouslz])\1$/.test(w))w=w.slice(0,-1);else if(m(w)===1&&cvc(w))w+='e'}
+ if(w.endsWith('y')&&hasV(w.slice(0,-1)))w=w.slice(0,-1)+'i';
+ if(w.endsWith('e')){const st=w.slice(0,-1);if(m(st)>1||(m(st)===1&&!cvc(st)))w=st}return w}
+
+/* word sense disambiguation with a decision list */
+function simWSD(el,done){const S=[['شربنا من عين الماء في الواحة','w'],['دمعت عينها من الفرح','e'],['أرسل العدو عينًا تتجسس على المدينة','s'],['وجدنا عينًا صافية بين الجبال','w'],['أصابت عينه حساسية من الغبار','e']];
+ const M={w:'عين الماء (نبع)',e:'العين الباصرة',s:'الجاسوس'},DL=[['تتجسس','s',5],['دمعت','e',4.6],['الماء','w',4.4],['حساسية','e',4],['أرسل','s',3.5],['صافية','w',3.1],['الجبال','w',2.4]];
+ const got=new Set();let fd=false;
+ el.innerHTML=`<p style="margin-top:0">كلمة «<b>عين</b>» لها أكثر من 30 معنى! كيف تعرف الآلة المقصود؟ من <b>الكلمات المحيطة</b> بها. طريقة <b>لوحة القرارات Decision List</b> ترتب قرائن السياق من الأقوى إلى الأضعف، وتعمل بأول قرينة تجدها:</p>
+ <table class="mini" style="width:100%"><tr><th>الترتيب</th><th>إذا ظهرت الكلمة</th><th>فالمعنى</th><th>قوة القرينة</th></tr>${DL.map((d,i)=>`<tr data-i="${i}"><td>${i+1}</td><td>${d[0]}</td><td>${M[d[1]]}</td><td>${d[2]}</td></tr>`).join('')}</table>
+ <div style="margin-top:8px">${S.map((s,i)=>`<button data-s="${i}" style="margin:3px">${s[0]}</button>`).join('')}</div><div id="wr" class="tag" style="display:block;padding:10px;margin-top:8px">اختاري جملة.</div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ $$('[data-s]',el).forEach(b=>b.onclick=()=>{const s=S[b.dataset.s][0],hit=DL.findIndex(d=>s.includes(d[0]));got.add(b.dataset.s);$$('tr[data-i]',el).forEach(tr=>tr.classList.toggle('hit',+tr.dataset.i===hit));
+  el.querySelector('#wr').innerHTML=`«${s.replace(/(ع[َيْ]?ين[ًاهـه]*|عين\S*)/,'<b style="color:var(--main)">$1</b>')}» ← أول قرينة في اللوحة: «<b>${DL[hit][0]}</b>» ← المعنى: <b>${M[DL[hit][1]]}</b>`;
+  if(got.size===S.length&&!fd){fd=true;say(m,'g','هذا «فهم اللغة من خلال إزالة الغموض»: النص نفسه لا يكفي، والسياق هو المفتاح. والنماذج الحديثة تتعلم هذه القرائن آليًا من ملايين الجمل بدل كتابتها يدويًا.');done()}})}
+
+/* preprocessing pipeline */
+function simPipe(el,done){const EX=['Wow... Loved this place.','Crust is not good.','Not tasty and the texture was just nasty.'];let txt=EX[0],keepNot=false,stemEach=true,fd=false;const seen=new Set();
+ el.innerHTML=`<p style="margin-top:0">قبل الطبخ نغسل الخضار ونقشرها ونقطعها؛ وقبل التعلم <b>ننظف النص</b>. اختاري مراجعة وتابعي ما يحدث لها في كل خطوة من كود الملزمة:</p>
+ <div class="row2">${EX.map((e,i)=>`<button data-e="${i}">${e}</button>`).join('')}</div>
+ <label style="display:block;margin-top:6px"><input type="checkbox" id="pk"> احتفظي بكلمات النفي (not) خارج قائمة كلمات التوقف</label>
+ <label style="display:block"><input type="checkbox" id="pe" checked> طبّقي التجذيع على <b>كل كلمة</b> (بدل الجملة كاملة كما في الملزمة)</label>
+ <ol id="po" style="padding-inline-start:22px;direction:rtl"></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{const s1=txt.replace(/[^a-zA-Z]/g,' '),s2=s1.toLowerCase(),s3=s2.split(/\s+/).filter(Boolean),s4=s3.filter(w=>!STOPS.has(w)||(keepNot&&w==='not')),s5=stemEach?s4.map(pstem).join(' '):(s4.slice(0,-1).join(' ')+(s4.length?' '+pstem(s4[s4.length-1]):'')).trim();
+  const row=(t,c,v)=>`<li style="margin:6px 0"><b>${t}</b> <code dir="ltr">${esc(c)}</code><div dir="ltr" class="console" style="text-align:left;padding:6px 10px;margin-top:3px">${esc(v)}</div></li>`;
+  el.querySelector('#po').innerHTML=row('التنظيف: كل ما ليس حرفًا يصبح مسافة',"re.sub('[^a-zA-Z]', ' ', s)",s1)+row('توحيد الحالة','s.lower()',s2)+row('التجزئة Tokenization','s.split()',JSON.stringify(s3))+row('حذف كلمات التوقف Stopwords',"[w for w in s if w not in stopwords]",JSON.stringify(s4))+row('التجذيع Stemming',stemEach?"' '.join(ps.stem(w) for w in s)":"ps.stem(' '.join(s))",s5);
+  seen.add(txt+keepNot+stemEach);const lost=/not/i.test(txt)&&!keepNot;
+  if(lost)say(m,'b','⚠ انتبهي: كلمة <b>not</b> ضمن قائمة كلمات التوقف في NLTK فحُذفت! فصارت «Crust is not good» ← «crust good»: مراجعة <b>سلبية</b> تبدو <b>إيجابية</b>. فعّلي خيار الاحتفاظ بالنفي.');
+  else if(!stemEach)say(m,'b','لاحظي: ps.stem() على الجملة كاملة يجذّع <b>آخر كلمة فقط</b> (place ← plac) وتبقى loved كما هي. فعّلي خيار التجذيع لكل كلمة.');
+  else say(m,'i','تابعي الخطوات. جرّبي المراجعة الثانية والثالثة، والخيارين.');
+  if(seen.size>=4&&[...seen].some(x=>x.includes('not')&&x.includes('true'))&&!fd){fd=true;say(m,'g','أصبحتِ تعرفين خطوات التجهيز الخمس ومشكلتين حقيقيتين فيها: حذف النفي، والتجذيع على الجملة كاملة. التجهيز الجيد نصف نجاح النموذج!');done()}};
+ $$('[data-e]',el).forEach(b=>b.onclick=()=>{txt=EX[b.dataset.e];draw()});el.querySelector('#pk').onchange=e=>{keepNot=e.target.checked;draw()};el.querySelector('#pe').onchange=e=>{stemEach=e.target.checked;draw()};draw()}
+
+/* bag of words */
+function simBoW(el,done){const D=['good food','food not good','great food great place','not fresh'];let fd=false,clicked=new Set();
+ el.innerHTML=`<p style="margin-top:0">الآلة لا تقرأ الكلمات، بل الأرقام. <b>حقيبة الكلمات Bag of Words</b> (CountVectorizer): نصنع قاموسًا بكل الكلمات، ثم نعدّ كل كلمة في كل جملة. مثل <b>فاتورة مشتريات</b>: لا يهم ترتيب الأصناف، المهم كم قطعة من كل صنف. انقري أي جملة لتري متجهها:</p><div id="bw"></div><div class="msg"></div>`;
+ const voc=[...new Set(D.join(' ').split(' '))].sort(),m=el.querySelector('.msg');
+ el.querySelector('#bw').innerHTML=`<div class="scroll"><table class="mini" style="width:100%" dir="ltr"><tr><th>الجملة</th>${voc.map(v=>`<th>${v}</th>`).join('')}</tr>${D.map((d,i)=>`<tr data-d="${i}" style="cursor:pointer"><td style="text-align:left">${d}</td>${voc.map(v=>`<td>${d.split(' ').filter(w=>w===v).length}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ $$('tr[data-d]',el).forEach(tr=>tr.onclick=()=>{clicked.add(tr.dataset.d);$$('tr[data-d]',el).forEach(x=>x.classList.toggle('hit',x===tr));const d=D[tr.dataset.d];
+  say(m,clicked.size>=3?'g':'i',`المتجه: <code dir="ltr">[${voc.map(v=>d.split(' ').filter(w=>w===v).length).join(', ')}]</code>. ${tr.dataset.d==='2'?'«great» ظهرت مرتين فقيمتها 2.':''} ${clicked.size>=3?'لاحظي: «good food» و«food not good» تختلفان بعمود not فقط! لو حذفنا not لصار متجهاهما متطابقين. وفي كود الملزمة صار القاموس 1994 عمودًا (1994 كلمة مختلفة).':''}`);
+  if(clicked.size>=3&&!fd){fd=true;done()}})}
+
+const N1={id:'intro',title:'مدخل إلى معالجة اللغة الطبيعية',sub:'الفصل الأول: مفهوم NLP وتاريخها، فهم اللغة وتوليدها، تحليل اللغة وإزالة الغموض ولوحة القرارات، التقنيات والتطبيقات والتحديات',color:'#3b5bdb',soft:'light-dark(#e7ecff,#161d3d)',
+ art:ARTN('#e2e8ff',`<rect x="30" y="35" width="130" height="60" rx="16" fill="#3b5bdb"/><path d="M60 95l-10 25 30-25" fill="#3b5bdb"/><text x="95" y="72" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">مرحبًا</text><rect x="170" y="60" width="100" height="50" rx="14" fill="#fcc419"/><text x="220" y="92" text-anchor="middle" font-size="18" font-weight="800" fill="#1b1b2b">Hello</text>`),
+ stages:[
+ {n:'ما معالجة اللغة الطبيعية؟',g:'تعرفين فرعي NLP: الفهم والتوليد، ومراحل تطورها.',b:[
+  ['فهم أم توليد؟',SORT('صنّفي كل مهمة:',[['nlu','فهم اللغة NLU'],['nlg','توليد اللغة NLG']],[['معرفة نية المستخدمة من «أبغى أحجز موعد بكرة»','nlu'],['تحديد هل المراجعة إيجابية أم سلبية','nlu'],['استخراج اسم المدينة والتاريخ من رسالة','nlu'],['كتابة ملخص لتقرير طويل','nlg'],['روبوت محادثة يصوغ ردًّا مهذبًا','nlg'],['تحويل جدول درجات إلى فقرة تقرير','nlg']])],
+  FIX('«تؤدي البرمجة اللغوية العصبية (NLP) دورًا مهمًا في برامج محادثة الذكاء الاصطناعي…»','<b>NLP</b> هنا اختصار <b>Natural Language Processing</b> أي <b>معالجة اللغة الطبيعية</b>. أما «البرمجة اللغوية العصبية» فترجمة Neuro-Linguistic Programming، وهي مجال تدريب في التواصل لا علاقة له بالذكاء الاصطناعي','تكرر الخلط في عدة صفحات من الفصل الأول؛ تصحيحه مبكرًا يحمي المتدربات من البحث في المكان الخطأ.'),
+  ['من الرموز إلى الشبكات',ORDER('رتّبي محطات تاريخ معالجة اللغة الطبيعية:',['آلان تورنغ يقترح «اختبار تورنغ» (1950)','تجربة جورج تاون للترجمة الآلية لأكثر من 60 جملة (1954)','تقرير ALPAC يخيّب الآمال فيقل تمويل الترجمة الآلية (1966)','المعالجة الإحصائية والتعلم الآلي (التسعينيات)','الشبكات العصبية والنماذج اللغوية الكبيرة LLM (العقد الأخير)'])]]},
+ {n:'إزالة الغموض',g:'تحددين معنى الكلمة من سياقها بلوحة القرارات.',b:[
+  ['ما معنى «عين»؟',simWSD,'w'],
+  ['مستويات تحليل اللغة',MATCH('طابقي مستوى التحليل بمثاله:',[['التحليل الصرفي','«المعلمات» ← معلم + ـات (جمع مؤنث)'],['التحليل النحوي','تحديد الفاعل والمفعول في «كتبت الطالبةُ الدرسَ»'],['التحليل الدلالي','فهم أن «عين» هنا تعني نبع الماء'],['التحليل التداولي (السياق)','«الجو حار» قد تعني «افتحي المكيف»']])]]},
+ {n:'التقنيات والتطبيقات والتحديات',g:'تعرفين التقنيات الثلاث وتطبيقاتها وتحدياتها.',b:[
+  ['التقنيات',MATCH('طابقي التقنية بتطبيقها:',[['التعرف على الكلام','تحويل رسالة صوتية في الجوال إلى نص'],['تصنيف النصوص','فرز البريد إلى مزعج ومهم، أو تحليل المشاعر'],['استخلاص النصوص','استخراج التواريخ والأسماء والمبالغ من عقد طويل']])],
+  ['تحديات خاصة بالعربية',MCQS([['«ذهب الولد إلى البنك» قد يعني المصرف أو ضفة النهر. هذا تحدي:',['الغموض','الإملاء','الطول'],0],['كتابة النص العربي غالبًا دون تشكيل يجعل «علم» تُقرأ:',['عِلْم أو عَلَم أو عَلَّمَ… فيزيد الغموض','بطريقة واحدة فقط','لا تؤثر'],0],['لماذا تصعب معالجة اللهجات العامية؟',['تختلف كلماتها وقواعدها بين المناطق وبيانات تدريبها قليلة','لأنها لا تُكتب أبدًا','لأن الحاسوب لا يقرأ العربية'],0]])]]}]};
+
+const N2={id:'textml',title:'تعلم الآلة ومعالجة النصوص',sub:'الفصل الثاني: الأساليب القائمة على القواعد والتعلم الآلي، تجهيز النص (التنظيف، التجزئة، كلمات التوقف، التجذيع)، حقيبة الكلمات، وتدريب مصنف المراجعات',color:'#e8590c',soft:'light-dark(#fff0e4,#3a200c)',
+ art:ARTN('#ffeadb',`<g font-family="monospace" font-weight="800" font-size="14" fill="#e8590c"><text x="20" y="40">"Loved this place!"</text><text x="20" y="80">→ [love, place]</text><text x="20" y="120">→ [0 1 0 1 0]</text></g><text x="240" y="100" font-size="40">😋</text>`),
+ stages:[
+ {n:'تجهيز النص',g:'تتبعين خطوات التنظيف في كود الملزمة، وتكتشفين مشكلتين.',b:[
+  ['من المراجعة إلى الكلمات',simPipe,'w'],
+  ['الجذر أم الأصل؟',MCQS([['التجذيع Stemming يقص نهايات الكلمة بقواعد، فـ «studies» تصبح:',['studi','study','student'],0,'قد لا يكون الناتج كلمة حقيقية.'],['أما الإرجاع إلى الأصل Lemmatization فيعطي «studies» ←',['study','studi','stud'],0,'يستخدم قاموسًا ومعرفة نحوية، فيعيد كلمة حقيقية.'],['في العربية، إرجاع «المعلمات» و«تعليم» و«علماء» إلى «ع ل م» هو:',['استخراج الجذر','حذف كلمات التوقف','التجزئة'],0]])]]},
+ {n:'حقيبة الكلمات',g:'تحوّلين الجمل إلى أرقام يفهمها النموذج.',b:[
+  ['فاتورة الكلمات',simBoW,'w'],
+  ['TF-IDF',MCQ('في تقنية TF-IDF تحصل الكلمة على وزن كبير عندما:',['تتكرر كثيرًا في هذه المراجعة ونادرًا في بقية المراجعات','تظهر في كل المراجعات','تكون طويلة'],0,'مثل كلمة «احتراق» في تقرير صيانة: نادرة عمومًا فإذا ظهرت كانت مهمة. أما «the» فوزنها شبه صفر.')]]},
+ {n:'مصنّف مراجعات المطعم',g:'تشغّلين كود الملزمة كاملًا، ثم تصلحين مشكلتيه وتقارنين.',b:[
+  ['كود الملزمة',RUN({task:'تطبيق الملزمة: تصنيف مراجعات مطعم إلى إيجابية (1) وسلبية (0). استخدمنا 40 مراجعة تدريبية بالصيغة نفسها لملف Kaggle. (تُحمَّل nltk وscikit-learn أول مرة.)',files:{'restaurant_reviews.tsv':REVTSV,'nltk_data/corpora/stopwords/english':STOPEN.split(' ').join('\n')},pkgs:['pandas','nltk','scikit-learn'],rows:24,
+   code:`import re
+import pandas as pd
+from nltk.corpus import stopwords
+from nltk.stem.porter import PorterStemmer
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import confusion_matrix, accuracy_score
+
+data = pd.read_csv('restaurant_reviews.tsv', sep='\\t')
+ps = PorterStemmer()
+corpus = []
+for i in range(len(data)):                       # كما في الملزمة
+    s = re.sub('[^a-zA-Z]', ' ', data['Review'][i])
+    s = s.lower().split()
+    s = [word for word in s if word not in stopwords.words('english')]
+    s = ' '.join(s)
+    s = ps.stem(s)
+    corpus.append(s)
+print(corpus[:4])
+
+cv = CountVectorizer()
+X = cv.fit_transform(corpus).toarray()
+y = data['Liked']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+clf = MultinomialNB().fit(X_train, y_train)
+y_pred = clf.predict(X_test)
+print(confusion_matrix(y_test, y_pred))
+print('accuracy =', round(accuracy_score(y_test, y_pred), 2))`,out:"['wow loved plac', 'crust good', 'food really good', 'tasty texture nasti']\n[[3 6]\n [3 2]]\naccuracy = 0.36"}),'w'],
+  FIX('الحلقة في الملزمة: «s = [word for word in s if word not in stopwords.words(\'english\')] … s = ps.stem(s)»','مشكلتان: (1) قائمة كلمات التوقف في NLTK تضم <b>not</b> وno وnor، فتنقلب «Crust is not good» إلى «crust good». (2) <code dir="ltr">ps.stem(s)</code> على الجملة كاملة يجذّع آخر كلمة فقط؛ والصحيح <code dir="ltr">\' \'.join(ps.stem(w) for w in s)</code>','يظهر أثرهما في نتيجة الملزمة نفسها: corpus فيه «wow loved plac» و«crust good». جرّبي الإصلاح في الخلية التالية وقارني الدقة.'),
+  ['أصلحي وقارني',RUN({task:'الكود نفسه بعد إصلاح المشكلتين. شغّلي وقارني الدقة بالخلية السابقة، ثم جرّبي التنبؤ بمراجعة من عندك:',files:{'restaurant_reviews.tsv':REVTSV,'nltk_data/corpora/stopwords/english':STOPEN.split(' ').join('\n')},pkgs:['pandas','nltk','scikit-learn'],rows:22,
+   code:`import re
+import pandas as pd
+from nltk.corpus import stopwords
+from nltk.stem.porter import PorterStemmer
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import confusion_matrix, accuracy_score
+
+data = pd.read_csv('restaurant_reviews.tsv', sep='\\t')
+ps = PorterStemmer()
+stops = set(stopwords.words('english')) - {'not', 'no', 'nor'}   # نحتفظ بالنفي
+
+def clean(text):
+    words = re.sub('[^a-zA-Z]', ' ', text).lower().split()
+    return ' '.join(ps.stem(w) for w in words if w not in stops)   # تجذيع كل كلمة
+
+corpus = [clean(r) for r in data['Review']]
+print(corpus[:4])
+cv = CountVectorizer(ngram_range=(1, 2))     # كلمات مفردة وأزواج مثل "not good"
+X = cv.fit_transform(corpus).toarray()
+X_train, X_test, y_train, y_test = train_test_split(X, data['Liked'], test_size=0.33, random_state=42)
+clf = MultinomialNB().fit(X_train, y_train)
+print(confusion_matrix(y_test, clf.predict(X_test)))
+print('accuracy =', round(accuracy_score(y_test, clf.predict(X_test)), 2))
+print(clf.predict(cv.transform([clean("The coffee was not good")])))`,out:"['wow love place', 'crust not good', 'food realli good', 'not tasti textur nasti']\n[[8 1]\n [3 2]]\naccuracy = 0.71\n[0]"}),'w'],
+  BACK('Naive Bayes ومصفوفة الالتباس والدقة تعلمتِها في مختبر تعلم الآلة؛ هنا المدخلات نصوص بعد تحويلها إلى أرقام.',C.ml)]}]};
+
+/* ===== NLP & digital image lab · part 2: spaCy, chatbots, pixels ===== */
+const SENTS=[{t:'Apple is looking at buying U.K. startup for $1 billion',src:'مثال توثيق spaCy',tok:[['Apple','PROPN','Apple','nsubj'],['is','AUX','be','aux'],['looking','VERB','look','ROOT'],['at','ADP','at','prep'],['buying','VERB','buy','pcomp'],['U.K.','PROPN','U.K.','compound'],['startup','NOUN','startup','dobj'],['for','ADP','for','prep'],['$','SYM','$','quantmod'],['1','NUM','1','compound'],['billion','NUM','billion','pobj']],ent:[['Apple','ORG','منظمة/شركة'],['U.K.','GPE','دولة/مدينة'],['$1 billion','MONEY','مبلغ مالي']]},
+ {t:'Noura studied robotics at a college in Riyadh in 2024',src:'جملة توضيحية',tok:[['Noura','PROPN','Noura','nsubj'],['studied','VERB','study','ROOT'],['robotics','NOUN','robotic','dobj'],['at','ADP','at','prep'],['a','DET','a','det'],['college','NOUN','college','pobj'],['in','ADP','in','prep'],['Riyadh','PROPN','Riyadh','pobj'],['in','ADP','in','prep'],['2024','NUM','2024','pobj']],ent:[['Noura','PERSON','شخص'],['Riyadh','GPE','دولة/مدينة'],['2024','DATE','تاريخ']]}];
+const POSAR={PROPN:'اسم علم',AUX:'فعل مساعد',VERB:'فعل',ADP:'حرف جر',NOUN:'اسم',SYM:'رمز',NUM:'عدد',DET:'أداة تعريف/تنكير'};
+function simSpacy(el,done){let si=0,fd=false;const seen=new Set();
+ el.innerHTML=`<p style="margin-top:0">spaCy يمرّر الجملة في <b>خط أنابيب pipeline</b>، مثل خط إنتاج في مصنع: محطة تقطّع الكلمات، ومحطة تحدد أقسام الكلام، ومحطة تحلل العلاقات، ومحطة تستخرج الكيانات المسماة. انقري أي كلمة:</p>
+ <div class="row2">${SENTS.map((s,i)=>`<button data-s="${i}">${s.src}</button>`).join('')}</div><div id="sx" dir="ltr" style="margin:10px 0;line-height:2.6"></div><div id="sd" class="tag" style="display:block;padding:10px"></div><div id="se" style="margin-top:8px"></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{const s=SENTS[si];el.querySelector('#sx').innerHTML=s.tok.map((t,i)=>`<span class="chip" data-t="${i}" style="font-family:'JetBrains Mono',monospace">${t[0]}<sub style="opacity:.7;margin-inline-start:4px">${t[1]}</sub></span>`).join(' ');
+  el.querySelector('#se').innerHTML='<b>الكيانات المسماة doc.ents:</b> '+s.ent.map(e=>`<span class="tag" style="margin:2px;display:inline-block"><b dir="ltr">${e[0]}</b> ← ${e[1]} (${e[2]})</span>`).join('');el.querySelector('#sd').innerHTML='انقري كلمة لتري خصائصها.';
+  $$('[data-t]',el).forEach(c=>c.onclick=()=>{const t=s.tok[c.dataset.t];seen.add(si+'-'+c.dataset.t);$$('[data-t]',el).forEach(x=>x.classList.toggle('on',x===c));
+   el.querySelector('#sd').innerHTML=`<div dir="ltr" style="font-family:'JetBrains Mono',monospace">token.text = "${t[0]}" · token.pos_ = ${t[1]} · token.lemma_ = "${t[2]}" · token.dep_ = ${t[3]}</div>قسم الكلام: <b>${POSAR[t[1]]}</b>${t[0]!==t[2]?` · أصل الكلمة: <b>${t[2]}</b>`:''}${t[3]==='ROOT'?' · هذا <b>جذر الجملة</b>: الفعل الذي تتعلق به بقية الكلمات.':''}`;
+   if(seen.size>=5&&!fd){fd=true;say(m,'g','رأيتِ مخرجات خط الأنابيب: <b>التجزئة</b> (كل رقاقة)، و<b>أقسام الكلام</b> POS، و<b>الأصل</b> lemma (studied ← study)، و<b>التبعيات</b> dep، و<b>الكيانات المسماة</b> NER. لاحظي أن «$1 billion» كيان واحد من ثلاث رقائق.');done()}})};
+ $$('[data-s]',el).forEach(b=>b.onclick=()=>{si=+b.dataset.s;draw()});draw()}
+
+/* chatbot: buttons vs keywords */
+function simBot(el,done){const KW=[[['تسجيل','أسجل','حذف','إضافة'],'التسجيل والحذف والإضافة من بوابة الطالبة خلال الأسبوع الأول من الفصل.'],[['اختبار','الاختبارات','جدول'],'جدول الاختبارات النهائية يُنشر في البوابة قبل نهاية الفصل بثلاثة أسابيع.'],[['مكافأة','المكافأة','صرف'],'تُصرف المكافأة في السابع والعشرين من كل شهر ميلادي.'],[['غياب','عذر','غبت'],'ارفعي العذر الطبي خلال 3 أيام من الغياب عبر نموذج الأعذار.']];let log=[],fd=false;const got={hit:0,miss:0};
+ el.innerHTML=`<p style="margin-top:0">مساعدة آلية لشؤون الطالبات تعمل <b>بالكلمات المفتاحية</b>: تبحث في سؤالك عن كلمة تعرفها، وتعيد الرد المرتبط بها. اسأليها، وجرّبي أيضًا سؤالًا بصياغة لا تحتوي كلماتها المفتاحية (مثل: «متى ينزل الراتب الشهري؟»):</p>
+ <div class="console" id="bl" style="direction:rtl;text-align:right;font-family:Tajawal,sans-serif;min-height:140px;max-height:260px;overflow:auto"></div>
+ <div class="row2" style="margin-top:6px"><input id="bi" style="flex:1" placeholder="اكتبي سؤالك…" value="كيف أسجل مقرر جديد؟"><button class="btn" id="bs">أرسلي</button></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),$=s=>el.querySelector(s);
+ const send=()=>{const q=$('#bi').value.trim();if(!q)return;const hit=KW.find(k=>k[0].some(w=>q.includes(w)));log.push(`👩‍🎓 ${q}`);
+  if(hit){got.hit++;const w=hit[0].find(w=>q.includes(w));log.push(`🤖 ${hit[1]}  [الكلمة المفتاحية: «${w}»]`)}else{got.miss++;log.push('🤖 عذرًا، لم أفهم سؤالك. جرّبي كلمات مثل: تسجيل، اختبار، مكافأة، غياب.')}
+  $('#bl').innerHTML=log.map(l=>`<div style="margin:4px 0">${esc(l)}</div>`).join('');$('#bl').scrollTop=1e5;$('#bi').value='';
+  if(got.hit&&got.miss&&!fd){fd=true;say(m,'g','هذا حدّ روبوتات الكلمات المفتاحية: «الراتب» و«المكافأة» معناهما هنا واحد، لكنها لا تعرف المرادفات. روبوتات الذكاء الاصطناعي تستخدم NLU لفهم <b>النية</b>، وNLG لصياغة الرد، والنماذج اللغوية الكبيرة LLM لمحادثة طبيعية.');done()}else if(!fd)say(m,'i',got.hit?'جرّبي الآن سؤالًا بصياغة مختلفة لا تحتوي كلمة مفتاحية.':'جرّبي سؤالًا فيه كلمة مفتاحية.')};
+ $('#bs').onclick=send;$('#bi').onkeydown=e=>{if(e.key==='Enter')send()}}
+
+/* pixels: inspect the scene */
+function withImg(cb){const im=new Image();im.onload=()=>cb(im);im.src='data:image/jpeg;base64,'+SCENE}
+function simPixels(el,done){const W=32,H=20;let gray=false,fd=false;const got=new Set();
+ el.innerHTML=`<p style="margin-top:0">الصورة الرقمية <b>مصفوفة</b> من نقاط صغيرة اسمها <b>بكسلات</b>، مثل لوحة فسيفساء من بلاط ملوّن: كل بلاطة لون واحد. كبّرنا الصورة حتى ظهرت البلاطات. انقري أي بكسل:</p>
+ <canvas id="pc" width="${W*14}" height="${H*14}" style="width:100%;max-width:448px;display:block;margin:auto;image-rendering:pixelated;cursor:crosshair;border-radius:10px"></canvas>
+ <label style="display:block;text-align:center;margin:6px"><input type="checkbox" id="pg"> حوّليها إلى تدرّج رمادي (cv2.COLOR_BGR2GRAY)</label>
+ <div id="pi" class="tag" style="display:block;padding:10px"></div><ol class="xltasks"><li data-t="0">انقري بكسلًا من الشمس واقرئي قيمه</li><li data-t="1">انقري البكسل في الموضع x = 0، y = 0 (أين يقع؟)</li><li data-t="2">فعّلي التدرّج الرمادي وانقري أي بكسل</li></ol><div class="msg"></div>`;
+ const c=el.querySelector('#pc'),ctx=c.getContext('2d'),m=el.querySelector('.msg');let data;
+ withImg(im=>{const t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d');x.drawImage(im,0,0,W,H);data=x.getImageData(0,0,W,H).data;paint()});
+ const px=(x,y)=>{const i=(y*W+x)*4;return [data[i],data[i+1],data[i+2]]},g=([r,gg,b])=>Math.round(.299*r+.587*gg+.114*b);
+ const paint=()=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=px(x,y),v=g(p);ctx.fillStyle=gray?`rgb(${v},${v},${v})`:`rgb(${p})`;ctx.fillRect(x*14,y*14,14,14)}};
+ el.querySelector('#pg').onchange=e=>{gray=e.target.checked;paint()};
+ c.onclick=e=>{if(!data)return;const r=c.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H),p=px(x,y),v=g(p);paint();ctx.strokeStyle='#e03131';ctx.lineWidth=3;ctx.strokeRect(x*14+1,y*14+1,12,12);
+  el.querySelector('#pi').innerHTML=gray?`البكسل (x=${x}, y=${y}) · قيمة رمادية واحدة: <b>${v}</b> (0 = أسود، 255 = أبيض)<br><span dir="ltr" style="font-size:13px">gray = 0.299·R + 0.587·G + 0.114·B = ${v}</span>`:`البكسل (x=${x}, y=${y}) · <span style="display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:middle;background:rgb(${p})"></span> RGB = (${p.join(', ')}) · وفي OpenCV ترتيبه <b>BGR = (${[...p].reverse().join(', ')})</b><br><span dir="ltr" style="font-size:13px">img[${y}, ${x}] → [${[...p].reverse().join(' ')}]   (row = y first!)</span>`;
+  if(!gray&&p[0]>200&&p[1]>170&&p[2]<120)got.add(0);if(x===0&&y===0)got.add(1);if(gray)got.add(2);got.forEach(i=>el.querySelector(`li[data-t="${i}"]`).classList.add('ok'));
+  if(got.size===3&&!fd){fd=true;say(m,'g','لاحظتِ: نقطة الأصل (0،0) في <b>أعلى يسار</b> الصورة، وy يزداد إلى الأسفل. وفي NumPy نكتب الصف أولًا img[y, x]. وOpenCV يخزن الألوان بالترتيب BGR لا RGB.');done()}}}
+
+/* BGR color mixer */
+function simMix(el,done){let c=[0,0,255],fd=false;const seen=new Set();
+ el.innerHTML=`<p style="margin-top:0">كل لون = مزيج من <b>ثلاثة أضواء</b>: أحمر وأخضر وأزرق، شدة كل منها من 0 إلى 255. اخلطي الألوان كما يطلبها OpenCV (B، G، R):</p>
+ <div class="row" style="align-items:center"><div style="flex:1">${['B أزرق','G أخضر','R أحمر'].map((n,i)=>`<label style="display:block">${n}: <b id="mv${i}"></b><input type="range" min="0" max="255" value="${c[i]}" data-i="${i}" style="width:100%;direction:ltr"></label>`).join('')}</div><div id="ms" style="width:140px;height:110px;border-radius:16px;border:3px solid var(--line)"></div></div>
+ <pre class="console" id="mc" dir="ltr" style="text-align:left"></pre><ol class="xltasks"><li data-t="y">اصنعي الأصفر (لون الشمس)</li><li data-t="w">اصنعي الأبيض</li><li data-t="k">اصنعي الأسود</li></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const draw=()=>{c.forEach((v,i)=>el.querySelector('#mv'+i).textContent=v);el.querySelector('#ms').style.background=`rgb(${c[2]},${c[1]},${c[0]})`;el.querySelector('#mc').textContent=`cv2.circle(image, (480, 120), 80, (${c.join(', ')}), -1)   # (B, G, R)`;
+  const [b,g,r]=c;if(r>200&&g>200&&b<80)seen.add('y');if(r>230&&g>230&&b>230)seen.add('w');if(r<25&&g<25&&b<25)seen.add('k');seen.forEach(k=>el.querySelector(`li[data-t="${k}"]`).classList.add('ok'));
+  if(seen.size===3&&!fd){fd=true;say(m,'g','الأحمر + الأخضر = أصفر (خلط ضوء لا ألوان رسم)، وكلها بأقصى شدة = أبيض، وكلها صفر = أسود. وفي مثال الملزمة (0, 0, 255) = <b>أحمر</b> لأن الترتيب BGR!');done()}};
+ $$('input',el).forEach(s=>s.oninput=()=>{c[+s.dataset.i]=+s.value;draw()});draw()}
+
+const N3={id:'spacy',title:'spaCy وروبوتات المحادثة',sub:'الفصل الثالث: خط أنابيب spaCy، التجزئة وأقسام الكلام والأصل والتبعيات والكيانات المسماة، مقارنة NLTK وspaCy، وروبوتات المحادثة',color:'#0c8599',soft:'light-dark(#e3f6f8,#0f2c31)',
+ art:ARTN('#dff5f7',`${['Apple','is','looking'].map((w,i)=>`<rect x="${20+i*90}" y="50" width="80" height="40" rx="10" fill="#0c8599"/><text x="${60+i*90}" y="77" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="800">${w}</text>`).join('')}<text x="60" y="115" text-anchor="middle" font-size="12" font-weight="800" fill="#0c8599">ORG</text>`),
+ stages:[
+ {n:'خط أنابيب spaCy',g:'تستكشفين ما يستخرجه spaCy من كل كلمة.',b:[
+  ['خط الإنتاج',simSpacy,'w'],
+  ['كود الملزمة',T(PRE(`import spacy
+nlp = spacy.load("en_core_web_sm")
+doc = nlp("Apple is looking at buying U.K. startup for $1 billion")
+for token in doc:
+    print(token.text, token.pos_, token.lemma_, token.dep_)
+for ent in doc.ents:
+    print(ent.text, ent.label_)`)+'<p>مكتبة spaCy ونماذجها لا تعمل داخل المتصفح؛ لذلك عرضنا مخرجاتها الحقيقية في المحاكي أعلاه. جرّبي الكود في Colab بعد <code dir="ltr">pip install spacy</code> و<code dir="ltr">python -m spacy download en_core_web_sm</code>.</p>')],
+  FIX('«nlp = spacy.load(“en”)»','الاختصار "en" أُلغي منذ spaCy 3. الصحيح: <code dir="ltr">spacy.load("en_core_web_sm")</code> بعد تنزيل النموذج، كما في بقية أمثلة الفصل','وعلامات التنصيص المنحنية “ ” في النص المنسوخ تسبب SyntaxError؛ يجب أن تكون " عادية.'),
+  ['NLTK أم spaCy؟',SORT('صنّفي حسب المقارنة في الملزمة:',[['n','NLTK'],['s','spaCy']],[['مكتبة تعليمية بخوارزميات متنوعة ومجموعات بيانات كثيرة','n'],['سريعة ومناسبة لبيئات الإنتاج','s'],['تعيد كائنات Doc بخصائص جاهزة','s'],['تعيد غالبًا نصوصًا وقوائم','n'],['يدعم أكثر من 50 لغة بخطوط أنابيب جاهزة','s']])]]},
+ {n:'روبوتات المحادثة',g:'تختبرين روبوتًا بالكلمات المفتاحية وتكتشفين حدوده.',b:[
+  ['مساعدة شؤون الطالبات',simBot,'w'],
+  ['ثلاثة أجيال',MATCH('طابقي نوع الروبوت بوصفه:',[['القائم على القواعد','أزرار وقوائم ثابتة: تنقرين ولا تكتبين'],['القائم على الكلمات المفتاحية','يبحث عن كلمات يعرفها ويعيد ردًّا جاهزًا'],['المعتمد على الذكاء الاصطناعي','يفهم النية بـ NLU ويصوغ الرد بـ NLG، وقد يعتمد على نموذج لغوي كبير LLM']])],
+  SIDE('روبوت المحادثة القائم على القواعد هو نظام خبير صغير بواجهة محادثة؛ قارنيه بمرشد التخصص في مختبر النظم الخبيرة.',C.es)]}]};
+
+const N4={id:'pixels',title:'الصورة الرقمية وOpenCV',sub:'الفصل الرابع: الرؤية الحاسوبية، OpenCV وNumPy، الصورة مصفوفة بكسلات، نظام الإحداثيات، ترتيب BGR، قراءة الصور وحفظها وتحويل الألوان',color:'#f08c00',soft:'light-dark(#fff4e0,#3a2a08)',
+ art:ARTN('#fff0d6',`${[...Array(48)].map((_,i)=>`<rect x="${60+(i%8)*22}" y="${10+Math.floor(i/8)*22}" width="20" height="20" fill="hsl(${30+i*4},80%,${45+(i%5)*6}%)"/>`).join('')}`),
+ stages:[
+ {n:'الرؤية الحاسوبية',g:'تعرفين ما تفعله الرؤية الحاسوبية ومراحلها.',b:[
+  ['مهام الرؤية',MATCH('طابقي المهمة بمثالها:',[['تصنيف الصور','هل في الصورة قطة أم كلب؟'],['اكتشاف الكائنات','رسم مربع حول كل سيارة في صورة الشارع'],['التجزئة الدلالية','تلوين كل بكسل حسب نوعه: طريق، رصيف، شجرة'],['التعرف الضوئي على الحروف OCR','تحويل صورة فاتورة إلى نص قابل للبحث']])],
+  ['من الصورة إلى القرار',ORDER('رتّبي مراحل نظام الرؤية الحاسوبية:',['التقاط الصورة بالكاميرا','المعالجة المسبقة: تحجيم وتحويل للرمادي وإزالة التشويش','استخراج الميزات: حواف وزوايا وألوان','التعرف أو التصنيف','اتخاذ القرار أو الفعل'])]]},
+ {n:'البكسلات والألوان',g:'تقرئين قيم البكسل ونظام الإحداثيات وترتيب BGR.',b:[
+  ['فسيفساء الصورة',simPixels,'w'],
+  ['خلّاط الألوان',simMix,'w'],
+  ['حسابات الصورة',MCQS([['صورة Full HD بحجم 1920×1080 فيها كم بكسلًا؟',['2,073,600 بكسل','3,000 بكسل','1920 بكسلًا'],0],['وإذا كانت ملونة (3 قنوات، بايت لكل قناة) فحجمها دون ضغط تقريبًا:',['6.2 ميغابايت','2 ميغابايت','600 كيلوبايت'],0,'2,073,600 × 3 = 6,220,800 بايت. لذلك نضغط الصور بصيغ مثل JPEG.'],['img.shape لصورة ملونة 200×320 تعطي:',['(200, 320, 3): الصفوف ثم الأعمدة ثم القنوات','(320, 200, 3)','(3, 200, 320)'],0]])]]},
+ {n:'OpenCV حقيقية',g:'تقرئين الصورة وتحولينها وتعرضينها بمكتبة OpenCV داخل المتصفح.',b:[
+  ['اقرئي الصورة',RUN({task:'OpenCV الحقيقية داخل المتصفح! نافذة cv2.imshow لا تعمل في المتصفح ولا في Colab، فنعرض بـ matplotlib بعد تحويل BGR إلى RGB. (تُحمَّل المكتبة أول مرة، قرابة 20 ميغابايت.)',files:{'scene.jpg':'b64:'+SCENE},pkgs:['opencv-python','matplotlib','numpy'],plot:1,rows:18,
+   code:`import cv2
+import matplotlib.pyplot as plt
+
+img = cv2.imread('scene.jpg')              # BGR
+print('shape =', img.shape)                # (rows, cols, channels)
+print('pixel at y=40, x=255 (sun) BGR =', img[40, 255])
+
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+print('gray shape =', gray.shape, ' value =', gray[40, 255])
+cv2.imwrite('scene_gray.png', gray)        # حفظ الصورة
+
+b, g, r = cv2.split(img)
+plt.figure(figsize=(9, 2.6))
+for i, (im, t) in enumerate([(cv2.cvtColor(img, cv2.COLOR_BGR2RGB), 'RGB'), (gray, 'gray'), (r, 'R channel'), (b, 'B channel')]):
+    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray'); plt.title(t); plt.axis('off')`,out:"shape = (200, 320, 3)\npixel at y=40, x=255 (sun) BGR = [ 60 206 254]\ngray shape = (200, 320)  value = 204",outImg:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcwAAABXCAMAAAC+04WAAAABIFBMVEX////9/f33+fv19fTz8u7q6+vm5ubl5eXk5OTj4+PZ5Ons3MHi4uLh4eHg4ODf39/e3t7d3d3c3Nzb29vS2tvX19fM1NfOzs7Jycn3zVDIxr/Dw8PBwcG60Nyzytu/wMvAwMC/wJfMvKi9vb26urq3t7feqmDOr4CxsbHZpFyqxt6iwd6ktsesrKypqammpqaioqKdnZ2cnJyampqRt96EsOCQnKuTk5N0pt5nn+JbmORSk+RYmrrHj0nHjE3FjEfFjEScjnzAh0WMjIyJiYmHh4eDg4N/f358fHx4eHh2dnZ0dHRwcHBieZZCjLtvZ2FnZ2dkZGRhYWFfX19eXl5bW1tWVlZQUFBKSkqEQjdHR0dEREQ+Pj47Ozs0NDQeHh4hrsSBAAAY+0lEQVR42u2dC5uaSBaG8QLqjndDcIKZMY10k0lEbZKQmc1MMqFFbckzaovYXuD//4s9VWgLWF7Sjbs7u355WooqLgMv59SpoqihqLPOOuuss84666yzzjrrrL+XIrE4HUOJWDwei8Aq7a7+D13ZWqIRPbCLUX/qSeGc8YhnPWXRB/ZQ9Ehol0zb9nzeilDSZDGbNCOss5jPlcj/AkwGXVnTcymN6aFdpspTTzqFcw48/Ir2IZidQXh3m5mVKcHO1BwpQhWkCOdQFOskTnyfo7LGNehaudWIS5pSomg5SkUENtyTpGYcJdp5nE60NDkiW5JWi1DpltaMU7E6pyoMRdcEVY7DxopapijrqTAjVp2KWhpOx2WtRWdtSZNjcIGakqYitXJTZamoyCtwaire1GoUpRvhwhSdjNVzVxFM7uDT9FR1JorhlK2lKrGqcmsV6UUFDIkPG2aZkuwiSmatrqJFJKetzeuUcKOYA4p2xi1zEOUcQ7F02KCtWnwYMGUq5h4lPjSUmxTj9JVpm+I0xbDoiLW4NqxUzJm0huNI7K6rTBqhwgQ3u3SUiN2gqL5tZcDNLh39xG6Wdlh4asqTDqrYovSsSbUNqmVFQnezS+caH7QzgmiAqsND2hlQ0VgUfA9tSxS3pDkbiM/i+ige60yeDpOaOQt7RrtOHRaRnMNR0hJdJmMLkYlO0bNadNmkknZanjLR5jJcy5wLsZ4Rmeng/Ao2yzqxGGsLp4XJOhEqCpYJ4QY3nE0dheKs4lQK+SypeTXWd2OeMXZ8shWl1BElWXBKlrZLFLtkuGmRqk7psTOdLYwwLLMVo4cGSt4M0G8BHiB+GSmbcM46slvakmIzgaKXbBvOObNCdrM8Rc+lOjyhFItgAlRbOS3MmF2jJBemYVKxpUrFBnfzaNgw3SvDEeM0TsXXMO0muAWOtlkXZgnBVMfIMYZTZ1LdGUrWFiwVi+ZtBmBSVh9coByxGh6Y4iyOzhmuZVYo6npKK9ZkfKfHWWdiWnfMietMeW72HW4qU5Q0n/RtFZaOGvZJ0nOohBXcNIj3J+YgIk+jlGZS+nzcXcG0GW7GUsKcoXtjcyiFEM3ObXMyFXGQp1nmKJ9xGKpiR5pzs+sAzCZFT6XYvAZouahmmndKqNFsJAVtsWguSqU5rhiloiWOY+MnbzZk2LJDJ+A8kSyXYWgUdOVDb2eiK4vlsMFHWa5IxZMRimZQms5FI1m42EwkloxSsVQEZcJlJ5985XAXuZUpRIocC6eJULFMBNJMOk7BFUeSMfQfFslA/F7iWJqiaervrbIsmIb3vnPDbpQ6628ptj9QvUYQVbrM+a6c9X+i6MlFqLmjsVMrQuiE/fefk4qcXt7TvfvnqUWouluT8WllJrfOKdrL08oWCc2rZOK0Ssb+C2DenVb/NTATzGmV+M/DbJqj04oIc3Fa/b9aZnM8PK1G2290avDa6aQiwkynTquMD+ab/wjMu0GIGm5nkWAuZyEIoM3msxU+vHwoWtZOZJmpVCKF3TUNf5BKppLMQ1kA5m8hCB3kn//87dePv6LFb95jkmA2RiGy7Pf623y3G6S1xTQUzaaz+dQcjqz5DK1stDgRzGQykcwmGSbPlTmWQauZ08JE+rV5dfnj5VXz1wBnAkx5aISkvtasS/WmFsgebMMU5lYImk6t2aRdY/Olagte5VgTa7oumgskN5t8ssAOmQTNyp2hZfWv2XSOSWQT68L0aWB+uPrR1dVHfwEJ5iAklnq9WuFBQr1zCGZ1ZoUjo4peQVKRaEHbkATNSDAzT68Wk6lElil3phAvw7+RmErQTHpHnfnbr6How48bfQAzfTgsGWY/BBlGW6pUqlgVSQcz3RQRYE4nT5c1mRjcui8gyqiQYa3LptXTwEzlsnR5gBo/8wXQnMn5dIY+JczfPl56YF5+9BYRYNaNMGD2OxKgxDQrQLPTPz1M0xpxEZcl/FLJ9sScnBwmk2ANe7lYIJ6L+dISE2nmpJb56kevGt4iAkzJ6IWha6C4VrWieEr62zB5ywxBEzXq6UmLVIebIos/Dcx0IlWfe3snOuwuN/tLKCw/+lj6TZMwwFbqd0OQLlY84iV9U9TbfoL4MHqdxsOyr1uU6ZjjddnkVDBTbA8Mc9PTZAl0fhfMj0+Xr8bEtebmqESYvc7T1dWEysYyK9Wa1t2UEWCG0Os0HN0y3s5zeCvn6XU6EcwkzVsLD8zlvMUwJ4T5UQ7AbHzcD7OrP10dtVr1wqyomzISzHEY/RN63PfGIlLflI1JMLPpJyvF8DMPSuCqZph1YfYEMOsBmLKnjABT7IQAU/fBhLQHZmcbZjmUjoo27WMZkTy9TuXTwMykeK9hIpil9A6YYbD8+DYA8/0BmHo7BGmCzzJFbXNUnQAzlI6Kbtr3MjGmbIqG5dO42UyCHS43r3wW9kKkczvcbAgo3398f+VjefX+/V6YNf0mBGlSxRvN1rVNEQlmKB0V/aoPZs7TVzE4lWVmsjfeYHZulukU2TJ/+vg+DPn9rOQpIcJsa2HoWvBYpqB4StoEmGG0bY2eRlOe+Efsb45qkGDms09WOlesTjwwF0puU5j33d2X4cB8721ovvKVEGAK4cBUZY9lyqqn5GYbJhdO27YvxamHKpPT+5sS1DW0BTOXebqyaaY13cDssUz2oSznhxkOy/fvNjRfvTsIU1PDUb3Koy4gHrH0SiPA9LdtO6sGaQ/aM/p6bZO/Uz1diruDe2AUrdbzlPS5g242m04m4DeTymSh7zyVBE45yErtd8Y5aGk2raUbBM37HDDcEQBtw3y3YvHx0/t3vozjaF5Kgc0JMKvbWBR30e7cfBfNhlgDmoLYCOQTYPrbtnoHRdQ42R8YOIHX9YPt23aDjUM3UIwR2r783mGYqWwhl0HvPEoFTuLzhQyTYLL5Qja1F2Y2ncqxkjFbLOazscImfWUBmO+C+vQRL75NPrmr21uQ9VZ69eqV9DawOQlmRVWC6tzgxcge4GX3RjlKqtKs1+XmVjYB5nbb1hhA/KvrE2fhrhpHtonaLYmvNlTdf8TuYTebzSZTlWoml0smWtNOPlXIJvlqJpk95GYBdoarNTW1Xg5snDsA85M5wBS/Tb8hFt8mxrE0ySLA5LdgdhZTvaUo16Y9uFaulcFyol4rTxABZsfXrrlp633bGett/cZybAR1bNsGyj+kDVO/OtwRAVCCNy05l2Vo1R5kUrl8wzL5RGZvAJTLYX4JJsPmoB+P8RUGAqCtm//+m2V+eoD5zVoZaKgwlVZA6sRe9CB3bA9aLWVoL42tTb5HBJhsoDmkafrUcSxd0yaO3dZ003GmsLK/NdS+0dCeQBwSgY11wjfdsULOq3Q+w+qLucrl0upykE8XW/OFzmXyqdxe5fP5QiFTKDBZNlUo+ooKB2C+AQdrfcMw3wDY8Yc3ocMsK02vrsFZtgZL8LDNO3vQQGD1ZlNRW83HqrX9bQ8biKChB0kbO85cVyfOUmvPHMfU1Hb35tGxdZs9aJnwkVAy3bTsLpdUlkaO1aCfNUOX+NLB9gm0RjJQuxZSgfygZb7x6sOg/+3Du093k28A89MHwzI+vPvwzTDevnmsiDB9mBptyxy0le7cHkOdaWiWDZ+b64OJpTUeTZMA0x9Bd5ZLy9AHtrPsmfA3c+xhp2/ObePRkbXGHqoz0/xgoNXL8mg+qF7bfb63tBqcqPaHUvroZkpgPbcP5qfJdDoZfAPbHAyswciafPs2hHEu5odHw3xDgtlseNVb2vZiapq2bU1ta24vx+MpyurKjUfqMEzDAdmLOfzY8Oc4y6mNsqxwYfrcbEa0lvZ83O9O7clwYZnLRV8fW9A/p2Vzj5TfzT4L3Pq3H76ZgTFMd2Crb0KFyTVkr5qKPlrYfs2GbaUpP1YNAsxA0HXTnzhBzQYd9dExl0qCWcx7xXJSe4L6Weeo63yBRg/Y826jzOUfq+JemG9+eWfgQWjr0WhT69ObX96EDFOuB9ScBGAaUv0JkrdhltRrr1CUNA2wnKuQ69sKRdRoy+sWwnW9V2rpIMxCslTS4fWybePXHzBAy152S/l0zk+okHejnkwqn89lC8fD/MebX7yCtbeGOyjcskx3eHjbzfdv5ma8fbtVFNRRMKWmhYegzpC/xYldMCVJkhXpIOltmMVA0NVqKjP3uUH+1vUGsEkg6GrhjFar4a7sk1I8GM1CCMPeTtDok8liOZvg1C275WOLhRz8S2fYSqFQzH+Hm/3H9t1/i/XBstpu6u1OUG///Nr45ZBIMBETn+rujeqASa5uorRLrbtZWzogAsyCHwWqWDVcjd7MnRlOaBrO9UtuYpAwOFdu7o/HWoXDlsnmMjxf5stlaWYbkCqXeT6dYwPmls2V2FIhyXUtlc2xELIebZnbd/8npF8a9/fNl26SJJQtfb2/v79+DMzt2y8i1TTH0QWcFMmURFGxkG+SxP00t2Hm/UGX3Gg26m6NPbjT3VQd8gIxF1CHXDivIEqw6d6gK38QZq5Ugn5ZEMPDPEoMjmHTmVIp4GYzxVImmeENcBYdLlUsfAfMn8i6vr9vvPxpn5r3WH8Ke7ciwWRddluq6Y6jCeJu1STdjZQGck3cp+2TZhv+WlVuuL5eVgajm5Xbhjx5XVxHKVmSsWsXa2KtJuKt5F2evZEjwCwVvMpmkcmB0nXb0fI4r1iCbgDfVoUcW0wUJQtf6EjMBEp9Kvme2n/sYPDyz/v7t/tg/vzn/Upfpb3QCXNKsHBrSKoOHbsp1HZKkIzlKkCatPZsVyPBlIN1r+T+qsPh9crt1x8q41UC56HHBp4wOPveulrObF9ovFT0CfoNUG9OIaE4Tj2NUrkMhDuFAu7kKZZKhTz85Es5Vp2vLtSSS/lCrrhDQZgvfQKMGM3Lzv1fLsxVvvu3Kn75svbAEmjKqw1IIsKsCUTxY8euV4O5DxtXG+NNuDvXhN2qbcNM1Xc4bnU42K6gxTVclFo/SiJa2enf6+nDMAFYAS1TquOIGRdHsVTIgrmWoKJkYYsMYE1znaXnQtl04XEwH/TX/V/+Iv7iCumijFbqX++9+nPXUUAkmEKVKGHqzERfTq2Ooo6GVEOj1pWpt/Gy7ImV6g4JBJg7GIjtsVH3VNzww3Msy3FlMHARVZbigw8Ab7unsk4ddLNr5bNdZ8lj91li89lCMctysm70e3qLL2ZyaWHka6b1uVIxf5Sb3YHg57/ue9718sXlSsDzRcPPEmj+/D0wS1WeqNrSmfCVzXpVarqNO3jRJYna3PZ+yg6d8RK/Q9VtmIkdrr3WMftADaNCtifwcOvAglgAWq5WUYm30hbQdmTXnjxsmWsDZQfOnMVl+VQJmiGs1EVTMcDoW+OmKTSgc9r3gf2gmjvOMncgKP9133m+Sj9/+fzi6tKrP64u/Prj1fPvgFnkd8I0y5tVsbFpwgPUjuq3BLnb3AWT34bJiDt8u24aNezKa0JVFMpwjxFMaOCB1YCBFkv54oMhFPMcfHK28ebeQ4qESYribImkAjt0LHCqkCyWYCHcDMw7QDlGnzmMB5M+DsBkN8aGxbDDFYgHKrEBmIAKeG1YPMeS7u8VnAk/z5+/ugzoB5jf26urywu822rvdXoHzDxqYW2LazpOl1uv8VLL3+fS5CK+OWniclMiH6hMgJmowYgE7IJR7VvFP2jgrdgfw9B4dw1afnD3wSrhJq+qqSRMcxOF+UqxYJHPcXwV71/Fw1UeHLtQY0huFo4GjwWqGlGIAx0CkFHKly3HQBUlICpmSw0D5kcZj5BhjkfDO9NUaJ+SN0O1DMdgi4USrmRZFkdK0GjxW+YP5eckPQOYrWerlfLV5RZMP8sfkPvliEd6TqozK0GMSGWu5ThtbpXBy9eB/rNW2f8E0eCD63yZ2z5UubwNky4HfLvrAspif6S6q1UeZgQMeLESg2b4gYnp46tlvgTWWvFUBZs04QupQg1aI8gAAQIQwBEOinX4mXOLbQ34curA+znLCOZKUWE4CXxim2Jo+AA+weR0c9QRMtiMwRjhsYBDFqE/KV/0W+bF1YvnCNozTO6Zu4ClfH8v47VnQRe7C+bl1QXaf30clOJevOBIMPmm4PJ7EKbAQsCusm5GDUiRYSIribkwUWUqcAEhMNw2zBhUgZif34TLojFWeVSC/osgpCTCjIFRuok8up2r54d390NHQU8fASY/aHB5ZE4IZbGYzqOamIUIZ+m0MwWIX4vFWheca2DiGwSTwUYJ37snASbUp0aTTaNnooQeiWwGPVQCVAp+mK/BpJ6t9fwFDlkvLjhoebzAWS9eXV7ugEm/gNoy/QDz8vJicyTYET8EV6+Iw0ZadQ9Nvobab1Kt3HOcmpsTdLEemDxEnanYCibQFL3PBS/WUR+cFCNVX6z71KAHBz87qE5kpZEpQjZiyUK/GtEyYznYM41TeRy3uDjXTyGLxZFgTka6yKJ+PFwF83VV7+hqswYtkwY480yBb4GLHY0JMBMJHlrGHJ1MuDBHY41Hka9b6ZaqzRsYiNbVSgGYYFIc++wZywHIB1oQrl6wYFpXl5c7YTKorfnCAxMdySXJIZKvUdbrOGnYiAIQ4FbATUGND3e4T6sxgtYX5FbWQSwBJkyhDDEtH13DhOxGbXU74VjNnWOAYiVEc2X38HCjJjp4qlxtOK5xmGQhX8D+MAgTPCz6OrgWdWEWXeNk8aPhnhn5vkBguf4odDQ2FAFtxctad4BCnMlkbMDbNwV2F5U+5MA8OiTLTOvQKmnRSYZGMMH9jvtKDQVUMGAB2jHInuGj0EoQJm5vBKgBzNeXu+XC/CsIE+FE8hyMDBOFp6j7egVyRQuGVqF3Gy03o0WGiV5DCh6YcIBmDYUg0npHyKIJlgnxAm5xuJUYCnFY6Fypjw0ekwUiJYSTBLMB09OILkzYCjrCCwV2LXgkkKmUiDAncM/Hw76u9QcjuPeoRgR8IzRIBX3RAITuBnfmiACTTnbhQlU6hWHCp6Em/OsrqKtJvYX9UNZo5P8o9IKM7DVgujwI889tmNvaAdN9Wei1wJa6cBYt/KoRvVd0f7dhwsgr2wfzejWO73rvgC5Sk68AEBTzlsWtjnUXTYngZuWBCxPXmQV/n856ZzJM/Imuq4cvdkfmAmCO1jkQxJIsM9nBMFd15npfFPeON8HS8TBfg37HgsR3wXzYEfbcDTNoeerSmcMbe2013PFGRW+GNwa6GyZ+AK5hz/X3YerRMFnF7OLKcxVQcwhW4QDMlW2jFPtQXbM7YQY/vx6NMUxzsh7MMTER0dFBmHiBmqPrPSfWMTB/hx5XQPH5y0qfEZYjYWKQDzt+ORZmq9WGITjweUBv9SXOba+rayoyuAMwkSmqN3q3d7vas3d7PEx9fIMaGOse4QpEQu6bjcIey8THQlEtdDatmplVgT4W5tC0HRu9gX+Y6gsGdrg8R3tgjtcgPTv6Z5Iiwnz9GqrMrwDis08eoG4021vDZLwW6d/p6zEwMQ61DzCBx+1aKOkCxTxbHKq1cJ1ZRbPHYpiuRQLInndPwmwj2zBxnx3fG2vBnmJ+BXQNMxqTUZ0ZWUWzqAD19fHuN77rb31JnQbbMAGXObbgeZwHZ3JDQF2cpkpDw4TBMOPQRslgmFBPuiC9Wh6ACTwAAYYZEBjamufFD0hgmV/d1Jrk5y0dAROTbHd7MIx10rv1qoeIQv8z5tkSUIzCDhbzqZRHASWM/UAkO16Mx8FEHXbIt0LvLzQzq74Oe7QC3wq6PEtZ3NwT2zc3fBylIG4toB0r7oQ1HpjCYZhrw5qTYIK1zWBSIdQPpAvwQZTQh7BdR5Yv9pBrhj235/LbC3NtWQjm5y+fCfrisc/XnroUkfzy5fthgmlhFwleFR7YQe+WICjDPNFoHDy0qrVKwodGYJHbOxyCWUAtRR6BkAfDZmXH25cyboo+RK3oSYJQ2N2T8KbmEEywyZVlQZW5mM3JUy1OYWSQ+8X+yFynhlC/Tolb74Lphju4nvv85SuIyBLXor///oeH4ypO+kwWEaaqPMShiGTfNa3BxOzf7lD/ttsBoDgmwkBV5Fy720a5E+ZDTx1+H8Lj3tVKpdZsirtgQg2KugRQt2oWt9ZXe6L9joW5nosENTCtqTsN5hym9fHOhxm0zyma9QsHrcjr4mhnumOWTT/Mqy+/r/V5Y1lfvvxBNLN1Mfz98cdmR++ux8DcTB3T89Z1aGW3cA3aW08PgyrJHSTJMOmKpzv1waVuprfYwbNa9fbD8qse9mMtU9hMpekDBqvzfTOhoh1WI13Rymzn1gGYX4msvuxj6dqnG+l+/rx3OzLMunH7aPWP2YgAkxGqu5kdIxzzVj2V5BEwSZPcguXNZvtZuua7Mt7Ag/C9MB+s7xgd4hk2zNvHw3yEXG5rekJ1jxkTLfNRMxZPj9/0SJhh6e8N8zsUHszZGeYZ5hnmGeYZ5hnmGeapYZ5ap5yjfZcIc7QzNeG0IvXN1v69/2ecH65OrfjBj23DF+Fj2zh7ahEulNW104o0K8ZZZ5111llnnXXWWWf9rfQv1FEJB/BgcWkAAAAASUVORK5CYII="}),'w'],
+  FIX("«Img = cv2.imread('bird.jpg',0)  Cv2.imshow('image',img)  Cv2.waitKey(0)»","<code dir=\"ltr\">img = cv2.imread('bird.jpg', 0)<br>cv2.imshow('image', img)<br>cv2.waitKey(0)</code>",'بايثون تميّز الحروف الكبيرة والصغيرة: Img وimg متغيران مختلفان، وCv2 غير معرّفة (NameError). يتكرر هذا في عدة أمثلة من الفصلين الرابع والخامس.'),
+  BACK('NumPy ومصفوفاتها وshape تعلمتِها في مختبر علم البيانات؛ الصورة في OpenCV مصفوفة NumPy عادية.',C.ds)]}]};
+
+/* ===== NLP & digital image lab · part 3: drawing, transforms, filters ===== */
+
+/* mini cv2 drawing interpreter on a 512×512 black image */
+const DRAW0=`cv2.line(image, (0, 0), (511, 511), (0, 0, 255), 5)
+cv2.rectangle(image, (100, 100), (250, 250), (0, 255, 0), 3)
+cv2.circle(image, (480, 120), 80, (0, 0, 255), 2)
+cv2.ellipse(image, (300, 400), (100, 50), 0, 0, 180, (255, 0, 0), 5)
+cv2.putText(image, 'OpenCV', (10, 480), cv2.FONT_HERSHEY_SIMPLEX, 2, (255, 255, 255), 4)`;
+function cvDraw(ctx,code){ctx.fillStyle='#000';ctx.fillRect(0,0,512,512);const out=[];let n=0;
+ const col=s=>{const t=s.match(/\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/);if(t)return `rgb(${+t[3]},${+t[2]},${+t[1]})`;const v=+s;return `rgb(0,0,${v})`.replace(`rgb(0,0,${v})`,`rgb(0,0,${v})`)},
+  P=s=>s.match(/-?\d+(\.\d+)?/g).map(Number);
+ code.split('\n').forEach((ln,i)=>{const l=ln.trim();if(!l||l.startsWith('#'))return;let m;
+  try{
+   if((m=l.match(/^cv2\.line\(\s*image\s*,\s*(\([^)]*\))\s*,\s*(\([^)]*\))\s*,\s*(\([^)]*\)|\d+)\s*,\s*(\d+)\s*\)$/))){const [x1,y1]=P(m[1]),[x2,y2]=P(m[2]);ctx.strokeStyle=col(m[3]);ctx.lineWidth=+m[4];ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();n++}
+   else if((m=l.match(/^cv2\.rectangle\(\s*image\s*,\s*(\([^)]*\))\s*,\s*(\([^)]*\))\s*,\s*(\([^)]*\)|\d+)\s*,\s*(-?\d+)\s*\)$/))){const [x1,y1]=P(m[1]),[x2,y2]=P(m[2]),t=+m[4];if(t<0){ctx.fillStyle=col(m[3]);ctx.fillRect(x1,y1,x2-x1,y2-y1)}else{ctx.strokeStyle=col(m[3]);ctx.lineWidth=t;ctx.strokeRect(x1,y1,x2-x1,y2-y1)}n++}
+   else if((m=l.match(/^cv2\.circle\(\s*image\s*,\s*(\([^)]*\))\s*,\s*(\d+)\s*,\s*(\([^)]*\)|\d+)\s*,\s*(-?\d+)\s*\)$/))){const [x,y]=P(m[1]),t=+m[4];ctx.beginPath();ctx.arc(x,y,+m[2],0,7);if(t<0){ctx.fillStyle=col(m[3]);ctx.fill()}else{ctx.strokeStyle=col(m[3]);ctx.lineWidth=Math.max(1,t);ctx.stroke()}n++}
+   else if((m=l.match(/^cv2\.ellipse\(\s*image\s*,\s*(\([^)]*\))\s*,\s*(\([^)]*\))\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(\([^)]*\)|\d+)\s*,\s*(-?\d+)\s*\)$/))){const [x,y]=P(m[1]),[a,b]=P(m[2]),t=+m[7];ctx.beginPath();ctx.ellipse(x,y,a,b,+m[3]*Math.PI/180,+m[4]*Math.PI/180,+m[5]*Math.PI/180);if(t<0){ctx.fillStyle=col(m[6]);ctx.fill()}else{ctx.strokeStyle=col(m[6]);ctx.lineWidth=t;ctx.stroke()}n++}
+   else if((m=l.match(/^cv2\.putText\(\s*image\s*,\s*'([^']*)'\s*,\s*(\([^)]*\))\s*,\s*[\w.]+\s*,\s*([\d.]+)\s*,\s*(\([^)]*\)|\d+)\s*,\s*(\d+)\s*\)$/))){const [x,y]=P(m[2]);ctx.fillStyle=col(m[4]);ctx.font=`bold ${Math.round(+m[3]*30)}px sans-serif`;ctx.fillText(m[1],x,y);n++}
+   else out.push(`السطر ${i+1}: لم أفهم «${l.slice(0,40)}». راجعي الأقواس والفواصل وعدد المعاملات.`)}catch(e){out.push(`السطر ${i+1}: ${e.message}`)}});return {n,err:out}}
+function simDraw(el,done){let fd=false;
+ el.innerHTML=`<p style="margin-top:0">لوحة سوداء 512×512 نصنعها بالأمر <code dir="ltr">np.zeros((512, 512, 3), np.uint8)</code>، ونرسم عليها بأوامر الملزمة. عدّلي الأرقام وراقبي النتيجة فورًا. تذكّري: الألوان <b>(B, G, R)</b>، و<b>-1</b> في السُمك تعني تعبئة الشكل:</p>
+ <div class="mgrid" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px"><textarea class="pyed" id="dc" rows="9" spellcheck="false">${DRAW0}</textarea><canvas id="dv" width="512" height="512" style="width:100%;max-width:340px;border-radius:12px;display:block;margin:auto"></canvas></div>
+ <ol class="xltasks"><li data-t="0">غيّري لون المستطيل إلى الأزرق</li><li data-t="1">املئي الدائرة باللون الأصفر (سمك -1)</li><li data-t="2">أضيفي شكلًا سادسًا من عندك (مثلًا شمسًا أو علمًا)</li></ol><div class="msg"></div>`;
+ const ta=el.querySelector('#dc'),ctx=el.querySelector('#dv').getContext('2d'),m=el.querySelector('.msg'),got=new Set();
+ const run=()=>{const r=cvDraw(ctx,ta.value),v=ta.value.replace(/\s+/g,'');
+  if(/rectangle\(image,\(100,100\),\(250,250\),\(255,0,0\)/.test(v))got.add(0);if(/circle\(image,\([^)]*\),\d+,\(0,2\d\d,2\d\d\),-1\)/.test(v))got.add(1);if(r.n>=6)got.add(2);got.forEach(i=>el.querySelector(`li[data-t="${i}"]`).classList.add('ok'));
+  if(r.err.length)say(m,'b',r.err.join('<br>'));else if(got.size===3&&!fd){fd=true;say(m,'g','أتقنتِ أدوات الرسم! لاحظي أن الأحمر في OpenCV يُكتب (0, 0, 255) والأصفر (0, 255, 255). هذه الأدوات نفسها ترسم مربعات حول الوجوه والسيارات في أنظمة الرؤية.');done()}else m.className='msg'};
+ ta.oninput=run;run()}
+
+/* geometric transforms on the scene */
+function simGeo(el,done){let mode='rotate',a=30,s=1,tx=40,ty=20,fl=1,fd=false;const seen=new Set();
+ el.innerHTML=`${EX('ضعي صورة مطبوعة على الطاولة: تقدرين <b>تكبّرينها</b>، أو <b>تحرّكينها</b> لليمين، أو <b>تديرينها</b>، أو <b>تقلبينها</b> مثل المرآة. الألوان لا تتغير، فقط المكان.')}${NM('هذه <b>التحويلات الهندسية</b>. وفي OpenCV نكتب كل تحويل بجدول أرقام صغير (2×3) اسمه <b>مصفوفة التحويل M</b>.')}${HOW('اختاري نوع التحويل من الأزرار.','حرّكي المؤشرات وراقبي الصورة ومصفوفة M تتغيران معًا.')}
+ <div class="row2">${[['scale','التحجيم'],['translate','النقل (الإزاحة)'],['rotate','التدوير'],['flip','الانعكاس']].map(([k,t])=>`<button class="chip ${k===mode?'on':''}" data-m="${k}">${t}</button>`).join('')}</div>
+ <div id="gc" style="margin:8px 0"></div><div class="row" style="align-items:start"><canvas id="gv" width="320" height="200" style="width:100%;max-width:420px;border-radius:12px;background:#000"></canvas><pre class="console" id="gm" dir="ltr" style="text-align:left;flex:1;min-width:220px"></pre></div><div class="msg"></div>`;
+ const $=s2=>el.querySelector(s2),ctx=$('#gv').getContext('2d'),m=$('.msg');let img;withImg(i=>{img=i;draw()});
+ const ctl=()=>{const R=(id,l,min,max,st,v)=>`<label style="display:block">${l}: <b id="${id}v">${v}</b><input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}" style="width:100%;direction:ltr"></label>`;
+  $('#gc').innerHTML=mode==='scale'?R('gs','معامل التكبير',0.3,2,0.1,s):mode==='translate'?R('gx','الإزاحة tx',-150,150,5,tx)+R('gy','الإزاحة ty',-100,100,5,ty):mode==='rotate'?R('ga','الزاوية (عكس عقارب الساعة)',-180,180,15,a):`<label>نوع الانعكاس: <select id="gf"><option value="1" ${fl==1?'selected':''}>أفقي flipCode = 1</option><option value="0" ${fl==0?'selected':''}>رأسي flipCode = 0</option><option value="-1" ${fl==-1?'selected':''}>كلاهما flipCode = -1</option></select></label>`;
+  $$('#gc input,#gc select',el).forEach(i=>i.oninput=i.onchange=()=>{const v=+i.value;({gs:()=>s=v,gx:()=>tx=v,gy:()=>ty=v,ga:()=>a=v,gf:()=>fl=v})[i.id]();if($('#'+i.id+'v'))$('#'+i.id+'v').textContent=v;draw()})};
+ const draw=()=>{if(!img)return;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,320,200);let M;
+  if(mode==='scale'){M=[[s,0,0],[0,s,0]]}else if(mode==='translate'){M=[[1,0,tx],[0,1,ty]]}else if(mode==='rotate'){const r=a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),cx=160,cy=100;M=[[c,sn,(1-c)*cx-sn*cy],[-sn,c,sn*cx+(1-c)*cy]]}else{M=fl==1?[[-1,0,319],[0,1,0]]:fl==0?[[1,0,0],[0,-1,199]]:[[-1,0,319],[0,-1,199]]}
+  ctx.setTransform(M[0][0],M[1][0],M[0][1],M[1][1],M[0][2],M[1][2]);ctx.drawImage(img,0,0);ctx.setTransform(1,0,0,1,0,0);
+  const f=v=>(Math.abs(v)<1e-9?0:v).toFixed(2).padStart(7);
+  $('#gm').textContent=`M =\n[[${f(M[0][0])} ${f(M[0][1])} ${f(M[0][2])}]\n [${f(M[1][0])} ${f(M[1][1])} ${f(M[1][2])}]]\n\n`+({scale:`res = cv2.resize(img, None, fx=${s}, fy=${s})`,translate:`M = np.float32([[1, 0, ${tx}], [0, 1, ${ty}]])\ndst = cv2.warpAffine(img, M, (cols, rows))`,rotate:`M = cv2.getRotationMatrix2D((160, 100), ${a}, 1)\ndst = cv2.warpAffine(img, M, (cols, rows))`,flip:`dst = cv2.flip(img, ${fl})`})[mode];
+  seen.add(mode);if(seen.size===4&&!fd){fd=true;say(m,'g','جرّبتِ التحويلات الأربعة. لاحظي في التدوير أن OpenCV يدور <b>عكس عقارب الساعة</b> للزاوية الموجبة، لأن محور y يتجه للأسفل. والعمود الثالث في M هو مقدار الإزاحة.');done()}else if(!fd)say(m,'i','جرّبي التحويلات الأربعة كلها.')};
+ $$('[data-m]',el).forEach(b=>b.onclick=()=>{mode=b.dataset.m;$$('[data-m]',el).forEach(x=>x.classList.toggle('on',x===b));ctl();draw()});ctl()}
+
+/* convolution filters */
+function simFilter(el,done){const K={'الأصلية':[[0,0,0],[0,1,0],[0,0,0]],'تنعيم Blur (متوسط)':[[1,1,1],[1,1,1],[1,1,1]].map(r=>r.map(v=>v/9)),'شحذ Sharpen':[[0,-1,0],[-1,5,-1],[0,-1,0]],'لابلاس Laplacian (حواف)':[[0,1,0],[1,-4,1],[0,1,0]]};let cur='تنعيم Blur (متوسط)',noise=true,fd=false;const seen=new Set();
+ el.innerHTML=`<p style="margin-top:0">الترشيح (الالتفاف Convolution) يستبدل كل بكسل بـ<b>مزيج من جيرانه</b> حسب «نواة» 3×3. التنعيم مثل أن تأخذي <b>متوسط آراء جيرانك التسعة</b> فتختفي الآراء الشاذة (التشويش). ومرشح لابلاس يقارن البكسل بجيرانه، فيبرز المكان الذي يتغير فيه اللون فجأة: <b>الحواف</b>.</p>
+ <div class="row2">${Object.keys(K).map(k=>`<button class="chip ${k===cur?'on':''}" data-k="${k}">${k}</button>`).join('')}</div><label style="display:block;margin:6px 0"><input type="checkbox" id="fn" checked> أضيفي تشويشًا (نقاط ملح وفلفل)</label>
+ <div class="row" style="align-items:start"><canvas id="fv" width="320" height="200" style="width:100%;max-width:420px;border-radius:12px"></canvas><div><b>النواة Kernel</b><table class="mini" id="fk" dir="ltr"></table></div></div><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),ctx=$('#fv').getContext('2d'),m=$('.msg');let G=null,GN=null;
+ withImg(im=>{const c=document.createElement('canvas');c.width=320;c.height=200;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,320,200).data;G=new Float32Array(64000);for(let i=0;i<64000;i++)G[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  GN=Float32Array.from(G);let s=7;for(let i=0;i<2200;i++){s=(s*16807)%2147483647;const p=s%64000;GN[p]=(s>>4)%2?255:0}draw()});
+ const draw=()=>{if(!G)return;const k=K[cur],src=noise?GN:G,o=ctx.createImageData(320,200),lap=cur.includes('Laplacian');
+  for(let y=0;y<200;y++)for(let x=0;x<320;x++){let v=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const yy=Math.min(199,Math.max(0,y+j)),xx=Math.min(319,Math.max(0,x+i));v+=k[j+1][i+1]*src[yy*320+xx]}
+   if(lap)v=Math.min(255,Math.abs(v)*3);v=Math.max(0,Math.min(255,v));const p=(y*320+x)*4;o.data[p]=o.data[p+1]=o.data[p+2]=v;o.data[p+3]=255}
+  ctx.putImageData(o,0,0);$('#fk').innerHTML=k.map(r=>`<tr>${r.map(v=>`<td>${Number.isInteger(v)?v:'1/9'}</td>`).join('')}</tr>`).join('');
+  seen.add(cur+(noise?'n':''));
+  if(seen.has('تنعيم Blur (متوسط)n')&&seen.has('لابلاس Laplacian (حواف)')&&!fd){fd=true;say(m,'g','التنعيم أخفى نقاط التشويش لكنه جعل الصورة ضبابية قليلًا، ولابلاس أبرز حدود البيت والنخلة والكثبان. ولابلاس حساس جدًا للتشويش، لذلك نطبق التنعيم قبله عادةً.');done()}
+  else if(!fd)say(m,'i','جرّبي التنعيم مع التشويش، ثم لابلاس بدون تشويش.')};
+ $$('[data-k]',el).forEach(b=>b.onclick=()=>{cur=b.dataset.k;$$('[data-k]',el).forEach(x=>x.classList.toggle('on',x===b));draw()});$('#fn').onchange=e=>{noise=e.target.checked;draw()}}
+
+/* morphological gradient on a binary shape */
+function simMorph(el,done){const N=24,A=[...Array(N*N)].map((_,i)=>{const x=i%N,y=Math.floor(i/N);return (x>=6&&x<=17&&y>=11&&y<=20)||(y>=4&&y<11&&Math.abs(x-11.5)<=y-3)?1:0});let fd=false;const seen=new Set();
+ const op=(S,f)=>S.map((_,i)=>{const x=i%N,y=Math.floor(i/N),nb=[];for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const xx=x+k,yy=y+j;nb.push(xx<0||yy<0||xx>=N||yy>=N?0:S[yy*N+xx])}return f(nb)});
+ const R={'الأصلية':()=>A,'التمدد Dilation':()=>op(A,nb=>Math.max(...nb)),'التآكل Erosion':()=>op(A,nb=>Math.min(...nb)),'التدرج الشكلي = تمدد − تآكل':()=>{const d=op(A,nb=>Math.max(...nb)),e=op(A,nb=>Math.min(...nb));return d.map((v,i)=>v-e[i])}};
+ const EX={'الأصلية':'صورة ثنائية: البيت أبيض (1) والخلفية سوداء (0).','التمدد Dilation':'كل بكسل يصير أبيض إذا كان <b>أي</b> جار له أبيض: الشكل ينتفخ.','التآكل Erosion':'كل بكسل يبقى أبيض فقط إذا كان <b>كل</b> جيرانه بيضًا: الشكل ينكمش.','التدرج الشكلي = تمدد − تآكل':'الفرق بين المنتفخ والمنكمش = <b>إطار الشكل</b> فقط. هذه حواف البيت!'};
+ el.innerHTML=`<p style="margin-top:0">العمليات الشكلية Morphology تعمل على الصور الثنائية (أبيض وأسود). اختاري العملية:</p><div class="row2">${Object.keys(R).map(k=>`<button class="chip" data-r="${k}">${k}</button>`).join('')}</div><div id="mg" style="max-width:300px;margin:8px auto"></div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');$$('[data-r]',el).forEach(b=>b.onclick=()=>{const S=R[b.dataset.r]();seen.add(b.dataset.r);$$('[data-r]',el).forEach(x=>x.classList.toggle('on',x===b));
+  el.querySelector('#mg').innerHTML=`<svg viewBox="0 0 ${N} ${N}" style="width:100%;background:#111;border-radius:10px">${S.map((v,i)=>v?`<rect x="${i%N+.05}" y="${Math.floor(i/N)+.05}" width=".9" height=".9" fill="${b.dataset.r.startsWith('التدرج')?'#fcc419':'#fff'}"/>`:'').join('')}</svg>`;
+  say(m,seen.size===4?'g':'i',EX[b.dataset.r]+(seen.size===4?' في OpenCV: cv2.morphologyEx(img, cv2.MORPH_GRADIENT, kernel).':''));if(seen.size===4&&!fd){fd=true;done()}});el.querySelector('[data-r]').click()}
+
+const N5={id:'draw',title:'الرسم بـ OpenCV',sub:'الفصل الخامس: رسم الخطوط والمستطيلات والدوائر والأشكال البيضاوية وكتابة النصوص، والتفاعل بالفأرة',color:'#c2255c',soft:'light-dark(#fde8ef,#3a1424)',
+ art:ARTN('#1b1b2b',`<line x1="20" y1="20" x2="120" y2="130" stroke="#ff4d4d" stroke-width="5"/><rect x="140" y="30" width="60" height="60" fill="none" stroke="#51cf66" stroke-width="4"/><circle cx="250" cy="70" r="30" fill="none" stroke="#ff4d4d" stroke-width="3"/><text x="140" y="130" fill="#fff" font-weight="900" font-size="20">OpenCV</text>`),
+ stages:[
+ {n:'لوحة الرسم',g:'تكتبين أوامر الرسم وترين نتيجتها فورًا.',b:[
+  ['أوامر الملزمة',simDraw,'w'],
+  ['معاملات الأوامر',MATCH('ماذا تعني الأرقام في cv2.circle(image, (480, 120), 80, (0, 0, 255), -1)؟',[['(480, 120)','المركز: x = 480 أفقيًا، y = 120 من الأعلى'],['80','نصف القطر بالبكسل'],['(0, 0, 255)','اللون بترتيب BGR = أحمر'],['-1','السُمك: القيمة السالبة تعني تعبئة الشكل']])]]},
+ {n:'رسم حقيقي بـ OpenCV',g:'تشغّلين أوامر الرسم بمكتبة OpenCV الحقيقية.',b:[
+  ['ارسمي بالمكتبة',RUN({task:'أوامر الملزمة على مكتبة OpenCV الحقيقية. أضيفي شكلًا وأعيدي التشغيل:',pkgs:['opencv-python','matplotlib','numpy'],plot:1,rows:14,code:`import numpy as np
+import cv2
+import matplotlib.pyplot as plt
+
+image = np.zeros((512, 512, 3), np.uint8)
+cv2.line(image, (0, 0), (511, 511), (0, 0, 255), 5)
+cv2.rectangle(image, (100, 100), (250, 250), (0, 255, 0), 3)
+cv2.circle(image, (480, 120), 80, (0, 0, 255), 2)
+cv2.ellipse(image, (300, 400), (100, 50), 0, 0, 180, 255, 5)
+font = cv2.FONT_HERSHEY_SIMPLEX
+cv2.putText(image, 'OpenCV', (10, 480), font, 2, (255, 255, 255), 4)
+
+plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB)); plt.axis('off')
+print(image.shape, image[100, 100])`,out:"(512, 512, 3) [  0 255   0]",outImg:"data:image/png;base64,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"}),'w'],
+  ['التفاعل بالفأرة',MCQ('في مثال الملزمة: cv2.setMouseCallback(\'image\', draw_circle) ثم داخل الدالة: if event == cv2.EVENT_LBUTTONDBLCLK: cv2.circle(...). ماذا يحدث؟',['كل نقرة مزدوجة بالزر الأيسر ترسم دائرة في مكان النقر (x, y)','ترسم دائرة كل ثانية','تحذف الصورة'],0,'وفي الملزمة كُتبت EVENT_LBUTTONBLCLK ناقصة الحرف D؛ اسم الثابت الصحيح EVENT_LBUTTONDBLCLK.')]]}]};
+
+const N6={id:'process',title:'معالجة الصور',sub:'الفصل السادس: التحولات الهندسية (التحجيم والنقل والتدوير والتحويل)، ترشيح الصور، وعملية التدرج الشكلي',color:'#2b8a3e',soft:'light-dark(#e6f6ea,#12301b)',
+ art:ARTN('#e3f6e7',`<rect x="40" y="40" width="70" height="70" fill="#2b8a3e" transform="rotate(-20 75 75)"/><path d="M130 75h40" stroke="#2b8a3e" stroke-width="5"/><rect x="190" y="40" width="70" height="70" fill="none" stroke="#2b8a3e" stroke-width="6"/>`),
+ stages:[
+ {n:'التحولات الهندسية',g:'تحجّمين الصورة وتنقلينها وتدورينها وتعكسينها، وتقرئين مصفوفة التحويل.',b:[
+  ['حرّكي الصورة',simGeo,'w'],
+  FIX('«cv2.warpPerspective يملك مصفوفة تحويل حجمها 2x3 · cv2.warpAffine يملك مصفوفة تحويل بحجم 3x3»','العكس: <b>warpAffine</b> يأخذ مصفوفة <b>2×3</b> (تحجيم ونقل وتدوير وقص، والخطوط المتوازية تبقى متوازية)، و<b>warpPerspective</b> يأخذ مصفوفة <b>3×3</b> (منظور، مثل تصحيح صورة ورقة مصوّرة بزاوية)','وفي الصفحة نفسها كُتب cv2.resized وcv2.wrapAffine، والصحيح cv2.resize وcv2.warpAffine.')]},
+ {n:'الترشيح',g:'تطبقين نوى التنعيم والشحذ ولابلاس وترين أثرها.',b:[
+  ['متوسط آراء الجيران',simFilter,'w'],
+  ['أي مرشح؟',MATCH('طابقي المرشح باستخدامه كما في الملزمة:',[['Blur / Gaussian','إزالة التشويش وتنعيم الصورة'],['Laplacian','اكتشاف الحواف وإبراز التفاصيل'],['Unsharp Masking','زيادة حدّة الصورة ووضوحها'],['Bilateral Filter','تنعيم الصورة مع الحفاظ على الحواف حادة']])]]},
+ {n:'التدرج الشكلي',g:'تستخرجين حواف شكل ثنائي بالتمدد والتآكل.',b:[
+  ['بيت أبيض على خلفية سوداء',simMorph,'w'],
+  ['كل ذلك بـ OpenCV',RUN({task:'التحويلات والمرشحات والتدرج الشكلي على صورة المشهد بمكتبة OpenCV الحقيقية:',files:{'scene.jpg':'b64:'+SCENE},pkgs:['opencv-python','matplotlib','numpy'],plot:1,rows:18,code:`import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread('scene.jpg')
+rows, cols = img.shape[:2]
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+M = cv2.getRotationMatrix2D((cols / 2, rows / 2), 30, 1)     # 2x3
+rotated = cv2.warpAffine(img, M, (cols, rows))
+blur = cv2.GaussianBlur(gray, (5, 5), 0)
+edges = cv2.convertScaleAbs(cv2.Laplacian(blur, cv2.CV_64F))
+_, binary = cv2.threshold(gray, 200, 255, cv2.THRESH_BINARY)
+grad = cv2.morphologyEx(binary, cv2.MORPH_GRADIENT, np.ones((3, 3), np.uint8))
+
+print('M =', M.round(2).tolist())
+titles = ['rotated 30', 'Gaussian blur', 'Laplacian', 'morph gradient']
+plt.figure(figsize=(9, 2.4))
+for i, im in enumerate([cv2.cvtColor(rotated, cv2.COLOR_BGR2RGB), blur, edges, grad]):
+    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray'); plt.title(titles[i]); plt.axis('off')`,out:"M = [[0.87, 0.5, -28.56], [-0.5, 0.87, 93.4]]",outImg:"data:image/png;base64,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"}),'w'],
+  ['اختبار المختبر',QUIZ([['NLP اختصار:',['معالجة اللغة الطبيعية','البرمجة اللغوية العصبية','شبكة لغوية'],0],['حذف not ضمن كلمات التوقف في تحليل المشاعر:',['يقلب معنى المراجعات السلبية','يحسن الدقة دائمًا','لا أثر له'],0],['CountVectorizer يحوّل النص إلى:',['عدد مرات ظهور كل كلمة','صورة','جذور فقط'],0],['الكيان المسمى في «Apple is looking…» هو Apple ونوعه:',['ORG منظمة','PERSON','DATE'],0],['الأحمر في OpenCV يُكتب:',['(0, 0, 255)','(255, 0, 0)','(0, 255, 0)'],0],['نقطة الأصل (0، 0) في الصورة تقع في:',['أعلى اليسار','المنتصف','أسفل اليسار'],0],['warpAffine يستخدم مصفوفة حجمها:',['2×3','3×3','1×3'],0],['التدرج الشكلي = ',['التمدد − التآكل','التآكل + التمدد','التنعيم − لابلاس'],0]])],
+  NEXT('الشبكات العصبية الالتفافية CNN في مقرر التعلم العميق تتعلم نوى الترشيح بنفسها بدل أن نكتبها يدويًا مثل نواة لابلاس.',C.dl),
+  NEXT('ستركّبين الكاميرا على الروبوت وتستخدمين OpenCV ليتتبع لونًا أو يتجنب عائقًا في مقرر الروبوتية.',C.rob)]}]};
+
+const LAB={key:'q6-nlp-v1',title:'مختبر معالجة اللغة الطبيعية والصورة الرقمية',course:'معالجة اللغة الطبيعية والصورة الرقمية',quarter:'الربع السادس',
+ heroP:'ست مهمات بين الكلمة والبكسل: تكشفين معنى «عين» من سياقها، وتنظفين مراجعات مطعم وتحوّلينها أرقامًا ثم تدرّبين مصنفًا حقيقيًا بـ NLTK وscikit-learn وتصلحين مشكلتيه، وتستكشفين مخرجات spaCy وروبوت محادثة، ثم تفتحين الصورة كفسيفساء من البكسلات، وترسمين بأوامر OpenCV، وتدورين الصورة وترشّحينها وتستخرجين حوافها بمكتبة OpenCV الحقيقية داخل المتصفح.',
+ chips:['NLTK وscikit-learn حقيقيتان','spaCy وروبوت محادثة','OpenCV حقيقية في المتصفح','لوحة رسم ومرشحات حية'],
+ certTitle:'شهادة إتمام مختبر معالجة اللغة الطبيعية والصورة الرقمية',certText:'أتمّت مهمات المختبر الست: مدخل معالجة اللغة الطبيعية، وتعلم الآلة ومعالجة النصوص، وspaCy وروبوتات المحادثة، والصورة الرقمية وOpenCV، والرسم، ومعالجة الصور.',
+ footNote:'المحتوى مأخوذ من ملزمة مقرر معالجة اللغة الطبيعية والصورة الرقمية، مع تنبيهات «تدقيق علمي». المراجعات الأربعون وصورة المشهد مصنوعة للمختبر بصيغة بيانات الملزمة، لأن ملف Kaggle الأصلي غير مرفق. مخرجات spaCy معروضة كما يخرجها النموذج en_core_web_sm.',
+ heroArt:`<g><rect x="40" y="60" width="200" height="90" rx="22" fill="rgba(255,255,255,.92)"/><path d="M80 150l-14 34 40-34" fill="rgba(255,255,255,.92)"/><text x="140" y="115" text-anchor="middle" font-size="30" font-weight="900" fill="#3b5bdb">مرحبًا</text>
+ ${[...Array(30)].map((_,i)=>`<rect x="${290+(i%6)*30}" y="${80+Math.floor(i/6)*30}" width="28" height="28" fill="hsl(${200+i*5},70%,${55+(i%4)*8}%)"/>`).join('')}</g>`,
+ missions:[N1,N2,N3,N4,N5,N6]};
+
+/* ===== shared lab engine: shell, routing, progress ===== */
+const TRAINER='صافية محمد القرني';
+let store={name:'',done:{}};
+try{const s=JSON.parse(localStorage.getItem(LAB.key)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(LAB.key,JSON.stringify(store))}catch(e){}};
+let teacher=false,cur=null,stage=0;
+const norm=b=>Array.isArray(b)?{t:b[0],fn:b[1],wide:b[2]==='w'}:b;
+const MS=LAB.missions;
+const doneOf=id=>store.done[id]||[];
+const QN=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
+
+function shell(){
+ document.title=LAB.title;
+ $('#series').innerHTML=`<span><b>دبلوم الذكاء الاصطناعي</b> · مختبرات افتراضية متصلة</span><span>${LAB.quarter} · <b>إعداد المدربة: ${TRAINER}</b></span>`;
+ $('#ht').textContent=LAB.title;$('#hp').innerHTML=LAB.heroP;
+ $('#hchips').innerHTML=LAB.chips.map(c=>`<span>${c}</span>`).join('');
+ $('#heroart').innerHTML=LAB.heroArt;
+ $('#by').innerHTML=`مختبر مقرر «${LAB.course}» · ${LAB.quarter} من ثمانية أرباع · تصميم وإعداد المدربة <b>${TRAINER}</b>`;
+ $('#certh').textContent=LAB.certTitle;$('#certt').innerHTML=LAB.certText;$('#trainer').textContent=TRAINER;
+ $('#footnote').textContent=LAB.footNote;
+ /* link map from missions */
+ const L={back:[],side:[],next:[]};MS.forEach((m,mi)=>m.stages.forEach(s=>s.b.map(norm).forEach(b=>{if(b.link)L[b.link.kind].push({...b.link,m:m.title,mi})})));
+ const col=(k,h,empty)=>`<div class="card mapcol"><h3>${ICO[k]} ${h}</h3><ul>${L[k].length?L[k].map(x=>`<li>${x.text.replace(/<[^>]+>/g,'').slice(0,150)}${x.text.length>150?'…':''}<small>${x.src} ← من مهمة «${esc(x.m)}»</small></li>`).join(''):`<li>${empty}</li>`}</ul></div>`;
+ $('#map').innerHTML=col('back','تذكّري: مما سبق',LAB.noBack||'هذه بداية الرحلة؛ لا مقررات قبلها. كل ما سيأتي يُبنى على ما هنا.')+col('side','في الربع نفسه','—')+col('next','نلتقي به لاحقًا','—');
+}
+function homeRender(){
+ $('#mlist').innerHTML=MS.map((m,i)=>{const n=doneOf(m.id).length,tot=m.stages.length;return `<button class="ms" data-k="${m.id}" style="--pc:${m.color}"><span class="num">المهمة ${i+1}</span>${n>=tot?'<span class="ok">✓ مكتملة</span>':''}${m.art}<div class="tx"><h3>${m.title}</h3><p>${m.sub}</p><div class="bar"><i style="width:${n/tot*100}%"></i></div><p style="margin-top:6px;font-size:13px">${n?`${n} من ${tot} مراحل`:'ابدئي من هنا'}</p></div></button>`}).join('');
+ $$('.ms').forEach(b=>b.onclick=()=>openMission(b.dataset.k));
+ const all=MS.every(m=>doneOf(m.id).length>=m.stages.length);
+ $('#cert').classList.toggle('show',all);$('#certname').textContent=store.name||'المتدربة';
+ $('#certb').innerHTML=MS.map(m=>`<span class="tag" style="background:${m.color};color:#fff;padding:6px 14px">${m.title}</span>`).join('');
+ const d=new Date();$('#certdate').textContent=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+ $('#nm').value=store.name||'';
+ const tot=MS.reduce((a,m)=>a+m.stages.length,0),got=MS.reduce((a,m)=>a+Math.min(doneOf(m.id).length,m.stages.length),0);
+ $('#overall').innerHTML=`<span class="pill">تقدّمك: ${got} من ${tot} مرحلة</span>`;
+}
+function setPC(c,s){const m=$('#mission');m.style.setProperty('--pc',c);m.style.setProperty('--pcs',s)}
+function openMission(k){const m=MS.find(x=>x.id===k);if(!m)return;cur=m;setPC(m.color,m.soft);$('#mt').textContent=m.title;$('#msub').textContent=m.sub;
+ $('#home').style.display='none';$('#home-top').style.display='none';$('#mission').style.display='block';
+ stage=Math.min(doneOf(k).length,m.stages.length-1);if(location.hash.slice(1)!==k)location.hash=k;go(stage)}
+const maxOpen=()=>teacher?cur.stages.length-1:Math.min(doneOf(cur.id).length,cur.stages.length-1);
+function drawSteps(){const d=doneOf(cur.id);$('#steps').innerHTML=cur.stages.map((s,i)=>`<button class="${i===stage?'on':''} ${d.includes(i)?'ok':''}" ${i>maxOpen()?'disabled':''} data-i="${i}"><b>${d.includes(i)?'✓':i+1}</b>${s.n}</button>`).join('');
+ $$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.i));const on=$('#steps .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function complete(i){const d=store.done[cur.id]=store.done[cur.id]||[];if(!d.includes(i)){d.push(i);save();confetti();toast(i<cur.stages.length-1?'أحسنتِ! فُتحت المرحلة التالية':'ما شاء الله! أنجزتِ المهمة كاملة')}drawSteps();const n=$('#nextb');if(n)n.disabled=false}
+function clean(){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[]}
+function go(i){clean();stage=i;drawSteps();const s=cur.stages[i],last=i===cur.stages.length-1;
+ $('#stage').innerHTML=`<h2>${i+1}. ${s.n}</h2><div class="goal"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><div><b>هدف المرحلة:</b> ${s.g}</div></div><p class="sprog" id="sp"></p><div class="blocks" id="bk"></div>
+ <div class="nav"><button id="prevb" ${i===0?'disabled':''}>→ السابقة</button>${!last?`<button class="btn" id="nextb" ${doneOf(cur.id).includes(i)||teacher?'':'disabled'}>التالية ←</button>`:`<button class="btn" id="homeb">العودة إلى المهمات</button>`}</div>`;
+ $('#prevb').onclick=()=>go(i-1);if($('#nextb'))$('#nextb').onclick=()=>go(i+1);if($('#homeb'))$('#homeb').onclick=goHome;
+ const bs=s.b.map(norm),got=new Set(),need=bs.filter(b=>!b.plain).length||0;
+ const upd=()=>{const n=[...got].filter(j=>!bs[j].plain).length;$('#sp').textContent=need?(n>=need?'اكتملت أنشطة المرحلة ✓':`أنجزتِ ${n} من ${need} أنشطة`):'';if(n>=need)complete(i)};
+ bs.forEach((b,j)=>{const c=document.createElement('div');c.className=(b.plain?'':'card blk')+(b.wide?' w':'');
+  c.innerHTML=b.plain?'<div class="bb"></div>':`<h3>${b.t}<span class="tick">✓ تم</span></h3><div class="bb"></div>`;$('#bk').appendChild(c);
+  try{b.fn(c.querySelector('.bb'),()=>{if(got.has(j))return;got.add(j);if(!b.plain)c.classList.add('done');upd()})}catch(e){console.error(e);c.querySelector('.bb').textContent='تعذّر تحميل هذا النشاط.';got.add(j)}});
+ upd();window.scrollTo({top:0,behavior:'smooth'})}
+function goHome(){clean();cur=null;$('#mission').style.display='none';$('#home').style.display='';$('#home-top').style.display='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}homeRender();window.scrollTo(0,0)}
+$('#back').onclick=goHome;
+shell();homeRender();
+$('#go').onclick=()=>{store.name=$('#nm').value.trim();save();homeRender();toast(store.name?`أهلًا ${store.name}! اختاري مهمتك الأولى`:'اختاري مهمتك الأولى');$('#home').scrollIntoView({behavior:'smooth'})};
+$('#nm').onchange=()=>{store.name=$('#nm').value.trim();save();$('#certname').textContent=store.name||'المتدربة'};
+$('#tmode').onchange=e=>{teacher=e.target.checked;if(cur)drawSteps()};
+const route=()=>{const h=location.hash.slice(1);if(MS.find(m=>m.id===h))openMission(h)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h&&cur)goHome();else if(!cur||h!==cur.id)route()});
+route();
+
+}
+</script>
+</body>
+</html>

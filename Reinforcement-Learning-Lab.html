@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر التعلم المعزز</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f8f9,#0b1a1d);--ink:light-dark(#10292e,#e3f4f6);--soft:light-dark(#4f6d73,#9fc0c6);--card:light-dark(#fff,#132a2f);--line:light-dark(#cfe6ea,#26474e);--main:#0b7285;--acc:#f59f00;--good:#2b8a3e;--bad:#e5484d;--hero:linear-gradient(160deg,#0b4f5c,#0b7285 60%,#1098ad);--strip:#083d47;--pc:var(--main);--pcs:light-dark(#e3f6f8,#123138);--fill:light-dark(#fff,#16323a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}h4{font-size:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18);font-weight:700}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.06)}
+svg{direction:ltr}svg text{font-family:Tajawal,sans-serif}
+select{background:var(--card);border:2px solid var(--line);border-radius:10px;min-height:40px;padding:2px 8px}
+input[type=text],input[type=number],textarea{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--pc);height:36px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* series strip */
+.series{background:var(--strip);color:#fff;font-size:14px;padding:6px max(5vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+.series b{font-weight:700}
+/* hero */
+.top{background:var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero p{font-size:18px;max-width:58ch;opacity:.95}
+.hero .fig{position:relative;min-height:330px}.hero .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.namebox input{flex:1 1 220px;min-height:48px;border-radius:14px;border:0;padding:8px 14px;font-size:17px;background:#fff;color:#1b1b2b}
+.chipline{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chipline span{background:rgba(255,255,255,.16);padding:4px 12px;border-radius:30px;font-size:14px}
+.by{margin-top:14px;font-size:15px;opacity:.9}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .fig{min-height:240px;order:-1}}
+.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+/* home */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.ms{position:relative;text-align:start;padding:0;overflow:hidden;border-radius:24px;background:var(--card);box-shadow:0 2px 0 var(--line),0 12px 28px rgba(0,0,0,.08)}
+.ms .art{height:150px;display:block;width:100%}
+.ms .tx{padding:14px 18px 18px}.ms h3{margin:0 0 4px}.ms p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--pc);border-radius:9px;transition:width .5s}
+.ms .num{position:absolute;top:12px;inset-inline-start:12px;background:#fff;color:#1b1b2b;font-weight:800;border-radius:30px;padding:2px 12px;font-size:14px}
+.ms .ok{position:absolute;top:12px;inset-inline-end:12px;background:var(--good);color:#fff;font-weight:800;border-radius:30px;padding:2px 10px;font-size:13px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.mapcol h3{display:flex;gap:8px;align-items:center}
+.mapcol ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.mapcol li{border-radius:14px;padding:8px 12px;font-size:15px;line-height:1.5;background:var(--pcs)}
+.mapcol li small{display:block;color:var(--soft);font-size:13px}
+.cert{margin-top:26px;display:none;text-align:center;border:3px dashed var(--acc);background:var(--card)}
+.cert.show{display:block}.cert .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cert .who{font-family:"Baloo Bhaijaan 2";font-size:clamp(30px,5vw,46px);color:var(--main)}
+.cert .sig{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--soft);font-size:15px}
+.cert .sig b{display:block;color:var(--ink);font-size:18px;font-family:"Baloo Bhaijaan 2"}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:22px}
+.foot label{display:flex;gap:8px;align-items:center}
+/* mission */
+#mission{display:none}
+.mhead{background:var(--pc);color:#fff}
+.mhead .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mhead .back{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.mhead p{margin:0;opacity:.92}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scroll-snap-type:x proximity}
+.steps button{flex:none;font-size:15px;display:flex;gap:8px;align-items:center;scroll-snap-align:start}
+.steps button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+.steps button.on{background:var(--pc);color:#fff;box-shadow:none}.steps button.on b{background:rgba(255,255,255,.3)}
+.steps button.ok b{background:var(--good);color:#fff}
+.stage{max-width:1240px;margin:auto}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--pcs);border-radius:16px;padding:12px 16px;margin:0 0 18px}
+.goal svg{flex:none;margin-top:4px}
+.sprog{font-weight:700;color:var(--pc);font-size:15px;margin:-8px 0 14px}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.blocks>.w{grid-column:1/-1}
+@media(max-width:860px){.blocks{grid-template-columns:1fr}}
+.blk{position:relative}.blk.done{box-shadow:0 0 0 3px var(--good) inset,0 10px 30px rgba(0,0,0,.05)}
+.blk>h3{display:flex;gap:8px;align-items:center}
+.blk>h3 .tick{margin-inline-start:auto;font-size:13px;background:var(--good);color:#fff;border-radius:20px;padding:0 10px;display:none}
+.blk.done>h3 .tick{display:inline-block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+/* callouts */
+.lnk{border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;border:2px solid}
+.lnk svg{flex:none;margin-top:3px}
+.lnk .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px}
+.lnk .src{display:inline-block;font-size:13px;border-radius:20px;padding:1px 10px;margin-inline-start:6px;font-family:Tajawal;font-weight:700}
+.lnk p{margin:4px 0 0}
+.lnk.back{background:light-dark(#eef4ff,#152039);border-color:light-dark(#b9ccf7,#2c4277)}.lnk.back .src{background:#3866d6;color:#fff}
+.lnk.next{background:light-dark(#fff5e6,#33260f);border-color:light-dark(#f4cf91,#6b4b14)}.lnk.next .src{background:#c97800;color:#fff}
+.lnk.side{background:light-dark(#eefaf3,#12301f);border-color:light-dark(#a9dfbf,#24593a)}.lnk.side .src{background:#23864a;color:#fff}
+.fix{border-radius:18px;padding:14px 16px;background:light-dark(#fff0f3,#3a1820);border:2px dashed light-dark(#ef9aab,#8a3446)}
+.fix .t{font-weight:800;font-family:"Baloo Bhaijaan 2";font-size:17px;color:light-dark(#b0213f,#ff9db1)}
+.fix .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:8px 0}
+@media(max-width:600px){.fix .row{grid-template-columns:1fr}}
+.fix .row div{border-radius:12px;padding:8px 10px;background:var(--card);font-size:15.5px}
+.fix .row small{display:block;font-weight:700;color:var(--soft);font-size:13px}
+.fix p{margin:4px 0 0;font-size:15px}
+/* interaction pieces */
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.opts.col{flex-direction:column}.opts.col button{text-align:start}
+.good{background:var(--good)!important;color:#fff!important;box-shadow:none!important}
+.bad{background:var(--bad)!important;color:#fff!important;box-shadow:none!important;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{border-radius:14px;padding:10px 14px;margin-top:10px;display:none}
+.msg.show{display:block}.msg.g{background:light-dark(#e3f6e8,#173a24)}.msg.b{background:light-dark(#ffe9e5,#43201b)}.msg.i{background:var(--pcs)}
+.tag{display:inline-block;background:var(--pcs);border-radius:30px;padding:2px 10px;font-size:14px;margin:2px}
+.prog{font-weight:700;color:var(--pc)}
+.big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,4vw,36px);font-weight:500;direction:ltr;display:inline-block}
+.ctrl{display:grid;gap:4px;margin:10px 0}.ctrl label{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+.row2{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.pc{background:var(--card);border-radius:16px;padding:12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:6px}
+.pc.done{box-shadow:0 0 0 3px var(--good) inset}
+.pc h4{margin:0;font-size:16.5px}.pc p{margin:0;font-size:14.5px;line-height:1.55;color:var(--soft)}
+.pc .cats{display:flex;flex-wrap:wrap;gap:6px}
+.pc .cats button{font-size:13.5px;min-height:38px;padding:4px 10px;border-radius:10px;flex:1 1 auto}
+.seq{display:flex;flex-wrap:wrap;gap:8px}
+.seq button.used{background:var(--good);color:#fff;box-shadow:none;opacity:.85}
+ol.built{padding-inline-start:22px;margin:6px 0}ol.built li{padding:2px 0}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+table.t th{background:var(--pcs)}
+td.n,th.n{font-family:"JetBrains Mono";direction:ltr;text-align:center}
+.scroll{overflow-x:auto}
+.code{font-family:"JetBrains Mono",ui-monospace,monospace;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 0;font-size:14px;line-height:1.9;overflow-x:auto;direction:ltr;text-align:left}
+.code .ln{padding:0 14px;white-space:pre;cursor:pointer;border-inline-start:4px solid transparent}
+.code .ln:hover{background:#1e3240}.code .ln.sel{background:#22404f;border-color:var(--acc)}
+.code .ln.on{background:#24503a;border-color:#5be08a}
+.code select{background:#2b4a55;color:#fff;border:1px solid #57818c;border-radius:6px;font:inherit;font-size:13.5px;padding:0 2px;min-height:28px}
+.code select.ok{background:#2e7d4f;border-color:#5be08a}.code select.no{background:#9b3a30}
+.kw{color:#ffcf6b}.cm{color:#8fb3ad}.st{color:#a6e3a1}.nu{color:#ffa07a}
+.console{background:#0e1a20;color:#9ff5d6;border-radius:14px;padding:10px 12px;min-height:110px;max-height:220px;overflow:auto;font-size:13.5px;line-height:1.6;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;white-space:pre-wrap}
+.qz .q{font-weight:700;font-size:18px}
+.qz .opts button{width:100%;text-align:start}
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.celebrate i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--good);color:#fff;padding:10px 22px;border-radius:30px;font-weight:700;z-index:60;box-shadow:0 8px 20px rgba(0,0,0,.2);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.kv b{font-family:"JetBrains Mono";direction:ltr}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:3px 12px;background:var(--pcs);font-weight:700;font-size:14px}
+.hl{background:light-dark(#fff3b0,#5a4b00);border-radius:4px;padding:0 3px}
+/* simulator helpers */
+.tr-fade{animation:trf .7s ease}.tr-push{animation:trp .6s ease}.tr-wipe{animation:trw .7s ease}
+@keyframes trf{from{opacity:0}}@keyframes trp{from{transform:translateX(-60%);opacity:.2}}@keyframes trw{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.pan{animation:pan .5s ease both}@keyframes pan{from{opacity:0;transform:translateY(12px)}}
+@media(max-width:700px){.mgrid,.pgrid{grid-template-columns:1fr!important}}
+.tests li,.pc{line-height:1.5}
+.ex{background:light-dark(#fff7e0,#2b2412);border:1px solid light-dark(#ffe08a,#5c4a17);border-radius:14px;padding:10px 14px;margin:4px 0 12px;line-height:1.95}
+.ex .exi{display:inline-block;font-weight:700;font-size:13.5px;background:light-dark(#ffe8a3,#4a3b12);color:light-dark(#7a5300,#ffd66b);border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.ex p{margin:4px 0}
+.nm{display:block;margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:var(--pcs);border-inline-start:4px solid var(--pc)}
+.how{counter-reset:h;list-style:none;padding:0;margin:8px 0 4px}
+.how li{position:relative;padding-inline-start:36px;margin:7px 0;line-height:1.85}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;inset-inline-start:0;top:2px;width:25px;height:25px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.how .hh{display:block;font-weight:700;margin:0 0 2px}
+.mini{font-size:14px;color:var(--soft)}
+code[dir=ltr],span[dir=ltr],b[dir=ltr]{unicode-bidi:isolate;display:inline-block}
+.hubfab{position:fixed;bottom:16px;inset-inline-end:16px;z-index:70;display:inline-flex;align-items:center;gap:6px;background:#1b1450;color:#fff!important;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35)}.hubfab:hover{transform:translateY(-2px)}.hubfab:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media print{.hubfab{display:none}}body{padding-bottom:72px}
+
+</style>
+</head>
+<body>
+<a class="hubfab" href="../index.html" aria-label="العودة إلى الصفحة الرئيسية لمختبرات الدبلوم"><span aria-hidden="true">🏠</span> الرئيسية</a>
+<div class="series" id="series"></div>
+<header class="top band" id="home-top">
+ <div class="wrap hero">
+  <div>
+   <h1 id="ht">مختبر التعلم المعزز</h1>
+   <p id="hp"></p>
+   <div class="namebox"><input id="nm" placeholder="اكتبي اسمك ليظهر في شهادتك" maxlength="40" aria-label="اسم المتدربة"><button class="btn" id="go" style="--pc:#ffffff;color:#1b1b2b">ابدئي الرحلة</button></div>
+   <div class="chipline" id="hchips"></div>
+   <p class="by" id="by"></p>
+  </div>
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 520 340" id="heroart"></svg></div>
+ </div>
+</header>
+<main id="home" class="band"><div class="wrap">
+ <div class="row2" style="justify-content:space-between"><h2 style="margin:0">اختاري مهمتك</h2><span id="overall"></span></div>
+ <div class="missions" id="mlist" style="margin-top:16px"></div>
+ <h2 style="margin-top:36px">خريطة الربط بمقررات الدبلوم</h2>
+ <p style="margin:0;color:var(--soft)">كل فكرة في هذا المختبر لها جذور أو امتداد في مقرر آخر. هذه الخريطة تجمع كل التنبيهات المنثورة في المهمات.</p>
+ <div class="mapgrid" id="map"></div>
+ <div class="card cert" id="cert">
+  <h2 id="certh"></h2>
+  <p>يشهد هذا المختبر بأن</p>
+  <div class="who" id="certname">المتدربة</div>
+  <p id="certt"></p>
+  <div class="badges" id="certb"></div>
+  <div class="sig"><div>المدربة<b id="trainer"></b></div><div>التاريخ<b class="mono" id="certdate"></b></div></div>
+ </div>
+ <div class="foot"><span id="footnote"></span>
+  <label><input type="checkbox" id="tmode"> وضع المدربة: فتح كل المراحل</label></div>
+</div></main>
+<section id="mission">
+ <div class="mhead band" style="padding-block:20px"><div class="wrap row">
+  <button class="back" id="back">← المهمات</button>
+  <div><h2 id="mt" style="margin:0"></h2><p id="msub"></p></div>
+ </div></div>
+ <nav class="steps" id="steps" aria-label="مراحل المهمة"></nav>
+ <div class="band"><div class="stage" id="stage"></div></div>
+</section>
+<div class="celebrate" id="conf"></div><div class="toast" id="toast"></div>
+<style>.pyed{width:100%;font:14px/1.8 "JetBrains Mono",monospace;direction:ltr;text-align:left;background:#14202b;color:#e2ecf2;border-radius:16px;padding:12px 14px;border:2px solid transparent;resize:vertical;tab-size:4}
+.pyed:focus{outline:none;border-color:var(--acc)}
+.stdin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}.stdin input{flex:1;min-width:180px;direction:ltr}
+.term{background:#012456;border-radius:14px;overflow:hidden;direction:ltr;text-align:left;font:13.5px/1.6 "JetBrains Mono",monospace;color:#eef3ff;cursor:text}
+.term .tbar{display:flex;gap:6px;align-items:center;background:#0b1a3a;padding:7px 12px}.term .tbar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .tbar i+i{background:#febc2e}.term .tbar i+i+i{background:#28c840}.term .tbar span{margin-left:8px;font-size:12px;color:#aebddc;font-family:Tajawal,sans-serif}
+.term .tout{margin:0;padding:10px 12px 0;white-space:pre-wrap;max-height:260px;overflow:auto;min-height:60px}
+.term .tin{display:flex;gap:6px;padding:2px 12px 12px;align-items:center}.term .tp{white-space:nowrap;color:#ffe08a}
+.term input{flex:1;background:transparent;border:0;color:#fff;font:inherit;outline:none;min-height:30px;padding:0}
+.grid28{display:grid;gap:1px;background:var(--line);direction:ltr;touch-action:none;user-select:none;border-radius:8px;overflow:hidden}
+.grid28 i{aspect-ratio:1;background:var(--card)}.grid28 i.on{background:var(--ink)}
+.idx{display:flex;gap:2px;direction:ltr;overflow-x:auto;padding-bottom:6px}.idx div{flex:none;width:32px;text-align:center;font-family:"JetBrains Mono",monospace}
+.idx b{display:block;border:2px solid var(--line);border-radius:8px;padding:4px 0;font-size:17px;background:var(--card)}.idx b.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+.idx small{display:block;font-size:11.5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}.chips span{background:var(--pcs);border-radius:10px;padding:4px 10px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.xo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:auto}.xo button{aspect-ratio:1;font-size:44px;font-weight:800;border-radius:16px;position:relative;padding:0}
+.xo button small{position:absolute;bottom:4px;inset-inline:0;font-size:12px;color:var(--soft);font-weight:700}
+.envt td{text-align:center}.envt button{min-height:34px;padding:2px 10px;font-size:13px}.envt button.sel{background:var(--pc);color:#fff;border-color:var(--pc)}
+mark.rx{background:#ffd43b;color:#1b1b2b;border-radius:4px;padding:0 1px}
+.flowblk{border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0;font-family:"JetBrains Mono",monospace;direction:ltr;text-align:left;transition:.25s;opacity:.45}
+.flowblk.on{opacity:1;border-color:var(--good);background:light-dark(#e6f7ee,#11301f)}.flowblk.skip{opacity:.3;text-decoration:line-through}
+.xlw{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.xlbar{display:flex;gap:6px;align-items:center;padding:6px;background:var(--pcs);direction:ltr}
+.xlnm{min-width:52px;text-align:center;font:700 14px "JetBrains Mono",monospace;background:var(--card);border-radius:8px;padding:6px}
+.fx{font-style:italic;font-weight:800;color:var(--soft)}.xlf{flex:1;direction:ltr;font:15px "JetBrains Mono",monospace;min-height:38px}
+table.xl{border-collapse:collapse;direction:ltr;font-size:14px;width:100%}
+.xl th{background:var(--pcs);color:var(--soft);font-weight:700;padding:3px 6px;border:1px solid var(--line);min-width:30px}
+.xl td{border:1px solid var(--line);padding:4px 8px;min-width:74px;height:32px;cursor:cell;white-space:nowrap;text-align:right;unicode-bidi:plaintext}
+.xl td.nm{text-align:right;font-family:"JetBrains Mono",monospace}.xl td.sel{outline:3px solid var(--pc);outline-offset:-3px;background:light-dark(#eef7f1,#16301f)}
+.xl td.er{color:var(--bad);font-weight:800}.xl td.b{font-weight:800;background:light-dark(#f2f5f3,#1b2a22)}.xl td.cf{background:#ffe066;color:#1b1b2b}
+.xlact{padding:6px;border-top:1px solid var(--line)}.xltasks li{margin:4px 0}.xltasks li.ok{color:var(--good);font-weight:700}.xltasks li.ok::after{content:" ✓"}
+.doc{background:#fff;color:#1b1b2b;border-radius:10px;padding:22px 26px;box-shadow:0 2px 14px rgba(0,0,0,.12);line-height:1.9;min-height:120px}
+.doc .sp{text-decoration:underline wavy #e03131;text-underline-offset:4px;cursor:pointer}.doc .fld{background:#e7f5ff;border:1px dashed #1c7ed6;border-radius:4px;padding:0 4px;color:#1864ab;font-weight:700}
+.ctx{position:absolute;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4px;min-width:170px}
+.ctx button{display:block;width:100%;text-align:right;border:0;background:none;padding:8px 10px;border-radius:8px;min-height:36px}.ctx button:hover{background:var(--pcs)}
+.ribbon{display:flex;gap:6px;flex-wrap:wrap;background:var(--pcs);padding:6px;border-radius:10px;margin-bottom:8px}
+.acc{border-collapse:collapse;width:100%;font-size:14px}.acc th{background:var(--pc);color:#fff;padding:6px;text-align:right}.acc td{border:1px solid var(--line);padding:6px}
+.acc tr.hit td{background:light-dark(#fff3bf,#3a320f)}
+.relbox{display:inline-block;vertical-align:top;border:2px solid var(--pc);border-radius:10px;min-width:150px;margin:6px;background:var(--card)}.relbox b{display:block;background:var(--pc);color:#fff;padding:4px 10px;border-radius:7px 7px 0 0}.relbox div{padding:3px 10px;font-size:14px}
+.pyimg{max-width:100%;background:#fff;border-radius:10px;margin-top:8px;display:block}
+.sqed{background:#10202a}
+.sqout{margin-top:10px}
+table.sqt{border-collapse:collapse;font:13.5px "JetBrains Mono",monospace;direction:ltr;min-width:100%}
+.sqt th{background:var(--main);color:#fff;padding:6px 10px;text-align:left;white-space:nowrap}
+.sqt td{border-bottom:1px solid var(--line);padding:5px 10px;white-space:nowrap;text-align:left;unicode-bidi:plaintext}
+.sqt td.nm{text-align:right}.sqt tr:nth-child(even) td{background:var(--pcs)}
+.sqs{max-height:340px;overflow:auto;border:2px solid var(--line);border-radius:12px}
+.nul{color:var(--soft);font-style:italic;opacity:.8}
+.sqok{background:light-dark(#e6f6ec,#12301f);color:var(--good);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqerr{background:light-dark(#fdecec,#3a1416);color:var(--bad);border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.sqmsg{color:var(--soft);margin:6px 0}.sqcnt{color:var(--soft);font-size:13px;margin:4px 2px}
+.mini{border-collapse:collapse;font-size:14px;margin:6px 0}.mini th,.mini td{border:1px solid var(--line);padding:5px 9px;text-align:center}.mini th{background:var(--pcs)}
+.mini tr.hit td{background:light-dark(#fff3bf,#3d3510);font-weight:700}.mini tr.out td{opacity:.35}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;border:2px solid var(--line);margin:3px;cursor:pointer;background:var(--card);font-weight:700}
+.chip.on{background:var(--main);color:#fff;border-color:var(--main)}
+.bucket{border:2px dashed var(--line);border-radius:14px;padding:8px;min-height:70px}
+.arc-wrap{border-radius:16px;overflow:hidden;border:2px solid var(--line);margin:8px auto;max-width:620px}
+.arc-scene{display:block;width:100%;height:auto}
+.arc-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.arc-st{border:2px solid var(--line);border-radius:12px;padding:6px 8px;text-align:center;transition:.25s;background:var(--card)}
+.arc-st b{display:block;font-size:13.5px}.arc-st small{color:var(--soft);font-size:11.5px}
+.arc-st.on{border-color:#e8590c;background:light-dark(#fff4e6,#3a250f);transform:translateY(-2px);box-shadow:0 4px 12px rgba(232,89,12,.25)}
+.arc-panel{margin-top:4px}.arc-g{margin:6px 0}.arc-gl{font-weight:700;font-size:14px}.arc-gl small{color:var(--soft);font-weight:400}
+.arc-bar{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,#ffe3e3,#d3f9d8 45%,#d3f9d8 55%,#ffe3e3);margin-top:4px;direction:ltr}
+.arc-bar i{position:absolute;top:-5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#7048e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .6s}
+.arc-bar .arc-ok{position:absolute;top:-6px;width:3px;height:26px;margin-left:-1px;background:#2b8a3e;border-radius:2px}
+.arc-lr{display:block;margin:8px 0}
+.arc-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.arc-c{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.arc-c .arc-i{font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:light-dark(#fff4e6,#3a250f);flex:none}
+.arc-c b{display:block;font-size:14px}.arc-c small{color:var(--pc);font-weight:700;font-size:13px}
+@media(max-width:520px){.arc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arc-wrap{scroll-margin-top:90px}
+.arc-tag{min-height:1.7em;text-align:center;font-weight:800;color:#e8590c;font-size:15.5px;margin:2px 0 4px}
+.gw{display:block;width:100%;max-width:420px;margin:6px auto;touch-action:manipulation}
+.gw text{font-family:inherit}
+.rl-pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin:8px auto}
+.rl-pad button{font-size:20px;padding:0}
+.rl-pad .u{grid-column:2;grid-row:1}.rl-pad .l{grid-column:1;grid-row:2}.rl-pad .d{grid-column:2;grid-row:2}.rl-pad .r{grid-column:3;grid-row:2}
+.rl-log{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:6px}
+.rl-log table{width:100%;border-collapse:collapse;font-size:13.5px}
+.rl-log th,.rl-log td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center}
+.rl-log th{background:var(--pcs);position:sticky;top:0}
+.rl-roads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.rl-road{border:2px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;background:var(--card);cursor:pointer;font:inherit;color:inherit}
+.rl-road:hover{border-color:var(--pc)}.rl-road .ic{font-size:26px;display:block}.rl-road b{display:block;font-size:14px}.rl-road small{color:var(--soft);display:block;font-size:12.5px;margin-top:4px}
+.rl-road.best{border-color:var(--good);background:light-dark(#ebfbee,#13301b)}
+.rl-kv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rl-kv span{background:var(--pcs);border-radius:99px;padding:3px 12px;font-size:14px}
+.rl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.rl-box{border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--card)}
+.rl-box h4{margin:2px 0 6px;font-size:15px;text-align:center}
+.dp{border-collapse:collapse;margin:6px auto;font-size:14px;direction:ltr}
+.dp td,.dp th{border:1px solid var(--line);min-width:34px;height:32px;text-align:center;padding:2px 4px}
+.dp th{background:var(--pcs)}.dp td.cur{background:#ffe066;color:#222;font-weight:800}.dp td.ref{background:light-dark(#d0ebff,#1c3a57)}.dp td.pick{background:light-dark(#b2f2bb,#1e4d2b);font-weight:800}
+.dp th.it{direction:rtl;text-align:right;white-space:nowrap}
+.rl-assets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.rl-asset{border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center;cursor:pointer;background:var(--card);font:inherit;color:inherit}
+.rl-asset.on{border-color:var(--pc);background:var(--pcs)}.rl-asset b{display:block;font-size:18px}.rl-asset small{display:block;color:var(--soft)}
+.rl-formula{direction:ltr;text-align:center;font-family:ui-monospace,Consolas,monospace;background:var(--pcs);border-radius:12px;padding:8px;margin:6px 0;font-size:14px;overflow-x:auto;white-space:nowrap}
+.rl-formula .hl{background:#ffe066;color:#222;border-radius:4px;padding:0 3px}
+</style>
+<script>
+{
+const PYHAVE=['numpy','pandas','matplotlib','scikit-learn','sqlite3','opencv-python'];
+/* ===== shared lab engine: helpers + activity blocks ===== */
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const AR=['أ','ب','ج','د','هـ','و'];
+let CLEAN=[];const onClean=f=>CLEAN.push(f);
+const every=(f,ms)=>{const t=setInterval(f,ms);onClean(()=>clearInterval(t));return t};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2000)}
+function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#f5b00b','#ff6352','#2e9d55','#3a6fd8','#e0457b'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2300)}
+const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')};
+const say=(m,cls,html)=>{m.className='msg show '+cls;m.innerHTML=html};
+const ICO={
+ back:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3866d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ next:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c97800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>',
+ side:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#23864a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10M7 17h10"/><path d="m14 4 3 3-3 3M10 14l-3 3 3 3"/></svg>',
+ fix:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b0213f" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v3.5M11 14h.01"/></svg>'};
+const LTITLE={back:'تذكّري',next:'نلتقي به لاحقًا',side:'في الربع نفسه'};
+
+/* link callouts: plain wide blocks that also feed the home link map */
+function LINKB(kind,text,src){return{plain:1,wide:1,link:{kind,text,src},fn:(el,done)=>{el.innerHTML=`<div class="lnk ${kind}">${ICO[kind]}<div><span class="t">${LTITLE[kind]}</span><span class="src">${src}</span><p>${text}</p></div></div>`;done()}}}
+const BACK=(t,s)=>LINKB('back',t,s),NEXT=(t,s)=>LINKB('next',t,s),SIDE=(t,s)=>LINKB('side',t,s);
+function FIX(book,right,why){return{plain:1,wide:1,fix:1,fn:(el,done)=>{el.innerHTML=`<div class="fix"><div style="display:flex;gap:10px;align-items:center">${ICO.fix}<span class="t">تدقيق علمي: لمسة دقة على الملزمة</span></div><div class="row"><div><small>ورد في الملزمة</small>${book}</div><div><small>الأدق</small>${right}</div></div>${why?`<p>${why}</p>`:''}<p style="color:var(--soft);font-size:13.5px">الملاحظة للنقاش في القاعة، والقرار النهائي للمدربة.</p></div>`;done()}}}
+
+/* text */
+const EX=(t,lab='💡 من حياتك')=>`<div class="ex"><span class="exi">${lab}</span><div>${t}</div></div>`;
+const NM=t=>`<div class="nm">${t}</div>`;
+const HOW=(...a)=>`<div class="hh" style="font-weight:700;margin-top:8px">ماذا تفعلين؟</div><ol class="how">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const T=html=>(el,done)=>{el.innerHTML=html;done()};
+
+/* multiple choice */
+const MCQ=(q,opts,ans,why,bad)=>(el,done)=>{const ord=shuffle(opts.map((o,i)=>i));
+ const w=document.createElement('div');el.appendChild(w);
+ w.innerHTML=`<p style="font-weight:700;margin:0">${q}</p><div class="opts ${opts.some(o=>o.length>28)?'col':''}">${ord.map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('')}</div><div class="msg"></div>`;
+ const m=w.querySelector('.msg');$$('.opts button',w).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
+  if(i===ans){b.classList.add('good');$$('button',b.parentNode).forEach(x=>x.disabled=true);say(m,'g','صحيح! '+(why||''));done()}else{shake(b);say(m,'b',(bad&&bad[i])||'ليست هذه، فكّري مرة أخرى.')}})};
+/* several MCQs in one card */
+const MCQS=list=>(el,done)=>{let n=0;list.forEach(([q,o,a,w])=>{const d=document.createElement('div');d.style.marginBottom='12px';el.appendChild(d);MCQ(q,o,a,w)(d,()=>{if(++n===list.length)done()})})};
+
+/* true / false list */
+const TF=items=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p class="prog" style="margin-top:0"></p>`+items.map(([s],i)=>`<div class="pc" style="margin-bottom:10px" data-i="${i}"><p style="color:var(--ink);font-size:16px">${s}</p><div class="cats"><button data-v="1">صح ✓</button><button data-v="0">خطأ ✗</button></div><div class="msg"></div></div>`).join('');
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left} من ${items.length}`:'أحسنتِ، اكتملت العبارات!';u();
+ $$('.pc',el).forEach(c=>{const [s,v,why]=items[+c.dataset.i],m=c.querySelector('.msg');$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;
+  if(!!+b.dataset.v===v){b.classList.add('good');c.classList.add('done');left--;u();if(why)say(m,'g',why);if(!left)done()}else{shake(b);say(m,'b','راجعي العبارة جيدًا.')}})})};
+
+/* sort cards into categories */
+const SORT=(intro,cats,items)=>(el,done)=>{let left=items.length;
+ el.innerHTML=`<p style="margin-top:0">${intro} <span class="prog"></span></p><div class="cards">${shuffle(items.map((x,i)=>i)).map(i=>{const [n,k,d]=items[i];return `<div class="pc" data-k="${k}"><h4>${n}</h4>${d?`<p>${d}</p>`:''}<div class="cats">${cats.map(([ck,cl])=>`<button data-k="${ck}">${cl}</button>`).join('')}</div></div>`}).join('')}</div>`;
+ const p=el.querySelector('.prog'),u=()=>p.textContent=left?`بقي ${left}`:'اكتمل التصنيف!';u();
+ $$('.pc',el).forEach(c=>$$('button',c).forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;if(b.dataset.k===c.dataset.k){b.classList.add('good');c.classList.add('done');left--;u();if(!left)done()}else shake(b)}))};
+
+/* match left items with right answers */
+const MATCH=(intro,rows,note)=>(el,done)=>{const ans=shuffle([...new Set(rows.map(r=>r[1]))]);
+ el.innerHTML=`${intro?`<p style="margin-top:0">${intro}</p>`:''}<table class="t stack"><tbody>${rows.map(([l],i)=>`<tr><td style="width:45%">${l}</td><td><select data-i="${i}" style="width:100%"><option value="">اختاري…</option>${ans.map(a=>`<option>${esc(a)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><button class="btn" style="margin-top:10px">تحققي</button><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===rows[+s.dataset.i][1];s.style.outline=g?'3px solid var(--good)':'3px solid var(--bad)';if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} يحتاج مراجعة (المحاط بالأحمر).`);else{say(m,'g','مطابقة صحيحة كاملة! '+(note||''));done()}}};
+
+/* order steps */
+const ORDER=(intro,steps,fin)=>(el,done)=>{let n=0;
+ el.innerHTML=`<p style="margin-top:0">${intro}</p><div class="seq">${shuffle(steps.map((s,i)=>i)).map(i=>`<button data-i="${i}">${steps[i]}</button>`).join('')}</div><ol class="built"></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg'),o=el.querySelector('ol');$$('.seq button',el).forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;
+  if(+b.dataset.i===n){b.classList.add('used');o.insertAdjacentHTML('beforeend',`<li>${steps[n]}</li>`);n++;m.className='msg';if(n===steps.length){say(m,'g',fin||'ترتيب صحيح!');done()}}else{shake(b);say(m,'b','ليست هذه الخطوة التالية. ماذا يأتي قبلها؟')}})};
+
+/* fill-the-blank code: {{answer¦wrong¦wrong}} */
+function hiCode(s,lang){let h=esc(s);if(lang==='sql'){h=h.replace(/(&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(/\b(SELECT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|ORDER|BY|GROUP|HAVING|LIMIT|DISTINCT|AS|JOIN|INNER|LEFT|RIGHT|CROSS|ON|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|VIEW|INDEX|ALTER|ADD|DROP|PRIMARY|KEY|FOREIGN|REFERENCES|UNIQUE|DEFAULT|CHECK|USE|DESC|ASC|COUNT|SUM|AVG|MAX|MIN)\b/gi,'<span class="kw">$1</span>');return h.replace(/--.*$/,m=>'<span class="cm">'+m+'</span>')}const kw=lang==='py'?'def|return|if|elif|else|for|while|in|range|print|input|int|and|or|not|True|False|import':lang==='c'?'int|char|float|const|for|while|if|else|return|void|do':lang==='mm'?'flowchart|graph|TD|TB|BT|LR|RL':'REM|PRINT|INPUT|IF|THEN|GOTO|LET|END';
+ h=h.replace(/(&quot;.*?&quot;|&#39;.*?&#39;)/g,'<span class="st">$1</span>');h=h.replace(new RegExp('\\b('+kw+')\\b','g'),'<span class="kw">$1</span>');
+ h=h.replace(/(?<!&)#(?!\d+;).*$|\/\/.*$/,m=>'<span class="cm">'+m+'</span>');return h}
+const CODE=(lines,o={})=>(el,done)=>{const lang=o.lang||'py';
+ const html=lines.map(([l],i)=>{let out='',last=0;l.replace(/\{\{(.+?)\}\}/g,(m,g,idx)=>{out+=hiCode(l.slice(last,idx),lang);const op=g.split('¦');out+=`<select data-a="${esc(op[0])}" aria-label="فراغ"><option value="">؟</option>${shuffle(op).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`;last=idx+m.length});out+=hiCode(l.slice(last),lang);return `<div class="ln" data-i="${i}">${out||' '}</div>`}).join('');
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="code">${html}</div><div class="row2" style="margin-top:10px"><button class="btn">تحققي من الكود</button></div><div class="msg"></div><div class="msg i show exp">انقري أي سطر لتعرفي معناه.</div>`;
+ $$('.ln',el).forEach(d=>d.onclick=e=>{if(e.target.tagName==='SELECT')return;$$('.ln',el).forEach(x=>x.classList.remove('sel'));d.classList.add('sel');const [l,ex]=lines[+d.dataset.i];el.querySelector('.exp').innerHTML=`<code>${esc(l.replace(/\{\{(.+?)¦.*?\}\}/g,'$1'))}</code><br>${ex||'سطر تنظيمي.'}`});
+ $$('select',el).forEach(s=>s.onchange=()=>s.classList.remove('ok','no'));
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;$$('select',el).forEach(s=>{const g=s.value===s.dataset.a;s.classList.toggle('ok',g);s.classList.toggle('no',!g);if(!g)bad++});
+  if(bad)say(m,'b',`بقي ${bad} فراغ يحتاج مراجعة (الأحمر).`);else{say(m,'g',o.ok||'الكود صحيح!');done()}}};
+
+/* scored quiz */
+const QUIZ=(qs,pass=.6)=>(el,done)=>{let qi=0,sc=0;const box=document.createElement('div');box.className='qz';el.appendChild(box);
+ const show=()=>{if(qi>=qs.length){const okk=sc/qs.length>=pass;box.innerHTML=`<p class="big">${sc} / ${qs.length}</p><p>${okk?(sc===qs.length?'علامة كاملة! ما شاء الله.':'أحسنتِ، فهمك متين.'):'راجعي المراحل السابقة ثم أعيدي المحاولة؛ المطلوب '+Math.ceil(pass*qs.length)+' إجابات صحيحة على الأقل.'}</p><button class="rq">أعيدي الاختبار</button>`;box.querySelector('.rq').onclick=()=>{qi=0;sc=0;show()};if(okk)done();return}
+  const [q,o,a]=qs[qi],ord=shuffle(o.map((x,i)=>i));box.innerHTML=`<p class="prog">السؤال ${qi+1} من ${qs.length} · النتيجة ${sc}</p><p class="q">${q}</p><div class="opts">${ord.map((i,k)=>`<button data-i="${i}">${AR[k]}. ${o[i]}</button>`).join('')}</div>`;
+  $$('.opts button',box).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('.opts button',box).forEach(x=>x.disabled=true);if(i===a){b.classList.add('good');sc++}else{b.classList.add('bad');box.querySelector(`[data-i="${a}"]`).classList.add('good')}setTimeout(()=>{qi++;show()},1100)})};show()};
+
+/* flowchart drawing helper: shape svg for a node type */
+function shape(type,x,y,w,h,txt,cls=''){const t=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" style="direction:rtl;unicode-bidi:plaintext">${esc(txt)}</text>`;
+ if(type==='term')return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='io')return `<g class="${cls}"><path d="M${x-w/2+14} ${y-h/2}h${w}l-14 ${h}h-${w}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ if(type==='dec')return `<g class="${cls}"><path d="M${x} ${y-h/2-8}l${w/2} ${h/2+8}l-${w/2} ${h/2+8}l-${w/2}-${h/2+8}z" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`;
+ return `<g class="${cls}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4" fill="var(--fill)" stroke="currentColor" stroke-width="2"/>${t}</g>`}
+
+/* ===== Quarter 2 shared kit: course labels, live Python runner, terminal, code view ===== */
+const C={alg:'الخوارزميات والمنطق · الربع الأول',app:'مقدمة في تطبيقات الحاسب · الربع الأول',ai:'مقدمة في الذكاء الاصطناعي · الربع الثاني',py:'أساسيات البرمجة بالبايثون · الربع الثاني',adv:'تطبيقات الحاسب المتقدمة · الربع الثالث',ds:'علم البيانات وتحليلها · الربع الثالث',srch:'خوارزميات البحث · الربع الرابع',aia:'خوارزميات الذكاء الاصطناعي · الربع الرابع',db:'أساسيات قواعد البيانات · الربع الخامس',ml:'تعلم الآلة · الربع الخامس',es:'النظم الخبيرة · الربع السادس',nlp:'معالجة اللغة الطبيعية والصورة الرقمية · الربع السادس',dl:'التعلم العميق · الربع السابع',sel:'موضوعات مختارة في الذكاء الاصطناعي · الربع السابع',rl:'التعلم المعزز · الربع الثامن',rob:'الروبوتية · الربع الثامن'};
+
+/* read-only code listing with highlighting */
+const PRE=(code,lang='py')=>`<div class="code" style="cursor:default">${code.split('\n').map(l=>`<div class="ln" style="cursor:default">${hiCode(l,lang)||' '}</div>`).join('')}</div>`;
+/* predict-the-output question */
+const PRED=(code,q,opts,ans,why)=>(el,done)=>{el.innerHTML=PRE(code);const d=document.createElement('div');d.style.marginTop='10px';el.appendChild(d);MCQ(q,opts,ans,why)(d,done)};
+
+/* ---------- live Python (Pyodide, loaded once on first run) ---------- */
+const PYURL='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';let PYO=null;
+/* Python runs from the lab's own files (the viewer blocks downloads from other sites). PYHAVE = libraries this lab carries; null = no Python here */
+const pyCan=pk=>Array.isArray(PYHAVE)&&(pk||[]).every(p=>PYHAVE.includes(p));
+/* the viewer serves .txt but not .zip/.whl: the files are stored with .txt added, so requests are pointed there */
+function pyFetch(){return;window.__pyf=1;const of=window.fetch.bind(window);window.fetch=(u,o)=>{const s=typeof u==='string'?u:(u&&u.url)||String(u);if(s.startsWith(PYURL)&&/\.(whl|zip)$/.test(s))return of(s+'.txt',o);return of(u,o)}}
+function loadPy(stat){if(PYO)return PYO;pyFetch();PYO=new Promise((res,rej)=>{let t=setTimeout(()=>rej(new Error('slow')),180000);
+ const go=()=>window.loadPyodide({indexURL:PYURL}).then(p=>{clearTimeout(t);res(p)},e=>{clearTimeout(t);rej(e)});
+ if(window.loadPyodide){go();return}stat&&stat('جارٍ تجهيز بايثون داخل الصفحة (أول مرة فقط، قد تستغرق دقيقة)…');
+ const s=document.createElement('script');s.src=PYURL+'pyodide.js';s.onload=go;s.onerror=()=>{clearTimeout(t);rej(new Error('net'))};document.head.appendChild(s)});PYO.catch(()=>{PYO=null});return PYO}
+const ERRAR={SyntaxError:'خطأ لغوي: صياغة السطر لا تتبع قواعد بايثون (قوس أو نقطتان : أو علامة تنصيص ناقصة).',IndentationError:'خطأ في الإزاحة: الأسطر داخل الكتلة يجب أن تبدأ بالمسافة البادئة نفسها (4 مسافات).',NameError:'استخدمتِ اسمًا لم يُعرَّف بعد، أو كتبتِه بحالة أحرف مختلفة (بايثون تميّز بين note وNote).',TypeError:'نوع القيمة لا يناسب العملية، أو عدد المعاملات الممرَّرة للدالة غير صحيح.',IndexError:'رقم الخانة (index) خارج حدود القائمة أو النص.',KeyError:'المفتاح غير موجود في القاموس.',ValueError:'النوع صحيح لكن القيمة غير مقبولة، مثل int("abc").',ZeroDivisionError:'قسمة على صفر.',AttributeError:'الكائن لا يملك هذا التابع أو الخاصية.',FileNotFoundError:'الملف غير موجود في المسار المطلوب.',ModuleNotFoundError:'المكتبة غير مثبتة أو اسمها مكتوب خطأ.',FileExistsError:'الملف أو المجلد موجود مسبقًا.',UnboundLocalError:'استخدمتِ متغيرًا محليًا قبل إسناد قيمة له.'};
+/* RUN({code, task, out, check(stdout), err:'TypeError', stdin:[..], pkgs:[..], rows}) */
+const RUN=(o)=>(el,done)=>{const orig=o.code.trim();
+ el.innerHTML=`${o.task?`<p style="margin-top:0">${o.task}</p>`:''}<textarea class="pyed" spellcheck="false" rows="${o.rows||Math.min(16,orig.split('\n').length+1)}" aria-label="محرر بايثون">${esc(orig)}</textarea>
+ ${o.stdin?`<label class="stdin">مدخلات input() (سطر لكل قيمة): <input value="${esc(o.stdin.join(' | '))}"></label>`:''}
+ <div class="row2" style="margin-top:8px"><button class="btn run">▶ شغّلي</button><button class="rst">استعيدي الكود الأصلي</button><span class="pill py-st">${pyCan(o.pkgs)?'بايثون حقيقي داخل الصفحة':'ناتج محفوظ من تشغيل حقيقي'}</span></div>
+ <pre class="console out" aria-live="polite">الناتج يظهر هنا بعد التشغيل.</pre><div class="msg"></div>`;
+ const ta=el.querySelector('textarea'),con=el.querySelector('.out'),m=el.querySelector('.msg'),st=el.querySelector('.py-st');
+ ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end')}});
+ el.querySelector('.rst').onclick=()=>{ta.value=orig;con.textContent='الناتج يظهر هنا بعد التشغيل.';m.className='msg'};
+ const judge=(out,errName)=>{if(o.err){if(errName===o.err){say(m,'g',o.ok||`ظهر الخطأ المتوقَّع <b>${o.err}</b>. ${ERRAR[o.err]||''}`);done()}else say(m,'i',o.hintErr||`المهمة أن تظهر رسالة <b>${o.err}</b>.`);return}
+  if(errName){say(m,'b',`<b>${errName}</b>: ${ERRAR[errName]||'راجعي السطر المشار إليه.'}`);return}
+  if(!o.check||o.check(out)){say(m,'g',o.ok||'تم التشغيل بنجاح! جرّبي تعديل القيم وأعيدي التشغيل لتري الفرق.');done()}else say(m,'i',o.hint||'اشتغل الكود، لكن الناتج لا يطابق المطلوب بعد. عدّلي وأعيدي.')};
+ el.querySelector('.run').onclick=async()=>{const b=el.querySelector('.run');b.disabled=true;con.textContent='…';
+  if(!pyCan(o.pkgs)){const big=(o.pkgs||[]).filter(p=>!(PYHAVE||[]).includes(p));say(m,'i',`مكتبة <b dir="ltr">${big.join('، ')}</b> كبيرة جدًا على المتصفح، لذلك نعرض لكِ <b>الناتج الحقيقي لهذا الكود محفوظًا</b> من تشغيله على حاسب. لتجربيه بنفسك: انسخي الكود والصقيه في <b>Google Colab</b> أو Jupyter.`);
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل في Colab)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src=o.outImg;con.after(im)}b.disabled=false;done();return}
+  try{const py=await loadPy(t=>con.textContent=t);st.textContent='المفسّر جاهز ✓';
+   if(o.pkgs){con.textContent='جارٍ تحميل المكتبة '+o.pkgs.join('، ')+'…';await py.loadPackage(o.pkgs)}
+   let out='';const dec=new TextDecoder(),w={write:buf=>{out+=dec.decode(buf);return buf.length}};py.setStdout(w);py.setStderr(w);
+   const inp=el.querySelector('.stdin input'),lines=inp?inp.value.split('|').map(s=>s.trim()):[];py.setStdin({stdin:()=>{const v=lines.shift();if(v===undefined)return null;out+=v+'\n';return v}});
+   if(o.files)Object.entries(o.files).forEach(([n,t])=>{const d=n.includes('/')?n.slice(0,n.lastIndexOf('/')):'';if(d)py.FS.mkdirTree(d.startsWith('/')?d:py.FS.cwd()+'/'+d);py.FS.writeFile(n,typeof t==='string'&&t.startsWith('b64:')?Uint8Array.from(atob(t.slice(4)),c=>c.charCodeAt(0)):t)});
+   if(o.pkgs&&o.pkgs.includes('matplotlib'))py.runPython("import matplotlib\nmatplotlib.use('Agg')\nimport warnings\nwarnings.filterwarnings('ignore')\nimport matplotlib.pyplot as _p\n_p.close('all')");
+   const g=py.globals.get('dict')();let errName=null;
+   try{await py.runPythonAsync(ta.value,{globals:g});py.runPython('import sys;sys.stdout.flush()')}
+   catch(e){const msg=String(e.message||e).trim().split('\n'),ln=[...String(e.message).matchAll(/File "<exec>", line (\d+)/g)].pop(),last=msg[msg.length-1];const el2=msg.filter(x=>/^\w+(Error|Exception|Interrupt)\b/.test(x)).pop()||last;errName=(el2.match(/^(\w+(Error|Exception|Interrupt))/)||[])[1]||'Error';out+=(ln?`السطر ${ln[1]}\n`:'')+el2;
+    if(o.pkgs&&(errName==='ModuleNotFoundError'||/loading-packages/.test(String(e.message))))throw new Error('pkg')}
+   try{g.destroy()}catch(e){}
+   con.textContent=out||(o.plot?'(رسم بياني)':'(لا يوجد ناتج مطبوع)');const oi=el.querySelector('.pyimg');if(oi)oi.remove();
+   if(o.plot&&!errName){const b64=py.runPython("import sys\n_r=''\nif 'matplotlib.pyplot' in sys.modules:\n    import matplotlib.pyplot as plt, io, base64\n    if plt.get_fignums():\n        _b=io.BytesIO(); plt.savefig(_b,format='png',dpi=80,bbox_inches='tight'); plt.close('all'); _r=base64.b64encode(_b.getvalue()).decode()\n_r");
+    if(b64){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم الناتج';im.src='data:image/png;base64,'+b64;con.after(im)}}
+   judge(out,errName)}
+  catch(e){con.innerHTML='';say(m,'i',(e&&e.message==='pkg'?'تعذّر تحميل المكتبة الآن.':'تعذّر تجهيز بايثون الآن (الاتصال بطيء أو متقطع).')+' هذا هو الناتج المتوقَّع، وجرّبي الكود لاحقًا في IDLE أو PyCharm:');
+   con.textContent=o.out||'(يظهر الناتج عند التشغيل الفعلي)';const oi=el.querySelector('.pyimg');if(oi)oi.remove();if(o.outImg){const im=document.createElement('img');im.className='pyimg';im.alt='الرسم المتوقع';im.src=o.outImg;con.after(im)}done()}
+  finally{b.disabled=false}}};
+
+/* ---------- terminal simulator: steps [regex, output, hint, newPrompt] ---------- */
+const TERM=(o)=>(el,done)=>{let k=0,prompt=o.prompt||'PS C:\\>';
+ el.innerHTML=`${o.intro?`<p style="margin-top:0">${o.intro}</p>`:''}<div class="term"><div class="tbar"><i></i><i></i><i></i><span>${o.title||'Windows PowerShell (Administrator)'}</span></div><pre class="tout"></pre><div class="tin"><span class="tp"></span><input spellcheck="false" autocomplete="off" aria-label="اكتبي الأمر ثم Enter"></div></div>
+ <div class="row2" style="margin-top:8px"><span class="pill tstep"></span><button class="thint">تلميح</button></div><div class="msg"></div>`;
+ const out=el.querySelector('.tout'),inp=el.querySelector('input'),m=el.querySelector('.msg'),tp=el.querySelector('.tp'),ts=el.querySelector('.tstep');
+ const u=()=>{tp.textContent=prompt+' ';ts.textContent=k<o.steps.length?`الخطوة ${k+1} من ${o.steps.length}: ${o.steps[k][3]||''}`:'اكتملت الأوامر ✓';out.scrollTop=1e6};
+ out.textContent=o.banner||'';u();
+ el.querySelector('.thint').onclick=()=>{if(k>=o.steps.length)return;inp.value=o.steps[k][2];inp.focus();say(m,'i','وضعتُ الأمر في السطر، اقرئيه ثم اضغطي Enter.')};
+ inp.onkeydown=e=>{if(e.key!=='Enter')return;const v=inp.value.trim();inp.value='';if(!v)return;out.textContent+=`${prompt} ${v}\n`;
+  if(k>=o.steps.length){out.textContent+='\n';u();return}const s=o.steps[k];
+  if(s[0].test(v)){out.textContent+=(s[1]?s[1]+'\n':'');if(s[4])prompt=s[4];k++;m.className='msg';u();if(k===o.steps.length){say(m,'g',o.fin||'أحسنتِ!');done()}}
+  else{out.textContent+=(o.err||"The term is not recognized as the name of a cmdlet, or the command is incomplete.")+'\n';say(m,'b','الأمر غير متوقَّع في هذه الخطوة. انظري وصف الخطوة، أو استعيني بالتلميح.');u()}};
+ inp.onfocus=()=>{};el.querySelector('.term').onclick=()=>inp.focus()};
+
+/* ===== shared RL engine (grid worlds, Q-learning, SARSA) ===== */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+const ACTS=[[0,-1,'↑','أعلى'],[1,0,'→','يمين'],[0,1,'↓','أسفل'],[-1,0,'←','يسار']];
+/* world: {W,H,start:[x,y],goal:[x,y],holes:Set('x,y'),walls:Set('x,y'),rStep,rGoal,rHole,rWall} */
+function wStep(w,[x,y],a){const [dx,dy]=ACTS[a],nx=x+dx,ny=y+dy,k=nx+','+ny;
+ if(nx<0||ny<0||nx>=w.W||ny>=w.H||(w.walls&&w.walls.has(k)))return{s:[x,y],r:w.rWall,end:false,bump:true};
+ if(nx===w.goal[0]&&ny===w.goal[1])return{s:[nx,ny],r:w.rGoal,end:true};
+ if(w.holes&&w.holes.has(k))return{s:w.holeReset?w.start.slice():[nx,ny],r:w.rHole,end:!w.holeReset,hole:true};
+ return{s:[nx,ny],r:w.rStep,end:false}}
+const qKey=s=>s[0]+','+s[1];
+function qNew(w){const Q={};for(let y=0;y<w.H;y++)for(let x=0;x<w.W;x++)Q[x+','+y]=[0,0,0,0];return Q}
+function argmax(v,R){let m=Math.max(...v),c=v.map((x,i)=>x===m?i:-1).filter(i=>i>=0);return c.length===1||!R?c[0]:c[Math.floor(R()*c.length)]}
+function egreedy(Q,s,eps,R){return R()<eps?Math.floor(R()*4):argmax(Q[qKey(s)],R)}
+/* one episode; kind 'q' or 'sarsa'; returns {G,steps,path,log} */
+function episode(w,Q,{kind='q',eps=.1,alpha=.5,gamma=.9,R=Math.random,maxSteps=100,log=false}={}){
+ let s=w.start.slice(),a=egreedy(Q,s,eps,R),G=0,n=0;const path=[s.slice()],L=[];
+ while(n++<maxSteps){const o=wStep(w,s,a),k=qKey(s),q=Q[k][a];let a2=egreedy(Q,o.s,eps,R),tgt;
+  if(o.end)tgt=o.r;else tgt=o.r+gamma*(kind==='q'?Math.max(...Q[qKey(o.s)]):Q[qKey(o.s)][a2]);
+  Q[k][a]=q+alpha*(tgt-q);if(log)L.push({s:s.slice(),a,r:o.r,s2:o.s.slice(),old:q,nw:Q[k][a],next:o.end?0:(kind==='q'?Math.max(...Q[qKey(o.s)]):Q[qKey(o.s)][a2]),end:o.end});
+  G+=o.r;s=o.s;path.push(s.slice());if(o.end)break;a=a2}
+ return{G,steps:n,path,log:L}}
+function greedyPath(w,Q,max=40){let s=w.start.slice();const p=[s.slice()];let G=0;for(let i=0;i<max;i++){const a=argmax(Q[qKey(s)]),o=wStep(w,s,a);G+=o.r;s=o.s;p.push(s.slice());if(o.end)return{p,ok:!o.hole,G}}return{p,ok:false,G}}
+if(typeof module!=='undefined')module.exports={rng,ACTS,wStep,qNew,episode,greedyPath,argmax};
+
+/* ===== drawing helper for grid worlds ===== */
+function gridSVG(w,o={}){const c=o.cell||60,W=w.W*c,H=w.H*c;let s=`<svg class="gw" viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(420,W)}px">`;
+ const V=o.V,vmax=V?Math.max(1,...Object.values(V).map(Math.abs)):1;
+ for(let y=0;y<w.H;y++)for(let x=0;x<w.W;x++){const k=x+','+y;let f='light-dark(#f8f9fa,#1d2433)';
+  if(w.holes&&w.holes.has(k))f='light-dark(#d0ebff,#123a5c)';else if(w.walls&&w.walls.has(k))f='light-dark(#adb5bd,#495057)';
+  else if(V&&V[k]!==undefined&&!(x===w.goal[0]&&y===w.goal[1])){const v=V[k]/vmax;f=v>=0?`rgba(43,138,62,${Math.min(.75,v*.75+.05)})`:`rgba(224,49,49,${Math.min(.6,-v*.6+.05)})`}
+  s+=`<rect x="${x*c+1}" y="${y*c+1}" width="${c-2}" height="${c-2}" rx="8" fill="${f}" stroke="var(--line)"/>`;
+  if(w.holes&&w.holes.has(k))s+=`<text x="${x*c+c/2}" y="${y*c+c/2+8}" text-anchor="middle" font-size="${c*.4}">${w.holeIcon||'💧'}</text>`;
+  if(w.walls&&w.walls.has(k))s+=`<text x="${x*c+c/2}" y="${y*c+c/2+8}" text-anchor="middle" font-size="${c*.4}">🧱</text>`;
+  if(o.arrows&&o.arrows[k]!==undefined&&!(w.holes&&w.holes.has(k))&&!(x===w.goal[0]&&y===w.goal[1]))s+=`<text x="${x*c+c/2}" y="${y*c+c/2+9}" text-anchor="middle" font-size="${c*.42}" font-weight="800" fill="var(--ink)" opacity=".8">${ACTS[o.arrows[k]][2]}</text>`;
+  if(o.nums&&V&&V[k]!==undefined&&!(w.holes&&w.holes.has(k))&&!(x===w.goal[0]&&y===w.goal[1]))s+=`<text x="${x*c+5}" y="${y*c+14}" font-size="11" fill="var(--soft)" direction="ltr">${V[k].toFixed(1)}</text>`}
+ if(o.path&&o.path.length>1)s+=`<polyline points="${o.path.map(([x,y])=>`${x*c+c/2},${y*c+c/2}`).join(' ')}" fill="none" stroke="${o.pathColor||'#e8590c'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
+ s+=`<text x="${w.goal[0]*c+c/2}" y="${w.goal[1]*c+c/2+9}" text-anchor="middle" font-size="${c*.45}">${w.goalIcon||'🔋'}</text>`;
+ if(w.startIcon)s+=`<text x="${w.start[0]*c+c/2}" y="${w.start[1]*c+c-6}" text-anchor="middle" font-size="${c*.22}">${w.startIcon}</text>`;
+ const a=o.agent||w.start;s+=`<text x="${a[0]*c+c/2}" y="${a[1]*c+c/2+10}" text-anchor="middle" font-size="${c*.5}">${o.agentIcon||'🤖'}</text>`;
+ return s+'</svg>'}
+const sx=s=>`(${s[0]},${s[1]})`;
+
+/* ===== R1: three roads to college (exploration vs exploitation) ===== */
+function simRoads(el,done){const RD=[{n:'الطريق الدائري',ic:'🛣️',m:30,sd:3},{n:'طريق الملك فهد',ic:'🚗',m:22,sd:7},{n:'الطريق الداخلي',ic:'🏘️',m:27,sd:2}];
+ let day=0,me=RD.map(()=>[]),fd=false;const seen=new Set();const tm=i=>Math.max(10,Math.round(RD[i].m+RD[i].sd*((Math.random()+Math.random()+Math.random()-1.5)*1.4)));
+ el.innerHTML=`${EX('انتقلتِ لبيت جديد، وأمامك <b>ثلاث طرق</b> إلى الكلية، ولا أحد أخبرك أيها أسرع. ماذا تفعلين؟ تجرّبين! كل صباح تختارين طريقًا وتنظرين: كم دقيقة أخذ؟ ومع الأيام تعرفين الأفضل.')}
+ ${NM('هذا هو <b>التعلم المعزز</b>: لا أحد يعطيك الإجابة الصحيحة مسبقًا. أنتِ (<b>الوكيل</b>) تجرّبين <b>فعلًا</b>، و<b>البيئة</b> (الشوارع) تردّ عليك بنتيجة (<b>مكافأة</b>: كلما قلّ الوقت كان أفضل)، فتتعلمين من التجربة.')}
+ ${HOW('اختاري طريقًا كل يوم بالضغط عليه، وانظري كم دقيقة أخذ.','جرّبي الطرق الثلاثة، ثم قرري: أيها أسرع في المتوسط؟','بعدها اضغطي «دعي الوكيل يتعلم» وقارني بين وكيل لا يجرّب أبدًا ووكيل يجرّب أحيانًا.')}
+ <div class="rl-roads">${RD.map((r,i)=>`<button class="rl-road" data-i="${i}"><span class="ic">${r.ic}</span><b>${r.n}</b><small id="rs${i}">لم تجرّبيه بعد</small></button>`).join('')}</div>
+ <div class="pill" id="rinfo">اليوم 1: اختاري طريقك إلى الكلية.</div>
+ <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px"><b>🤖 وكيل يتعلم 100 يوم وحده</b>
+ <label style="display:block;margin:6px 0">نسبة التجريب ε (كم مرة يجرّب طريقًا عشوائيًا بدل الأفضل عنده): <b id="ev">0.1</b><input id="eps" type="range" min="0" max="1" step="0.05" value="0.1" style="width:100%;direction:ltr"></label>
+ <button class="btn" id="agent">دعي الوكيل يتعلم</button><div id="ares" style="margin-top:6px"></div></div>
+ <ol class="xltasks"><li data-t="all">جرّبي الطرق الثلاثة بنفسك</li><li data-t="e0">شغّلي الوكيل مع ε = 0 (لا يجرّب أبدًا)</li><li data-t="e1">شغّلي الوكيل مع ε = 0.1</li></ol><div class="msg"></div>`;
+ const $=s=>el.querySelector(s),m=$('.msg'),mark=()=>{seen.forEach(k=>{const li=el.querySelector(`li[data-t="${k}"]`);li&&li.classList.add('ok')});
+  if(seen.size===3&&!fd){fd=true;say(m,'g','أحسنتِ! لاحظتِ: الوكيل الذي <b>لا يجرّب أبدًا</b> قد يتمسك بأول طريق جرّبه حتى لو لم يكن الأفضل. والذي <b>يجرّب أحيانًا</b> يكتشف الطريق الأسرع. هذا اسمه <b>التوازن بين الاستكشاف والاستغلال</b>:<br>• <b>استكشاف</b> = تجربة شيء جديد قد يكون أفضل.<br>• <b>استغلال</b> = استخدام أفضل ما تعرفينه الآن.');done()}};
+ el.querySelectorAll('.rl-road').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,t=tm(i);me[i].push(t);day++;
+  const avg=me[i].reduce((a,b)=>a+b,0)/me[i].length;$('#rs'+i).innerHTML=`جرّبتِه ${me[i].length} مرة · المتوسط <b>${avg.toFixed(0)}</b> دقيقة`;
+  $('#rinfo').innerHTML=`اليوم ${day}: سلكتِ «${RD[i].n}» فوصلتِ في <b>${t} دقيقة</b>. ${t<=20?'😀 ممتاز!':t>=30?'😓 تأخرتِ قليلًا':''}`;
+  if(me.every(x=>x.length)){seen.add('all');const best=me.map(x=>x.reduce((a,b)=>a+b,0)/x.length);const bi=best.indexOf(Math.min(...best));el.querySelectorAll('.rl-road').forEach((x,j)=>x.classList.toggle('best',j===bi))}mark()});
+ $('#eps').oninput=e=>$('#ev').textContent=e.target.value;
+ $('#agent').onclick=()=>{const eps=+$('#eps').value;let runs=40,good=0,tot=0;for(let r=0;r<runs;r++){const S=[0,0,0],N=[0,0,0];let t=0;
+   for(let d=0;d<100;d++){let i;if(N.some(n=>!n)&&eps>0&&Math.random()<eps)i=Math.floor(Math.random()*3);else if(N.every(n=>!n))i=Math.floor(Math.random()*3);else if(Math.random()<eps)i=Math.floor(Math.random()*3);else{const av=S.map((s,j)=>N[j]?s/N[j]:1e9);i=av.indexOf(Math.min(...av))}
+    const x=tm(i);S[i]+=x;N[i]++;t+=x}const av=S.map((s,j)=>N[j]?s/N[j]:1e9);if(av.indexOf(Math.min(...av))===1)good++;tot+=t/100}
+  $('#ares').innerHTML=`<div class="rl-kv"><span>جرّبنا 40 وكيلًا، كل واحد 100 يوم</span><span>اكتشف الطريق الأسرع: <b>${good} من 40</b></span><span>متوسط الرحلة: <b>${(tot/runs).toFixed(1)}</b> دقيقة</span></div>`;
+  if(eps===0)seen.add('e0');if(Math.abs(eps-.1)<.001)seen.add('e1');mark();
+  if(eps===0)say(m,'i','مع ε = 0 كثير من الوكلاء <b>علقوا</b> بأول طريق جرّبوه، لأنهم لا يجرّبون غيره أبدًا!');else if(eps>=.6)say(m,'i','مع ε كبير يجرّب الوكيل كثيرًا حتى بعد أن يعرف الأفضل، فيضيّع وقتًا. التوازن هو السر.')}}
+
+/* ===== R2: you are the agent (S, A, R, S') ===== */
+const W1={W:4,H:4,start:[0,3],goal:[3,0],holes:new Set(['1,1','2,2']),walls:new Set(['2,0']),rStep:-1,rGoal:10,rHole:-10,rWall:-5};
+function simLoop(el,done){let s=W1.start.slice(),G=0,n=0,rows=[],over=false,fd=false,best=-1e9;
+ el.innerHTML=`${EX('روبوت تنظيف في الصف، وبطاريته قاربت على الانتهاء. يجب أن يصل إلى <b>الشاحن 🔋</b>. كل خطوة تكلّفه شيئًا من البطارية، والماء 💧 يعطّله، والجدار 🧱 يصدمه.')}
+ ${NM('أنتِ الآن <b>الوكيل</b> 🤖. وفي كل خطوة تتكرر الدورة نفسها:<br><b>الحالة S</b> (أين أنا؟) ← <b>الفعل A</b> (أين أتحرك؟) ← <b>المكافأة R</b> (كم ربحت أو خسرت؟) ← <b>الحالة الجديدة S\'</b>.')}
+ <div class="rl-kv"><span>➖1 لكل خطوة</span><span>➕10 للوصول للشاحن</span><span>➖5 الاصطدام بالجدار أو الحافة</span><span>➖10 السقوط في الماء</span></div>
+ <div id="g"></div><div class="rl-pad"><button class="u" data-a="0">↑</button><button class="l" data-a="3">←</button><button class="d" data-a="2">↓</button><button class="r" data-a="1">→</button></div>
+ <div class="pill" id="sum"></div><div class="rl-log"><table><thead><tr><th>#</th><th>الحالة S</th><th>الفعل A</th><th>المكافأة R</th><th>الحالة الجديدة S'</th></tr></thead><tbody id="lg"></tbody></table></div>
+ <button id="again" style="margin-top:8px">ابدئي من جديد</button>
+ ${HOW('حرّكي الروبوت بالأسهم، وراقبي كل سطر يظهر في الجدول: هذه دورة الوكيل والبيئة.','حاولي أن تصلي للشاحن بأعلى مجموع نقاط ممكن.')}
+ <ol class="xltasks"><li data-t="reach">أوصلي الروبوت للشاحن</li><li data-t="best">اجمعي أعلى مجموع ممكن: <b>+5</b> (أقصر طريق آمن)</li></ol><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const draw=()=>{$('#g').innerHTML=gridSVG(W1,{agent:s,path:rows.length?[W1.start,...rows.map(r=>r.s2)]:null});$('#sum').innerHTML=`عدد الخطوات: <b>${n}</b> · مجموع المكافآت G = <b>${G}</b>${over?' · انتهت المحاولة':''}`};
+ el.querySelectorAll('.rl-pad button').forEach(b=>b.onclick=()=>{if(over)return;const a=+b.dataset.a,o=wStep(W1,s,a);n++;G+=o.r;rows.push({s:s.slice(),a,r:o.r,s2:o.s.slice()});
+  $('#lg').insertAdjacentHTML('afterbegin',`<tr><td>${n}</td><td dir="ltr">${sx(s)}</td><td>${ACTS[a][2]} ${ACTS[a][3]}</td><td dir="ltr" style="color:${o.r>0?'var(--good)':'var(--bad)'};font-weight:700">${o.r>0?'+':''}${o.r}</td><td dir="ltr">${sx(o.s)}</td></tr>`);
+  s=o.s;if(o.end){over=true;if(o.hole)say(m,'b','💧 سقط الروبوت في الماء! −10. اضغطي «ابدئي من جديد».');else{el.querySelector('li[data-t="reach"]').classList.add('ok');best=Math.max(best,G);
+   if(G>=5){el.querySelector('li[data-t="best"]').classList.add('ok');if(!fd){fd=true;say(m,'g',`ممتاز! وصلتِ بمجموع <b>+${G}</b>، وهو أعلى ما يمكن. لاحظي: الهدف ليس مكافأة خطوة واحدة، بل <b>مجموع المكافآت كلها</b> (اسمه <b>العائد التراكمي</b>). ولهذا الطريق القصير الآمن هو الأفضل.`);done()}}
+   else say(m,'i',`وصلتِ! المجموع ${G}. هل يوجد طريق أقصر يعطي مجموعًا أعلى؟ جرّبي مرة أخرى.`)}}
+  else if(o.bump)say(m,'b','🧱 اصطدام! −5. الروبوت بقي في مكانه.');else m.className='msg';draw()});
+ $('#again').onclick=()=>{s=W1.start.slice();G=0;n=0;rows=[];over=false;$('#lg').innerHTML='';m.className='msg';draw()};draw()}
+
+/* ===== R2: discount factor ===== */
+function simDisc(el,done){let g=.9,fd=false;const seen=new Set();
+ const A=[5,0,0,0,0,0],B=[0,0,0,0,0,12];
+ el.innerHTML=`${EX('خيّرتك أختك: «أعطيك <b>5 قطع شوكولاتة الآن</b>، أو <b>12 قطعة بعد 5 أيام</b>». ماذا تختارين؟ إذا كنتِ <b>صبورة</b> تنتظرين الـ 12. وإذا كنتِ <b>مستعجلة</b> تأخذين الـ 5 الآن.')}
+ ${NM('الوكيل كذلك: عنده رقم اسمه <b>عامل الخصم γ (جاما)</b> بين 0 و1 يحدد «صبره»:<br>• γ قريب من <b>1</b> = صبور، يهتم بالمكافآت البعيدة.<br>• γ قريب من <b>0</b> = مستعجل، يهتم بالمكافأة الآن فقط.<br>كل مكافأة مستقبلية «تصغر» بضربها في γ مرة لكل يوم انتظار.')}
+ <label style="display:block;margin:8px 0">صبر الوكيل γ = <b id="gv">0.9</b><input id="g" type="range" min="0" max="1" step="0.05" value="0.9" style="width:100%;direction:ltr"></label>
+ <div class="rl-two"><div class="rl-box"><h4>🍫 5 الآن</h4><div id="ta"></div></div><div class="rl-box"><h4>🍫 12 بعد 5 أيام</h4><div id="tb"></div></div></div>
+ <div class="pill" id="dec" style="margin-top:8px"></div><p class="mini">قانون الملزمة: <span dir="ltr">G = r₀ + γ·r₁ + γ²·r₂ + …</span></p>
+ ${HOW('حرّكي γ، وشاهدي كيف «تصغر» الـ 12 قطعة كلما بعدت.','اجعلي الوكيل يختار «12 بعد 5 أيام».','ثم اجعليه يختار «5 الآن».')}
+ <ol class="xltasks"><li data-t="b">وكيل صبور يختار الـ 12</li><li data-t="a">وكيل مستعجل يختار الـ 5</li></ol><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const tbl=R=>{let G=0;const rows=R.map((r,i)=>{const v=r*g**i;G+=v;return `<tr><td>اليوم ${i}</td><td dir="ltr">${r}</td><td dir="ltr">${r?`${r} × ${g}<sup>${i}</sup> = <b>${v.toFixed(2)}</b>`:'0'}</td></tr>`}).join('');return [`<table class="dp" style="direction:rtl"><tr><th>متى</th><th>المكافأة</th><th>قيمتها الآن</th></tr>${rows}</table>`,G]};
+ const upd=()=>{const [ha,Ga]=tbl(A),[hb,Gb]=tbl(B);$('#ta').innerHTML=ha+`<div class="pill">المجموع G = <b>${Ga.toFixed(2)}</b></div>`;$('#tb').innerHTML=hb+`<div class="pill">المجموع G = <b>${Gb.toFixed(2)}</b></div>`;
+  const pick=Gb>Ga?'b':'a';$('#dec').innerHTML=`الوكيل يختار: <b>${pick==='b'?'12 بعد 5 أيام (صبور) 🧘‍♀️':'5 الآن (مستعجل) ⚡'}</b>`;seen.add(pick);seen.forEach(k=>el.querySelector(`li[data-t="${k}"]`).classList.add('ok'));
+  if(seen.size===2&&!fd){fd=true;say(m,'g',`أحسنتِ! الحد الفاصل هنا قرابة γ = 0.84. نختار γ حسب المهمة: لعبة طويلة أو روبوت يخطط لمسافة بعيدة يحتاج γ قريبًا من 1، ومهمة تهمها النتيجة السريعة تحتاج γ أصغر. وهذه المكافأة المجموعة بعد الخصم اسمها <b>المكافأة التراكمية المخصومة</b>.`);done()}};
+ $('#g').oninput=e=>{g=+e.target.value;$('#gv').textContent=g;upd()};upd()}
+
+/* ===== R3: Q-learning on the charger grid ===== */
+function simQL(el,done){let Q=qNew(W1),ep=0,hist=[],fd=false,busy=false,eps=.2,al=.5,ga=.9;const seen=new Set();let R=rng(5);
+ el.innerHTML=`${EX('بدل أن تحرّكي الروبوت بنفسك، نتركه <b>يتعلم وحده</b>. يحمل معه <b>دفترًا</b> فيه لكل خانة ولكل اتجاه رقم: «كم هو جيد أن أتحرك هنا؟». في البداية كل الأرقام أصفار. وبعد كل خطوة يحدّث الرقم حسب ما حصل.')}
+ ${NM('هذا الدفتر اسمه <b>جدول Q</b>، والطريقة اسمها <b>Q-Learning</b>. بعد آلاف الخطوات، يكفي الروبوت أن ينظر في دفتره ويختار في كل خانة الاتجاه صاحب أكبر رقم.')}
+ <div id="g"></div>
+ <div class="row2"><button class="btn" id="one">▶ رحلة تدريب واحدة</button><button id="fifty">⏩ 50 رحلة</button><button id="best">🏁 اختبري ما تعلّمه</button><button id="rst">مسح الدفتر</button></div>
+ <label style="display:block;margin:6px 0">نسبة التجريب ε = <b id="ev">0.2</b><input id="eps" type="range" min="0" max="1" step="0.05" value="0.2" style="width:100%;direction:ltr"></label>
+ <div class="pill" id="info">الدفتر فارغ. اضغطي «رحلة تدريب واحدة».</div><div id="ch"></div>
+ <p class="mini">الألوان: <span style="color:#2b8a3e">■</span> خانة جيدة (قريبة من الشاحن) · <span style="color:#e03131">■</span> خانة سيئة · السهم = أفضل اتجاه في الدفتر الآن.</p>
+ ${HOW('اضغطي «رحلة تدريب واحدة» مرات قليلة: لاحظي الروبوت يتخبط في البداية.','اضغطي «50 رحلة» ولاحظي الألوان والأسهم تتكون.','اضغطي «اختبري ما تعلّمه»: هل يصل للشاحن بأقصر طريق؟')}
+ <ol class="xltasks"><li data-t="tr">درّبي الروبوت 50 رحلة على الأقل</li><li data-t="ok">اختبريه حتى يصل بأقصر طريق (6 خطوات)</li></ol><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const V=()=>{const v={},ar={};for(const k in Q){v[k]=Math.max(...Q[k]);ar[k]=Q[k].every(x=>x===0)?undefined:argmax(Q[k])}return[v,ar]};
+ const chart=()=>{if(hist.length<2){$('#ch').innerHTML='';return}const Wd=320,Hh=90,mn=Math.min(...hist,-20),mx=Math.max(...hist,6),X=i=>20+i*(Wd-30)/(hist.length-1),Y=v=>Hh-14-(v-mn)/(mx-mn)*(Hh-24);
+  $('#ch').innerHTML=`<svg viewBox="0 0 ${Wd} ${Hh}" style="width:100%;max-width:380px"><text x="${Wd-4}" y="10" text-anchor="end" font-size="10" fill="var(--soft)">مجموع النقاط في كل رحلة</text><line x1="20" x2="${Wd-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><polyline points="${hist.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#0b7285" stroke-width="2"/><text x="${Wd/2}" y="${Hh-2}" text-anchor="middle" font-size="10" fill="var(--soft)">رقم الرحلة ←</text></svg>`};
+ const draw=(agent,path)=>{const [v,ar]=V();$('#g').innerHTML=gridSVG(W1,{V:v,arrows:ar,agent,path,nums:true})};
+ const wait=t=>new Promise(r=>setTimeout(r,t));
+ $('#eps').oninput=e=>{eps=+e.target.value;$('#ev').textContent=eps};
+ $('#one').onclick=async()=>{if(busy)return;busy=true;const o=episode(W1,Q,{eps,alpha:al,gamma:ga,R,maxSteps:60});ep++;hist.push(o.G);
+  for(let i=0;i<o.path.length;i++){draw(o.path[i],o.path.slice(0,i+1));await wait(150)}
+  $('#info').innerHTML=`رحلة رقم <b>${ep}</b>: ${o.steps} خطوة، المجموع <b>${o.G}</b>`;chart();busy=false;if(ep>=50){seen.add('tr');mark()}};
+ $('#fifty').onclick=()=>{if(busy)return;for(let i=0;i<50;i++){const o=episode(W1,Q,{eps,alpha:al,gamma:ga,R,maxSteps:60});ep++;hist.push(o.G)}draw();chart();$('#info').innerHTML=`تدرّب الروبوت <b>${ep}</b> رحلة. آخر مجموع: <b>${hist[hist.length-1]}</b>`;if(ep>=50){seen.add('tr');mark()}};
+ $('#best').onclick=async()=>{if(busy)return;busy=true;const p=greedyPath(W1,Q,20);for(let i=0;i<p.p.length;i++){draw(p.p[i],p.p.slice(0,i+1));await wait(200)}busy=false;
+  if(p.ok&&p.p.length===7){seen.add('ok');$('#info').innerHTML=`🏁 وصل بأقصر طريق: 6 خطوات، المجموع <b>+${p.G}</b>`}else $('#info').innerHTML=p.ok?`وصل في ${p.p.length-1} خطوة. درّبيه أكثر ليجد الأقصر.`:'لم يصل بعد 😕 درّبيه أكثر.';mark()};
+ $('#rst').onclick=()=>{if(busy)return;Q=qNew(W1);ep=0;hist=[];draw();chart();$('#info').textContent='الدفتر فارغ من جديد.'};
+ const mark=()=>{seen.forEach(k=>el.querySelector(`li[data-t="${k}"]`).classList.add('ok'));if(seen.size===2&&!fd){fd=true;say(m,'g','رائع! الروبوت تعلّم وحده بالتجربة والخطأ، دون أن يعطيه أحد الطريق. لاحظي الأرقام الخضراء تزيد كلما اقتربنا من الشاحن: الدفتر صار «خريطة قيمة» للمكان. وهذا هو <b>Q-Learning</b>.');done()}};
+ draw()}
+
+/* ===== R3: one Q update by hand (book exercise) ===== */
+function simUpd(el,done){const cases=[{q:0,r:-1,mx:0,a:.5,g:.9},{q:2,r:-1,mx:6,a:.5,g:.9},{q:4,r:10,mx:0,a:.1,g:.9}];let ci=0,fd=false,ok=0;
+ el.innerHTML=`${EX('أنتِ تقدّرين أن مشوارك للكلية يأخذ 20 دقيقة. اليوم أخذ 30. هل تغيّرين تقديرك إلى 30 مباشرة؟ لا! تعدّلينه <b>قليلًا</b> باتجاه الجديد، مثلًا إلى 25. وكلما تكررت التجربة، يقترب تقديرك من الحقيقة.')}
+ ${NM('معادلة Q-Learning تفعل الشيء نفسه:<br><b>الرقم الجديد = الرقم القديم + α × (ما حدث فعلًا − الرقم القديم)</b><br>• «ما حدث فعلًا» = المكافأة r + γ × أفضل رقم في الخانة التالية.<br>• <b>α (ألفا)</b> = معدل التعلم: كم أعدّل؟ (0.5 يعني نصف الفرق).')}
+ <div class="rl-formula">Q(s,a) ← Q(s,a) + α · [ r + γ · max Q(s′,a′) − Q(s,a) ]</div>
+ <div id="cs"></div><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const show=()=>{const c=cases[ci],tgt=c.r+c.g*c.mx,ans=c.q+c.a*(tgt-c.q);
+  $('#cs').innerHTML=`<div class="rl-box"><h4>مثال ${ci+1} من ${cases.length}${ci===0?' (تدريب الملزمة)':''}</h4><div class="rl-kv"><span>Q القديم = <b>${c.q}</b></span><span>المكافأة r = <b>${c.r}</b></span><span>أفضل رقم في الخانة التالية = <b>${c.mx}</b></span><span>α = <b>${c.a}</b></span><span>γ = <b>${c.g}</b></span></div>
+  <p>① «ما حدث فعلًا» = r + γ × أفضل رقم = <span dir="ltr">${c.r} + ${c.g} × ${c.mx}</span> = <input id="t" inputmode="decimal" style="width:80px;direction:ltr"></p>
+  <p>② الرقم الجديد = <span dir="ltr">${c.q} + ${c.a} × (① − ${c.q})</span> = <input id="n" inputmode="decimal" style="width:80px;direction:ltr"></p><button class="btn" id="chk">تحققي</button></div>`;
+  $('#chk').onclick=()=>{const t=parseFloat($('#t').value.replace('٫','.')),n=parseFloat($('#n').value.replace('٫','.'));
+   if(Math.abs(t-tgt)>.01)return say(m,'b',`① غير صحيح. احسبي: ${c.r} + (${c.g} × ${c.mx}).`);
+   if(Math.abs(n-ans)>.01)return say(m,'b',`② غير صحيح. الفرق = ${+tgt.toFixed(2)} − ${c.q} = ${+(tgt-c.q).toFixed(2)}، اضربيه في ${c.a} ثم أضيفي ${c.q}.`);
+   ok++;if(ci<cases.length-1){say(m,'g',`صحيح! الرقم الجديد = <b>${+ans.toFixed(3)}</b>. ${ci===0?'لاحظي: خطوة كلّفت −1 فنزل الرقم قليلًا إلى −0.5.':'الخانة التالية جيدة، فارتفع الرقم رغم أن الخطوة كلّفت −1.'}`);ci++;setTimeout(show,1400)}
+   else if(!fd){fd=true;say(m,'g',`ممتاز! أنهيتِ الأمثلة الثلاثة. لاحظي في الأخير: α = 0.1 صغير، فتحرك الرقم <b>قليلًا</b> فقط (من 4 إلى 4.6) رغم المكافأة الكبيرة. هذه وظيفة معدل التعلم.`);done()}}};show()}
+
+/* ===== R3: Q-learning vs SARSA on the cliff ===== */
+function simCliff(el,done){const holes=new Set();for(let x=1;x<7;x++)holes.add(x+',3');
+ const w={W:8,H:4,start:[0,3],goal:[7,3],holes,holeReset:true,holeIcon:'🌊',goalIcon:'🏁',rStep:-1,rGoal:10,rHole:-50,rWall:-1};let trained=0,fd=false;
+ el.innerHTML=`${EX('طريق إلى المدرسة بجانب <b>بحر</b> 🌊: الطريق الملاصق للشاطئ <b>أقصر</b>، لكن لو زلّت قدمك تقعين في الماء. والطريق البعيد عن الشاطئ <b>أطول قليلًا</b> لكنه آمن. وتذكّري: الوكيل أثناء التعلم <b>يجرّب أحيانًا</b> خطوة عشوائية (ε).')}
+ ${NM('<b>Q-Learning</b> «جريئة»: تتعلم أفضل طريق نظريًا، وكأنها لن تخطئ أبدًا.<br><b>SARSA</b> «حذرة»: تتعلم من الخطوات التي تقوم بها فعلًا، بما فيها أخطاء التجريب، فتبتعد عن الخطر.')}
+ <button class="btn" id="cgo">درّبي الاثنتين 400 رحلة</button>
+ <div class="rl-two" style="margin-top:8px"><div class="rl-box"><h4>Q-Learning (جريئة)</h4><div id="gq">${gridSVG(w,{cell:44})}</div></div><div class="rl-box"><h4>SARSA (حذرة)</h4><div id="gs">${gridSVG(w,{cell:44})}</div></div></div>
+ <div class="pill" id="info" style="margin-top:8px">اضغطي الزر لتدريب الخوارزميتين على المكان نفسه.</div>
+ <div id="q2" style="margin-top:8px"></div><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ $('#cgo').onclick=()=>{const res={};for(const kind of ['q','sarsa']){let A=0;for(let sd=1;sd<=20;sd++){const Q2=qNew(w),R2=rng(sd*7+1),G=[];for(let e=0;e<400;e++)G.push(episode(w,Q2,{kind,eps:.1,alpha:.5,gamma:1,R:R2,maxSteps:200}).G);A+=G.slice(-200).reduce((a,b)=>a+b,0)/200}
+   const Q=qNew(w),R=rng(4);for(let e=0;e<400;e++)episode(w,Q,{kind,eps:.1,alpha:.5,gamma:1,R,maxSteps:200});
+   const p=greedyPath(w,Q,30);res[kind]={p,avg:A/20};$(kind==='q'?'#gq':'#gs').innerHTML=gridSVG(w,{cell:44,path:p.p,pathColor:kind==='q'?'#e8590c':'#1971c2',agent:w.start})}
+  trained++;$('#info').innerHTML=`طول الطريق: Q-Learning <b>${res.q.p.p.length-1}</b> خطوة · SARSA <b>${res.sarsa.p.p.length-1}</b> خطوة<br>متوسط النقاط <b>أثناء التدريب</b> (20 تجربة، مع التجريب): Q-Learning <b>${res.q.avg.toFixed(1)}</b> · SARSA <b>${res.sarsa.avg.toFixed(1)}</b>`;
+  $('#q2').innerHTML='';MCQ('لماذا كانت نقاط SARSA <b>أثناء التدريب</b> أعلى رغم أن طريقها أطول؟',['لأنها تبتعد عن الشاطئ، فلا تسقط في الماء حين تجرّب خطوة عشوائية','لأنها أذكى دائمًا من Q-Learning','لأن طريقها أقصر'],0,'بالضبط. Q-Learning تمشي بجانب الماء، فإذا جرّبت خطوة عشوائية سقطت وخسرت −50. أما SARSA فتعلّمت من أخطائها الحقيقية فابتعدت. لذلك نفضّل SARSA حين يكون الخطأ مكلفًا في الواقع (روبوت حقيقي، سيارة)، ونفضّل Q-Learning حين نريد أفضل طريق نهائي.')($('#q2'),()=>{if(!fd){fd=true;done()}})}}
+
+/* ===== R4: knapsack DP table (book exercise 2) ===== */
+function simKnap(el,done){const wt=[2,3,4,5],val=[3,4,5,6],C=5,n=4;let i=1,w=0,dp,fd=false,phase='fill';
+ const init=()=>{dp=Array.from({length:n+1},(_,r)=>Array(C+1).fill(r===0?0:null));i=1;w=0;phase='fill'};init();
+ el.innerHTML=`${EX('عندك <b>حقيبة سفر</b> تتسع لـ <b>5 كيلو</b> فقط، وأمامك 4 هدايا لكل واحدة وزن وقيمة. كيف تختارين أغلى مجموعة؟ بدل أن تجرّبي كل الاحتمالات، تحلين المسألة <b>خطوة صغيرة بعد خطوة</b> وتكتبين كل نتيجة في جدول، حتى لا تحسبيها مرتين.')}
+ ${NM('هذه فكرة <b>البرمجة الديناميكية</b>: نقسّم المسألة الكبيرة إلى مسائل صغيرة، ونحل كل واحدة <b>مرة واحدة فقط</b> ونحفظ جوابها في جدول.')}
+ <div class="rl-kv">${wt.map((x,k)=>`<span>🎁 ${k+1}: وزن <b>${x}</b> · قيمة <b>${val[k]}</b></span>`).join('')}</div>
+ <div id="tb"></div><div class="pill" id="ex" style="margin:6px 0"></div>
+ <div class="row2"><button class="btn" id="st">الخانة التالية</button><button id="all">أكملي الجدول</button><button id="rs">من البداية</button></div>
+ ${HOW('كل خانة تجيب عن سؤال: «أفضل قيمة بالهدايا من 1 حتى هذا الصف، في حقيبة بهذا الوزن».','اضغطي «الخانة التالية» واقرئي الشرح: لكل هدية خياران: <b>نتركها</b> أو <b>نأخذها</b>، ونختار الأكبر.','بعد اكتمال الجدول، الخانة الأخيرة هي الجواب، والخانات الخضراء تخبرك أي الهدايا اخترنا.')}
+ <div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const table=(cur,refs=[],picks=[])=>{let h=`<table class="dp"><tr><th class="it">الهدية \\ وزن الحقيبة</th>${[...Array(C+1).keys()].map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  for(let r=0;r<=n;r++){h+=`<tr><th class="it">${r?`🎁${r} (${wt[r-1]}، ${val[r-1]})`:'بلا هدايا'}</th>`;for(let c=0;c<=C;c++){const k=r+','+c;let cls=cur===k?'cur':refs.includes(k)?'ref':picks.includes(k)?'pick':'';h+=`<td class="${cls}">${dp[r][c]===null?'':dp[r][c]}</td>`}h+='</tr>'}return h+'</table>'};
+ const step=(quiet)=>{if(phase!=='fill')return false;const W=wt[i-1],V=val[i-1],skip=dp[i-1][w];let take=null;if(W<=w)take=V+dp[i-1][w-W];dp[i][w]=take!==null?Math.max(skip,take):skip;
+  if(!quiet){$('#tb').innerHTML=table(i+','+w,[(i-1)+','+w].concat(take!==null?[(i-1)+','+(w-W)]:[]));
+   $('#ex').innerHTML=`الهدية ${i} وحقيبة وزنها ${w}: ${take===null?`الهدية وزنها ${W} أثقل من ${w}، فلا نستطيع أخذها ← نأخذ الرقم من فوق: <b>${skip}</b>`:`نتركها = <b>${skip}</b> (الخانة التي فوق) · نأخذها = ${V} + ${dp[i-1][w-W]} = <b>${take}</b> ← نختار الأكبر <b>${dp[i][w]}</b>`}`}
+  w++;if(w>C){w=0;i++}if(i>n){phase='done';finish()}return true};
+ const finish=()=>{const picks=[];let c=C;const chosen=[];for(let r=n;r>=1;r--){if(dp[r][c]!==dp[r-1][c]){picks.push(r+','+c);chosen.push(r);c-=wt[r-1]}}
+  $('#tb').innerHTML=table(n+','+C,[],picks);$('#ex').innerHTML=`الجواب في آخر خانة: أعلى قيمة = <b>${dp[n][C]}</b> باختيار الهدايا <b>${chosen.reverse().join(' و')}</b> (الوزن ${chosen.reduce((a,r)=>a+wt[r-1],0)}).`;
+  if(!fd){fd=true;say(m,'g','أحسنتِ! هذه طريقة الملزمة نفسها. لاحظي: كل خانة احتاجت فقط خانتين من الصف الذي فوقها، ولم نعِد أي حساب. لهذا البرمجة الديناميكية سريعة ودقيقة.');done()}};
+ $('#st').onclick=()=>step(false);$('#all').onclick=()=>{while(step(true));};$('#rs').onclick=()=>{init();$('#tb').innerHTML=table();$('#ex').textContent='اضغطي «الخانة التالية».';m.className='msg'};
+ $('#tb').innerHTML=table();$('#ex').textContent='الصف الأول أصفار: بلا هدايا قيمتها صفر. اضغطي «الخانة التالية».'}
+
+/* ===== R4: portfolio with a budget (book exercise 1) ===== */
+function simPort(el,done){const A=[['A',5,12],['B',7,16],['C',4,9],['D',3,6]],B=15;const on=new Set();let fd=false,tries=0;
+ el.innerHTML=`${EX('معك <b>15 ألف ريال</b> تريدين استثمارها، وأمامك أربع فرص. لكل فرصة <b>تكلفة</b> و<b>عائد</b> متوقع. كيف تختارين المجموعة التي تعطي أعلى عائد دون أن تتجاوزي ميزانيتك؟ هذه نفس مسألة الحقيبة! الميزانية = وزن الحقيبة.')}
+ ${HOW('اضغطي على الفرص لاختيارها أو إلغائها.','حاولي الوصول لأعلى عائد دون تجاوز 15.','ثم اضغطي «دعي البرمجة الديناميكية تحل» وقارني.')}
+ <div class="rl-assets">${A.map(([n,c,r])=>`<button class="rl-asset" data-n="${n}"><b>${n}</b><small>التكلفة ${c}</small><small>العائد <b style="display:inline;font-size:14px">${r}</b></small></button>`).join('')}</div>
+ <div class="pill" id="sum"></div> <button id="dp" style="margin-top:8px">دعي البرمجة الديناميكية تحل</button><div id="sol"></div><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const upd=()=>{let c=0,r=0;on.forEach(n=>{const a=A.find(x=>x[0]===n);c+=a[1];r+=a[2]});$('#sum').innerHTML=`التكلفة: <b style="color:${c>B?'var(--bad)':'inherit'}">${c}</b> من ${B} · العائد: <b>${r}</b>${c>B?' · ⚠ تجاوزتِ الميزانية':''}`;return[c,r]};
+ el.querySelectorAll('.rl-asset').forEach(b=>b.onclick=()=>{const n=b.dataset.n;on.has(n)?on.delete(n):on.add(n);b.classList.toggle('on');const [c,r]=upd();tries++;
+  if(c<=B&&r===34){say(m,'g','🎯 وجدتِ الأفضل: A + B + D، التكلفة 15 والعائد 34!');fin()}});
+ $('#dp').onclick=()=>{const dp=Array(B+1).fill(0),keep=A.map(()=>Array(B+1).fill(false));A.forEach(([n,c,r],k)=>{for(let b=B;b>=c;b--)if(dp[b-c]+r>dp[b]){dp[b]=dp[b-c]+r;keep[k][b]=true}});
+  let b=B;const pick=[];for(let k=A.length-1;k>=0;k--)if(keep[k][b]){pick.push(A[k][0]);b-=A[k][1]}
+  $('#sol').innerHTML=`<div class="rl-box" style="margin-top:8px">🧮 البرمجة الديناميكية: أعلى عائد = <b>${dp[B]}</b> باختيار <b>${pick.reverse().join(' + ')}</b> (التكلفة ${B-b}).</div>`;fin()};
+ const fin=()=>{if(!fd){fd=true;done()}};upd()}
+
+/* ===== R5: Monte Carlo estimate of pi ===== */
+function simPi(el,done){let N=0,In=0,pts=[],hist=[],fd=false;
+ el.innerHTML=`${EX('ارسمي على الأرض مربعًا، وبداخله ربع دائرة. ثم ارمي <b>حبات أرز</b> عشوائيًا فوق المربع. نسبة الحبات التي تقع داخل الدائرة تساعدنا نحسب الرقم <b>π</b>! كلما رميتِ حبات أكثر، اقتربت النتيجة من الحقيقة.')}
+ ${NM('هذه فكرة <b>طرق مونت كارلو</b>: بدل حساب معقد، نجرّب <b>آلاف التجارب العشوائية</b> ونأخذ المتوسط. وكلما زادت التجارب اقتربنا من الجواب الصحيح، وهذا اسمه <b>قانون الأعداد الكبيرة</b>.')}
+ <div class="rl-two"><div><svg id="sq" viewBox="0 0 220 220" style="width:100%;max-width:260px;display:block;margin:auto"></svg></div><div><div class="pill" id="est"></div><div id="ch"></div></div></div>
+ <div class="row2"><button id="a10">ارمي 10 حبات</button><button id="a100">ارمي 100</button><button class="btn" id="a1k">ارمي 1000</button><button id="rs">امسحي</button></div>
+ ${HOW('ابدئي بـ 10 حبات وانظري للتقدير: بعيد غالبًا!','ارمي 1000 حبة عدة مرات، وتابعي التقدير يقترب من 3.14.')}
+ <ol class="xltasks"><li data-t="k">ارمي 5000 حبة أو أكثر</li></ol><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const draw=()=>{const P=pts.slice(-1500);$('#sq').innerHTML=`<rect x="10" y="10" width="200" height="200" fill="light-dark(#fff,#1d2433)" stroke="var(--line)" stroke-width="2"/><path d="M10 210 L10 10 A200 200 0 0 1 210 210 Z" fill="light-dark(#e7f5ff,#13304d)" stroke="#1971c2" stroke-width="2"/>`+P.map(([x,y,i])=>`<circle cx="${10+x*200}" cy="${210-y*200}" r="1.8" fill="${i?'#1971c2':'#e8590c'}"/>`).join('');
+  const est=N?4*In/N:0;$('#est').innerHTML=`عدد الحبات: <b>${N}</b> · داخل الدائرة: <b>${In}</b><br>التقدير: π ≈ 4 × ${In} ÷ ${N} = <b>${N?est.toFixed(4):'—'}</b><br>القيمة الحقيقية: 3.1416 ${N?`· الفرق: <b>${Math.abs(est-Math.PI).toFixed(3)}</b>`:''}`;
+  if(hist.length>1){const Wd=260,Hh=110,X=i=>24+i*(Wd-30)/(hist.length-1),Y=v=>Hh-16-(Math.max(2.6,Math.min(3.7,v))-2.6)/(1.1)*(Hh-26);$('#ch').innerHTML=`<svg viewBox="0 0 ${Wd} ${Hh}" style="width:100%;max-width:320px"><line x1="24" x2="${Wd-4}" y1="${Y(Math.PI)}" y2="${Y(Math.PI)}" stroke="#2b8a3e" stroke-dasharray="4 3"/><text x="${Wd-4}" y="${Y(Math.PI)-4}" text-anchor="end" font-size="10" fill="#2b8a3e">π الحقيقي</text><polyline points="${hist.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#e8590c" stroke-width="2"/><text x="${Wd/2}" y="${Hh-3}" text-anchor="middle" font-size="10" fill="var(--soft)">كلما رمينا أكثر ←</text></svg>`}};
+ const drop=k=>{for(let j=0;j<k;j++){const x=Math.random(),y=Math.random(),i=x*x+y*y<=1;N++;if(i)In++;pts.push([x,y,i])}if(pts.length>3000)pts=pts.slice(-1500);hist.push(4*In/N);draw();
+  if(N>=5000){el.querySelector('li[data-t="k"]').classList.add('ok');if(!fd){fd=true;say(m,'g',`ممتاز! مع ${N} حبة صار الفرق صغيرًا جدًا. هذا ما تفعله مونت كارلو في التعلم المعزز: الوكيل يجرّب <b>رحلات كاملة كثيرة</b>، ثم يحسب <b>متوسط</b> ما حصل عليه ليعرف قيمة كل حالة.`);done()}}};
+ $('#a10').onclick=()=>drop(10);$('#a100').onclick=()=>drop(100);$('#a1k').onclick=()=>drop(1000);$('#rs').onclick=()=>{N=0;In=0;pts=[];hist=[];$('#ch').innerHTML='';draw()};draw()}
+
+/* ===== R5: Monte Carlo price paths (GBM) ===== */
+function simGBM(el,done){let mu=.10,sig=.30,K=100,fd=false;const seen=new Set();
+ el.innerHTML=`${EX('لا أحد يعرف سعر سهم بعد شهر. لكن نستطيع أن نتخيّل <b>مئات المستقبلات الممكنة</b>: في كل واحد يتحرك السعر يومًا بيوم بقليل من الاتجاه العام وكثير من المفاجآت. ثم ننظر: أين تقع أغلب النهايات؟')}
+ ${NM('<b>نموذج الحركة البراونية الهندسية GBM</b> يصف حركة السعر بشيئين:<br>• <b>الاتجاه μ</b>: هل يميل السعر للصعود أو النزول مع الوقت؟<br>• <b>التقلب σ</b>: كم يتأرجح السعر يوميًا؟<br>ثم تكرر <b>محاكاة مونت كارلو</b> آلاف المسارات العشوائية لتعطينا صورة عن المخاطر.')}
+ <label style="display:block">الاتجاه السنوي μ: <b id="mv">10%</b><input id="mu" type="range" min="-0.3" max="0.4" step="0.05" value="0.1" style="width:100%;direction:ltr"></label>
+ <label style="display:block">التقلب السنوي σ: <b id="sv">30%</b><input id="sg" type="range" min="0.05" max="0.8" step="0.05" value="0.3" style="width:100%;direction:ltr"></label>
+ <div class="row2"><button data-k="20">20 مسارًا</button><button data-k="200">200 مسار</button><button class="btn" data-k="1000">1000 مسار</button></div>
+ <svg id="pl" viewBox="0 0 520 240" style="width:100%;margin-top:6px"></svg><div class="pill" id="st"></div>
+ ${HOW('اضغطي «1000 مسار»: كل خط مستقبل ممكن لسعر سهم يبدأ بـ 100 ريال، لمدة 30 يوم عمل.','اقرئي النتيجة: أين يقع أغلب السعر بعد شهر؟ وما احتمال أن ينزل تحت 90؟','ارفعي التقلب σ إلى 60% أو أكثر وكرري: ماذا حدث للمخاطرة؟')}
+ <ol class="xltasks"><li data-t="k">شغّلي 1000 مسار</li><li data-t="hi">جرّبي تقلبًا عاليًا (60% فأكثر) بـ 1000 مسار</li></ol><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const randn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const run=k=>{const D=30,dt=1/252,P=[];for(let j=0;j<k;j++){let s=K;const p=[s];for(let d=0;d<D;d++){s*=Math.exp((mu-sig*sig/2)*dt+sig*Math.sqrt(dt)*randn());p.push(s)}P.push(p)}
+  const fin=P.map(p=>p[D]).sort((a,b)=>a-b),q=f=>fin[Math.floor(f*(fin.length-1))],mean=fin.reduce((a,b)=>a+b,0)/k,below=fin.filter(x=>x<90).length/k;
+  const lo=Math.min(60,q(.01)),hi=Math.max(140,q(.99)),X=d=>40+d*(330/D),Y=v=>220-(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*200;
+  let svg=`<rect x="40" y="20" width="330" height="200" fill="none" stroke="var(--line)"/>${[lo,100,hi].map(v=>`<text x="34" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--soft)">${v.toFixed(0)}</text>`).join('')}<line x1="40" x2="370" y1="${Y(90)}" y2="${Y(90)}" stroke="#e03131" stroke-dasharray="4 3"/><text x="44" y="${Y(90)-3}" font-size="10" fill="#e03131">90</text>`;
+  svg+=P.slice(0,150).map(p=>`<polyline points="${p.map((v,d)=>X(d)+','+Y(v)).join(' ')}" fill="none" stroke="#0b7285" stroke-opacity="${k>200?.12:.4}" stroke-width="1"/>`).join('');
+  const bins=Array(24).fill(0);fin.forEach(v=>{const b=Math.max(0,Math.min(23,Math.floor((v-lo)/(hi-lo)*24)));bins[b]++});const bm=Math.max(...bins);
+  svg+=bins.map((c,b)=>`<rect x="380" y="${220-(b+1)*200/24}" width="${c/bm*130}" height="${200/24-1}" fill="${lo+(b+.5)*(hi-lo)/24<90?'#e03131':'#0b7285'}" opacity=".7"/>`).join('')+`<text x="445" y="14" text-anchor="middle" font-size="10" fill="var(--soft)">أين انتهى السعر؟</text><text x="205" y="236" text-anchor="middle" font-size="10" fill="var(--soft)">الأيام ←</text>`;
+  $('#pl').innerHTML=svg;$('#st').innerHTML=`${k} مسار · متوسط السعر بعد شهر: <b>${mean.toFixed(1)}</b> · 90% من المسارات بين <b>${q(.05).toFixed(0)}</b> و<b>${q(.95).toFixed(0)}</b> · احتمال النزول تحت 90: <b>${(below*100).toFixed(0)}%</b>`;
+  if(k>=1000){seen.add('k');if(sig>=.6)seen.add('hi')}seen.forEach(t=>el.querySelector(`li[data-t="${t}"]`).classList.add('ok'));
+  if(seen.size===2&&!fd){fd=true;say(m,'g','أحسنتِ! لاحظتِ أن التقلب العالي يجعل النتائج <b>أكثر انتشارًا</b> واحتمال الخسارة أكبر. مونت كارلو لا تعطينا «سعرًا مؤكدًا»، بل <b>صورة للاحتمالات</b> نتخذ بها قرارًا أذكى. (المحاكاة تعليمية وليست نصيحة استثمارية.)');done()}};
+ $('#mu').oninput=e=>{mu=+e.target.value;$('#mv').textContent=Math.round(mu*100)+'%'};$('#sg').oninput=e=>{sig=+e.target.value;$('#sv').textContent=Math.round(sig*100)+'%'};
+ el.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>run(+b.dataset.k));run(20)}
+
+/* ===== R6: city graph, Dijkstra ===== */
+const CITY={N:[['H','🏠 البيت',56,125],['M','🛒 السوق',165,40],['S','🏫 المدرسة',165,205],['P','🌳 الحديقة',285,125],['Q','🏥 المستشفى',395,40],['K','🎓 الكلية',472,165]],
+ E:[['H','M',4],['H','S',2],['S','M',1],['M','P',5],['S','P',8],['P','Q',3],['M','Q',10],['P','K',4],['Q','K',2]]};
+function graphSVG(G,o={}){const pos={};G.N.forEach(([k,n,x,y])=>pos[k]=[x,y]);let s=`<svg viewBox="0 0 530 250" style="width:100%;display:block">`;
+ G.E.forEach(([a,b,wt])=>{const [x1,y1]=pos[a],[x2,y2]=pos[b],on=o.path&&o.path.some((p,i)=>i&&((o.path[i-1]===a&&p===b)||(o.path[i-1]===b&&p===a))),hot=o.hot&&o.hot.includes(a+b);
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?(o.pc||'#e8590c'):hot?'#e03131':'var(--line)'}" stroke-width="${on?7:4}" stroke-linecap="round" ${hot&&!on?'stroke-dasharray="8 5"':''}/>
+   <circle cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="14" fill="var(--card)" stroke="var(--line)"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${o.wlab?o.wlab(a,b,wt):wt}</text>`});
+ G.N.forEach(([k,n,x,y])=>{const st=o.state&&o.state[k];const f=st==='cur'?'#ffe066':st==='done'?'light-dark(#d3f9d8,#1e4d2b)':'var(--card)';
+  s+=`<rect x="${x-50}" y="${y-19}" width="100" height="38" rx="19" fill="${f}" stroke="var(--pc)" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="700" fill="${st==='cur'?'#222':'var(--ink)'}">${n}</text>`;
+  if(o.dist&&o.dist[k]!==undefined)s+=`<text x="${x}" y="${y+36}" text-anchor="middle" font-size="16" fill="var(--pc)" font-weight="800">${o.dist[k]===Infinity?'∞':o.dist[k]}</text>`});
+ return s+'</svg>'}
+function simDijk(el,done){const G=CITY,keys=G.N.map(n=>n[0]),name=k=>G.N.find(n=>n[0]===k)[1];let dist,prev,vis,cur,fin=false,fd=false,log=[];
+ const init=()=>{dist={},prev={},vis=new Set();keys.forEach(k=>dist[k]=Infinity);dist.H=0;cur=null;fin=false;log=['نبدأ: مسافة البيت = 0، وكل الأماكن الأخرى ∞ (لا نعرفها بعد).']};init();
+ el.innerHTML=`${EX('في <b>خرائط جوجل</b> تكتبين: من البيت إلى الكلية. فيعطيك الطريق الأقصر في ثانية! كيف؟ الخريطة عنده <b>نقاط</b> (أماكن) و<b>خطوط</b> (طرق) وعلى كل خط <b>رقم</b> (المسافة بالكيلو).')}
+ ${NM('هذا الشكل اسمه <b>الرسم البياني Graph</b>: الأماكن = <b>عُقد</b>، والطرق = <b>أضلاع</b>، والأرقام = <b>أوزان</b>.<br>و<b>خوارزمية Dijkstra</b> تجد أقصر طريق هكذا: تبدأ من البيت، وفي كل مرة تذهب للمكان <b>الأقرب الذي لم تزره</b>، وتحدّث مسافات جيرانه إذا وجدت طريقًا أقصر.')}
+ <div id="gg"></div><div class="pill" id="lg"></div>
+ <div class="row2"><button class="btn" id="st">الخطوة التالية</button><button id="rs">من البداية</button></div>
+ ${HOW('الرقم البنفسجي تحت كل مكان = أقصر مسافة عرفناها حتى الآن.','اضغطي «الخطوة التالية»: المكان الأصفر يُزار الآن، والأخضر انتهينا منه.','تابعي حتى نصل للكلية 🎓، ثم انظري للطريق البرتقالي.')}
+ <div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');
+ const nb=k=>G.E.filter(e=>e[0]===k||e[1]===k).map(([a,b,w])=>[a===k?b:a,w]);
+ const draw=path=>{const state={};vis.forEach(k=>state[k]='done');if(cur)state[cur]='cur';$('#gg').innerHTML=graphSVG(G,{state,dist,path});$('#lg').innerHTML=log.slice(-2).join('<br>')};
+ $('#st').onclick=()=>{if(fin)return;const c=keys.filter(k=>!vis.has(k)).sort((a,b)=>dist[a]-dist[b])[0];cur=c;const ups=[];
+  nb(c).forEach(([o,w])=>{if(!vis.has(o)&&dist[c]+w<dist[o]){ups.push(`${name(o)}: ${dist[o]===Infinity?'∞':dist[o]} ← <b>${dist[c]+w}</b>`);dist[o]=dist[c]+w;prev[o]=c}});vis.add(c);
+  log.push(`نزور ${name(c)} (مسافته ${dist[c]}). ${ups.length?'نحدّث: '+ups.join(' · '):'لا تحديثات.'}`);
+  if(c==='K'){fin=true;const p=['K'];while(p[0]!=='H')p.unshift(prev[p[0]]);cur=null;draw(p);$('#lg').innerHTML+=`<br>🏁 أقصر طريق: <b>${p.map(name).join(' ← ')}</b> = <b>${dist.K}</b> كم`;
+   if(!fd){fd=true;say(m,'g','أحسنتِ! لاحظي أن الطريق المباشر ليس دائمًا الأقصر: البيت ← السوق مباشرة 4، لكن عبر المدرسة 2 + 1 = 3 فقط. Dijkstra تكتشف ذلك تلقائيًا.');done()}}else draw()};
+ $('#rs').onclick=()=>{init();m.className='msg';draw()};draw()}
+
+/* ===== R6: learning to avoid rush hour (Q-learning on the graph) ===== */
+function simRush(el,done){const G=CITY,name=k=>G.N.find(n=>n[0]===k)[1];let rush=true,fd=false;const seen=new Set();
+ const HOT=['PK','KP'];const cost=(a,b,w)=>rush&&HOT.includes(a+b)?w*4:w;
+ el.innerHTML=`${EX('Dijkstra تحسب الأقصر <b>بالكيلومترات</b>. لكن الساعة 7 صباحًا طريق «الحديقة ← الكلية» <b>مزدحم جدًا</b>. أنتِ تعرفين ذلك من التجربة اليومية، لا من الخريطة!')}
+ ${NM('هنا يأتي دور <b>التعلم المعزز</b>: السيارة (الوكيل) تجرّب الطرق كل صباح، ومكافأتها = <b>سالب الوقت الحقيقي</b> الذي أخذته. ومع الأيام تتعلم بـ <b>Q-Learning</b> أن تتجنب الطريق المزدحم. وهكذا يفعل Google Maps: خريطة + خوارزميات + بيانات حقيقية من التجربة.')}
+ <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="rh" checked> وقت الذروة (الطريق المزدحم يأخذ 4 أضعاف الوقت)</label>
+ <button class="btn" id="tr">درّبي السيارة 300 صباح</button>
+ <div class="rl-two" style="margin-top:8px"><div class="rl-box"><h4>📐 Dijkstra (بالمسافة)</h4><div id="gd"></div></div><div class="rl-box"><h4>🚗 Q-Learning (بالتجربة)</h4><div id="gq"></div></div></div>
+ <div class="pill" id="info" style="margin-top:6px"></div>
+ <ol class="xltasks"><li data-t="r">درّبيها في وقت الذروة</li><li data-t="n">ثم ألغي وقت الذروة ودرّبيها مرة أخرى</li></ol><div class="msg"></div>`;
+ const $=q=>el.querySelector(q),m=$('.msg');const keys=G.N.map(n=>n[0]);
+ const nb=k=>G.E.filter(e=>e[0]===k||e[1]===k).map(([a,b,w])=>[a===k?b:a,w]);
+ const dijk=()=>{const d={},p={},v=new Set();keys.forEach(k=>d[k]=Infinity);d.H=0;while(v.size<keys.length){const c=keys.filter(k=>!v.has(k)).sort((a,b)=>d[a]-d[b])[0];v.add(c);nb(c).forEach(([o,w])=>{if(d[c]+w<d[o]){d[o]=d[c]+w;p[o]=c}})}const path=['K'];while(path[0]!=='H')path.unshift(p[path[0]]);return path};
+ const timeOf=p=>p.reduce((t,k,i)=>i?t+cost(p[i-1],k,G.E.find(e=>(e[0]===p[i-1]&&e[1]===k)||(e[1]===p[i-1]&&e[0]===k))[2]):t,0);
+ const wl=(a,b,w)=>rush&&HOT.includes(a+b)?`${w}🚦`:w;
+ const show=qp=>{const dp=dijk();$('#gd').innerHTML=graphSVG(G,{path:dp,hot:rush?HOT:[],wlab:wl});$('#gq').innerHTML=graphSVG(G,{path:qp,pc:'#1971c2',hot:rush?HOT:[],wlab:wl});
+  $('#info').innerHTML=`Dijkstra: ${dp.map(name).join(' ← ')} · الوقت الحقيقي <b>${timeOf(dp)}</b> دقيقة<br>${qp?`Q-Learning: ${qp.map(name).join(' ← ')} · الوقت الحقيقي <b>${timeOf(qp)}</b> دقيقة`:'السيارة لم تتدرب بعد.'}`};
+ $('#rh').onchange=e=>{rush=e.target.checked;show(null)};
+ $('#tr').onclick=()=>{const Q={};keys.forEach(k=>{Q[k]={};nb(k).forEach(([o])=>Q[k][o]=0)});const R=rng(rush?3:9);
+  for(let e=0;e<300;e++){let s='H';for(let t=0;t<30&&s!=='K';t++){const acts=Object.keys(Q[s]);let a=R()<.2?acts[Math.floor(R()*acts.length)]:acts.reduce((x,y)=>Q[s][y]>Q[s][x]?y:x);
+    const w=G.E.find(e2=>(e2[0]===s&&e2[1]===a)||(e2[1]===s&&e2[0]===a))[2],r=-cost(s,a,w),nx=a==='K'?0:Math.max(...Object.values(Q[a]));Q[s][a]+=.3*(r+nx-Q[s][a]);s=a}}
+  const p=['H'];while(p[p.length-1]!=='K'&&p.length<10){const s=p[p.length-1];p.push(Object.keys(Q[s]).reduce((x,y)=>Q[s][y]>Q[s][x]?y:x))}show(p);
+  seen.add(rush?'r':'n');seen.forEach(k=>el.querySelector(`li[data-t="${k}"]`).classList.add('ok'));
+  if(rush)say(m,'i','لاحظي: في وقت الذروة تعلّمت السيارة طريقًا <b>أطول بالكيلومترات</b> لكنه <b>أسرع فعلًا</b>، لأنها تعلّمت من الوقت الحقيقي لا من الخريطة فقط.');
+  if(seen.size===2&&!fd){fd=true;say(m,'g','رائع! بدون زحام تعلّمت السيارة الطريق نفسه الذي اختارته Dijkstra. الخلاصة: <b>Dijkstra</b> تحسب الأقصر على خريطة ثابتة، و<b>التعلم المعزز</b> يتكيف مع الواقع المتغير. والأفضل الجمع بينهما.');done()}};
+ show(null)}
+
+const RART=(bg,emo,sub='')=>`<svg class="art" viewBox="0 0 300 150"><rect width="300" height="150" fill="${bg}"/><circle cx="230" cy="40" r="50" fill="#fff" opacity=".35"/><text x="150" y="98" text-anchor="middle" font-size="64">${emo}</text>${sub}</svg>`;
+
+const RQPY=`import numpy as np
+np.random.seed(0)
+# العالم: شبكة 4×4 · البداية (0,3) · الشاحن (3,0) · ماء في (1,1) و(2,2) · جدار في (2,0)
+W, H = 4, 4
+start, goal = (0, 3), (3, 0)
+water, wall = {(1, 1), (2, 2)}, {(2, 0)}
+moves = [(0, -1), (1, 0), (0, 1), (-1, 0)]       # أعلى، يمين، أسفل، يسار
+arrows = ['↑', '→', '↓', '←']
+
+def step(s, a):
+    x, y = s[0] + moves[a][0], s[1] + moves[a][1]
+    if not (0 <= x < W and 0 <= y < H) or (x, y) in wall:
+        return s, -5, False                       # اصطدام
+    if (x, y) == goal:  return (x, y), 10, True   # وصل للشاحن
+    if (x, y) in water: return (x, y), -10, True  # سقط في الماء
+    return (x, y), -1, False                      # خطوة عادية
+
+Q = np.zeros((W, H, 4))                           # جدول Q: أصفار في البداية
+alpha, gamma, eps = 0.5, 0.9, 0.2
+
+for episode in range(200):
+    s, done = start, False
+    while not done:
+        a = np.random.randint(4) if np.random.rand() < eps else int(np.argmax(Q[s]))
+        s2, r, done = step(s, a)
+        target = r if done else r + gamma * np.max(Q[s2])
+        Q[s][a] += alpha * (target - Q[s][a])     # معادلة Q-Learning
+        s = s2
+
+print('أفضل اتجاه في كل خانة:')
+for y in range(H):
+    row = ''
+    for x in range(W):
+        if (x, y) == goal: row += ' 🔋'
+        elif (x, y) in water: row += ' 💧'
+        elif (x, y) in wall: row += ' 🧱'
+        else: row += '  ' + arrows[int(np.argmax(Q[x, y]))]
+    print(row)
+
+s, path = start, [start]
+for _ in range(10):
+    s, r, done = step(s, int(np.argmax(Q[s])))
+    path.append(s)
+    if done: break
+print('الطريق الذي تعلمه:', path)`;
+
+const KNPY=`def knapsack(weights, values, capacity):
+    n = len(weights)
+    dp = [[0] * (capacity + 1) for _ in range(n + 1)]   # جدول أصفار
+    for i in range(1, n + 1):
+        for w in range(capacity + 1):
+            dp[i][w] = dp[i-1][w]                        # نترك العنصر
+            if weights[i-1] <= w:                        # أو نأخذه إن اتسع
+                dp[i][w] = max(dp[i][w], values[i-1] + dp[i-1][w - weights[i-1]])
+    chosen, w = [], capacity                             # نعرف ماذا اخترنا
+    for i in range(n, 0, -1):
+        if dp[i][w] != dp[i-1][w]:
+            chosen.append(i); w -= weights[i-1]
+    return dp[n][capacity], chosen[::-1], dp
+
+best, items, dp = knapsack([2, 3, 4, 5], [3, 4, 5, 6], 5)
+for row in dp: print(row)
+print('أعلى قيمة =', best, '· العناصر:', items)
+
+# تدريب المحفظة: الميزانية 15
+best, items, _ = knapsack([5, 7, 4, 3], [12, 16, 9, 6], 15)
+print('المحفظة: أعلى عائد =', best, '· الأصول:', ['ABCD'[i-1] for i in items])`;
+
+const GBMPY=`import numpy as np
+import matplotlib.pyplot as plt
+np.random.seed(42)
+
+S0 = 100          # سعر اليوم
+mu = 0.10         # الاتجاه السنوي (10%)
+sigma = 0.30      # التقلب السنوي (30%)
+days, paths = 30, 1000
+dt = 1 / 252      # يوم عمل واحد
+
+Z = np.random.standard_normal((days, paths))                    # مفاجآت عشوائية
+growth = np.exp((mu - sigma**2 / 2) * dt + sigma * np.sqrt(dt) * Z)
+prices = S0 * np.vstack([np.ones(paths), np.cumprod(growth, axis=0)])
+
+final = prices[-1]
+print('متوسط السعر بعد 30 يومًا:', round(final.mean(), 2))
+print('90% من النتائج بين', round(np.percentile(final, 5), 1), 'و', round(np.percentile(final, 95), 1))
+print('احتمال النزول تحت 90:', round((final < 90).mean() * 100, 1), '%')
+
+plt.figure(figsize=(9, 3.4))
+plt.subplot(1, 2, 1); plt.plot(prices[:, :100], lw=.6, alpha=.5); plt.title('100 paths'); plt.xlabel('day')
+plt.subplot(1, 2, 2); plt.hist(final, bins=40, color='teal'); plt.axvline(90, color='red', ls='--'); plt.title('price after 30 days')`;
+
+const R1={id:'intro',title:'مدخل إلى التعلم المعزز',sub:'الفصل الأول: مفهوم التعلم المعزز وسماته، المصطلحات، التعزيز الإيجابي والسلبي، المنهجيات، الفرق بينه وبين أنواع التعلم الأخرى، والتطبيقات',color:'#0b7285',soft:'light-dark(#e3f6f8,#0f2c31)',
+ art:RART('#d7f3f6','🧭'),
+ stages:[
+ {n:'التعلم بالتجربة',g:'تكتشفين بنفسك كيف يتعلم الوكيل من التجربة.',b:[
+  ['ثلاث طرق إلى الكلية',simRoads,'w'],
+  BACK('تعرفتِ على أنواع التعلم الأربعة (موجّه، غير موجّه، شبه موجّه، معزّز) في مقرر مقدمة في الذكاء الاصطناعي ثم في تعلم الآلة؛ هذا المقرر كله عن النوع الرابع.',C.ml)]},
+ {n:'مصطلحات أساسية',g:'تربطين كل مصطلح بمثال من حياتك.',b:[
+  ['لعبة على الجوال',T(`${EX('تلعبين لعبة سباق على الجوال لأول مرة، بلا أي تعليمات:<br>• <b>أنتِ</b> = الوكيل · <b>اللعبة</b> = البيئة<br>• <b>موقعك في الطريق الآن</b> = الحالة · <b>يمين / يسار / فرامل</b> = الأفعال<br>• <b>النقاط التي تكسبينها أو تخسرينها</b> = المكافأة<br>• <b>خطتك</b> «إذا رأيت منعطفًا أخفف السرعة» = السياسة<br>• <b>جولة كاملة</b> من البداية للنهاية = حلقة Episode')}`)],
+  ['طابقي',MATCH('طابقي كل مصطلح بمعناه:',[['الوكيل Agent','من يتعلم ويتخذ القرار (روبوت، سيارة، برنامج)'],['البيئة Environment','كل ما حول الوكيل ويتفاعل معه'],['الحالة State','الوضع الحالي للوكيل (أين هو الآن؟)'],['الفعل Action','الحركة أو القرار الذي يختاره الوكيل'],['المكافأة Reward','رقم من البيئة: موجب للجيد وسالب للسيئ'],['السياسة Policy','خطة الوكيل: في كل حالة، ماذا أفعل؟'],['دالة القيمة Value','كم هي جيدة هذه الحالة على المدى البعيد؟'],['الحلقة Episode','محاولة كاملة من البداية حتى النهاية']])],
+  ['منفصل أم مستمر؟',SORT('الأفعال نوعان: <b>منفصلة</b> (خيارات معدودة) و<b>مستمرة</b> (قيمة بأي مقدار):',[['d','فعل منفصل'],['c','فعل مستمر']],[['التحرك يمين أو يسار في لعبة','d'],['زاوية دوران مقود السيارة','c'],['الضغط على زر «قفز»','d'],['قوة الضغط على دواسة الوقود','c'],['اختيار مربع في لعبة XO','d']])],
+  BACK('الوكيل والبيئة والمستشعرات والمنفّذات تعرفتِ عليها في المكنسة الذكية ووصف PEAS في مقرر مقدمة في الذكاء الاصطناعي.',C.ai)]},
+ {n:'التعزيز الإيجابي والسلبي',g:'تفرّقين بين إضافة شيء جميل وإزالة شيء مزعج.',b:[
+  ['الفرق ببساطة',T(`${EX('<b>تعزيز إيجابي:</b> المعلمة تعطيك نجمة ⭐ لأنك حللتِ الواجب. (<b>أضفنا</b> شيئًا جميلًا)<br><b>تعزيز سلبي:</b> المعلمة تعفيك من الواجب الإضافي لأنك التزمتِ بالحضور. (<b>أزلنا</b> شيئًا مزعجًا)<br>في الحالتين الهدف واحد: أن يتكرر السلوك الجيد.')}
+${NM('في التعلم المعزز:<br>• <b>إيجابي</b>: الوكيل يأخذ مكافأة موجبة (+1، +10) عند الفعل الصحيح.<br>• <b>سلبي</b>: الوكيل يتعلم أن يتجنب ما يجلب له نقاطًا سالبة (−1، −10).')}`)],
+  ['صنّفي',SORT('صنّفي كل مثال من الملزمة:',[['p','تعزيز إيجابي'],['n','تعزيز سلبي']],[['لعبة توازن العصا: +1 كل ثانية تبقى فيها العصا مستقيمة','p'],['روبوت يأخذ −1 إذا اقترب من الحائط فيتعلم الابتعاد','n'],['روبوت تنظيف يأخذ +10 لكل بقعة جديدة نظّفها','p'],['لاعب يخسر −10 عند السقوط في حفرة فيتعلم تجنبها','n'],['+1 عندما يشاهد المستخدم فيديو مقترحًا','p'],['نظام يستهلك طاقة أكثر يأخذ نقاطًا سالبة فيتعلم التوفير','n']])],
+  FIX('في الفهرس وعنوان الفقرة: «التعلم المعزز النشط Positive Reinforcement».','الأدق: «<b>التعزيز الإيجابي</b> Positive Reinforcement» و«<b>التعزيز السلبي</b> Negative Reinforcement».','كلمة Positive تعني «إيجابي» (إضافة شيء محبوب) وليست «نشط». وهما نوعان من <b>التعزيز</b> (أسلوب المكافأة) وليسا نوعين من خوارزميات التعلم المعزز. وفي الفهرس جاءت الكلمتان الإنجليزيتان متبادلتين بين العنوانين.')]},
+ {n:'المنهجيات',g:'تتعرفين على طرق تصنيف خوارزميات التعلم المعزز.',b:[
+  ['بالخريطة أم بالتجربة؟',T(`${EX('تريدين الذهاب لمكان جديد:<br>• <b>بالخريطة</b>: تنظرين لخريطة المدينة وتخططين قبل أن تتحركي.<br>• <b>بالتجربة</b>: لا خريطة معك، تجرّبين الشوارع وتتعلمين منها.')}
+<p>• <b>قائم على النموذج Model-Based</b> = عنده «خريطة» للبيئة يتوقع بها ماذا سيحدث، فيخطط.<br>• <b>غير قائم على النموذج Model-Free</b> = يتعلم من التجربة فقط، مثل <b>Q-Learning وSARSA وDQN</b>.</p>
+<p>وتقسيم آخر:<br>• <b>قائم على القيمة</b>: يقيّم كل فعل بدرجة ويختار الأعلى (Q-Learning).<br>• <b>قائم على السياسة</b>: يتعلم مباشرة «ماذا أفعل» دون درجات.<br>• <b>الهجين Actor-Critic</b>: «ممثلة» تختار الفعل و«ناقدة» تقيّمه.</p>`)],
+  ['صنّفي',SORT('ضعي كل وصف تحت المنهجية المناسبة:',[['mb','قائم على النموذج'],['mf','غير قائم على النموذج'],['ac','هجين Actor-Critic']],[['يتوقع المستقبل قبل أن يقرر','mb'],['يتعلم فقط من التجربة','mf'],['Q-Learning وSARSA','mf'],['جزء يختار الفعل وجزء يقيّمه','ac'],['أسرع إذا كان نموذج البيئة دقيقًا','mb'],['A2C وPPO','ac']])],
+  ['مقارنة بالأنواع الأخرى',SORT('من أي نوع تعلم هذه المهمة؟',[['sup','موجّه (معلم يعطي الإجابة)'],['uns','غير موجّه (يكتشف الأنماط)'],['rl','معزّز (تجربة وخطأ ومكافأة)']],[['تصنيف صور القطط والكلاب من صور معنونة','sup'],['تقسيم العملاء إلى مجموعات متشابهة','uns'],['روبوت يتعلم المشي بالسقوط والمحاولة','rl'],['توقع سعر بيت من بيانات سابقة بأسعارها','sup'],['برنامج يتعلم لعب الشطرنج بلعب آلاف المباريات','rl']])],
+  BACK('قسّمتِ العملاء بـ K-means (غير موجّه) وصنّفتِ بـ KNN وشجرة القرار (موجّه) في تعلم الآلة وخوارزميات الذكاء الاصطناعي.',C.ml)]},
+ {n:'التطبيقات وخطوات بناء النموذج',g:'تربطين التعلم المعزز بالواقع، وترتبين خطوات بناء النموذج.',b:[
+  ['أين نجده؟',MATCH('طابقي كل تطبيق بدور الوكيل فيه:',[['السيارات ذاتية القيادة','تقرر: تسرع، تفرمل، تغيّر المسار'],['الروبوتات','تتعلم المشي والإمساك بالأشياء بالتجربة'],['التوصيات','تقترح فيديو أو منتجًا، ومكافأتها تفاعل المستخدم'],['الألعاب','تتعلم اللعب من الشاشة مثل ألعاب Atari'],['الكيمياء','تختار تفاعلات أفضل لاكتشاف جزيئات جديدة']])],
+  ['رتّبي الخطوات',ORDER('رتّبي خطوات بناء نموذج تعلم الآلة كما في الملزمة:',['تحديد المشكلة','جمع البيانات','تنظيف البيانات','تقسيم البيانات','اختيار النموذج','تدريب النموذج','تقييم الأداء','ضبط المعاملات','نشر النموذج','صيانة النموذج']),'w'],
+  BACK('نظّفتِ البيانات وقسّمتِها 70/15/15 فعليًا في مختبري علم البيانات والتعلم العميق.',C.ds),
+  SIDE('الروبوتات من أشهر تطبيقات التعلم المعزز: ستبرمجين حركتها وحساساتها في مقرر الروبوتية في هذا الربع نفسه.',C.rob),
+  ['اختبار المهمة',QUIZ([['الوكيل في التعلم المعزز يتعلم من:',['التجربة والمكافأة','بيانات معنونة جاهزة','معلم يصحح كل خطوة'],0],['المكافأة السالبة تعني:',['أن الفعل غير مرغوب','أن البرنامج تعطل','أن الحلقة انتهت دائمًا'],0],['«خطة الوكيل: في كل حالة ماذا أفعل؟» هي:',['السياسة','البيئة','الحلقة'],0],['تجربة طريق جديد قد يكون أفضل اسمها:',['الاستكشاف','الاستغلال','الخصم'],0],['Q-Learning من الخوارزميات:',['غير القائمة على النموذج','القائمة على النموذج','غير الموجّهة'],0]])]]}
+ ]};
+
+const R2={id:'mdp',title:'دورة الوكيل وعملية قرار ماركوف',sub:'الفصل الثاني (1): واجهة الوكيل والبيئة، عملية قرار ماركوف MDP وخاصية ماركوف، المكافأة التراكمية المخصومة وعامل الخصم γ',color:'#5f3dc4',soft:'light-dark(#efeafe,#221a47)',
+ art:RART('#ece6ff','🤖'),
+ stages:[
+ {n:'أنتِ الوكيل',g:'تعيشين دورة الحالة والفعل والمكافأة بنفسك.',b:[
+  ['روبوت يبحث عن الشاحن',simLoop,'w'],
+  ['المكافأة الصحيحة',MCQ('في تدريب الملزمة (لعبة المتاهة): لماذا نعطي <b>−1 لكل خطوة</b> وليس صفرًا؟',['حتى يفضّل الوكيل الطريق الأقصر','حتى يتوقف الوكيل عن الحركة','لأن الخطوات ممنوعة'],0,'صحيح. لو كانت الخطوة مجانية لما اهتم الوكيل بطول الطريق. تصميم المكافأة هو الذي يعلّم الوكيل ماذا نريد.')]]},
+ {n:'خاصية ماركوف',g:'تفهمين لماذا يكفي الوكيل أن يعرف «الآن» فقط.',b:[
+  ['لا تحتاجين الماضي',T(`${EX('تدخلين على مباراة شطرنج في منتصفها. هل تحتاجين أن تعرفي كل الحركات التي حدثت قبل؟ <b>لا!</b> يكفي أن تنظري للرقعة <b>الآن</b> لتقرري أفضل حركة.')}
+${NM('هذه <b>خاصية ماركوف</b>: الحالة الحالية تحمل كل ما يلزم للقرار، ولا نحتاج تاريخ ما قبلها.<br>و<b>عملية قرار ماركوف MDP</b> هي الطريقة التي نصف بها أي مسألة تعلم معزز، بخمسة عناصر:<br><b>S</b> الحالات · <b>A</b> الأفعال · <b>P</b> احتمال الانتقال لكل حالة · <b>R</b> المكافآت · <b>γ</b> عامل الخصم.')}
+<p class="mini">وتشبه MDP مخططًا فيه دوائر (حالات) وأسهم (أفعال) تخرج من كل دائرة.</p>`)],
+  ['صح أم خطأ؟',TF([['في خاصية ماركوف، القرار يعتمد على الحالة الحالية فقط.',true],['يجب على الوكيل أن يحفظ كل ما حدث منذ البداية ليقرر.',false,'الحالة الحالية تكفي إذا كانت تحمل المعلومات المهمة.'],['عناصر MDP الخمسة: الحالات، الأفعال، احتمالات الانتقال، المكافآت، عامل الخصم.',true],['هدف الوكيل أكبر مكافأة في الخطوة القادمة فقط.',false,'الهدف أكبر مجموع مكافآت على المدى الطويل.']])],
+  BACK('رسمتِ «فضاء الحالة» والانتقال بين الحالات في مقرر خوارزميات البحث؛ MDP تضيف لها المكافأة والاحتمال.',C.srch)]},
+ {n:'الآن أم لاحقًا؟',g:'تفهمين عامل الخصم γ والمكافأة التراكمية المخصومة.',b:[
+  ['صبر الوكيل',simDisc,'w'],
+  ['اختاري',MCQ('روبوت يجب أن يخطط لرحلة طويلة جدًا ليصل لهدف بعيد. أي γ يناسبه؟',['قريب من 1 (صبور)','قريب من 0 (مستعجل)','لا فرق'],0,'صحيح. γ الكبير يجعل المكافآت البعيدة مهمة، فيخطط الروبوت للمستقبل.')],
+  ['اختبار المهمة',QUIZ([['الترتيب الصحيح لدورة التفاعل:',['حالة ← فعل ← مكافأة ← حالة جديدة','فعل ← حالة ← حالة جديدة ← مكافأة','مكافأة ← حالة ← فعل'],0],['عامل الخصم γ = 0 يعني أن الوكيل:',['يهتم بالمكافأة الحالية فقط','يهتم بالمستقبل فقط','لا يتعلم'],0],['خاصية ماركوف تعني:',['الحالة الحالية تكفي للقرار','نحتاج كل التاريخ','الانتقالات عشوائية بالكامل'],0],['المكافأة التراكمية هي:',['مجموع المكافآت على المدى الطويل','أكبر مكافأة واحدة','عدد الخطوات'],0]])]]}
+ ]};
+
+const R3={id:'qlearn',title:'Q-Learning وSARSA وDQN',sub:'الفصل الثاني (2): خوارزمية Q-Learning ومعادلة بلمان، SARSA والفرق بين On-Policy وOff-Policy، شبكة DQN، البرمجة الديناميكية ومونت كارلو والفرق الزمني، الاستكشاف والاستغلال وε-greedy، والتعلم بالمحاكاة',color:'#e8590c',soft:'light-dark(#fff0e4,#3a200c)',
+ art:RART('#ffe8d6','📒'),
+ stages:[
+ {n:'دفتر Q',g:'تشاهدين روبوتًا يتعلم وحده بـ Q-Learning.',b:[
+  ['الروبوت يتعلم وحده',simQL,'w'],
+  BACK('تذكّري رامية السهام في مختبر التعلم العميق: كانت تعدّل وضعيتها «قليلًا» بعد كل رمية. معدل التعلم α هنا يؤدي الدور نفسه.',C.dl)]},
+ {n:'معادلة التحديث',g:'تحسبين تحديث جدول Q بيدك كما في تدريب الملزمة.',b:[
+  ['احسبي بنفسك',simUpd,'w'],
+  ['الكود الكامل',RUN({task:'هذا Q-Learning كاملًا بـ بايثون على عالم الروبوت والشاحن نفسه. اضغطي «تشغيل»، ثم اقرئي: الأسهم = أفضل اتجاه تعلّمه الروبوت في كل خانة، والسطر الأخير = الطريق الذي يسلكه.',pkgs:['numpy'],rows:24,code:RQPY,out:"أفضل اتجاه في كل خانة:\n  →  ← 🧱 🔋\n  ↓ 💧  →  ↑\n  ↓  ↓ 💧  ↑\n  →  →  →  ↑\nالطريق الذي تعلمه: [(0, 3), (1, 3), (2, 3), (3, 3), (3, 2), (3, 1), (3, 0)]"})]]},
+ {n:'الجريئة والحذرة',g:'تقارنين Q-Learning وSARSA على مثال الملزمة (متاهة مع خطر).',b:[
+  ['الطريق بجانب البحر',simCliff,'w'],
+  ['الفرق في جملة',MATCH('طابقي:',[['Q-Learning','Off-Policy: تتعلم أفضل طريق بغض النظر عن أخطاء التجريب'],['SARSA','On-Policy: تتعلم من الأفعال التي تقوم بها فعلًا، فتكون أحذر'],['ε-greedy','تجرّب فعلًا عشوائيًا بنسبة ε، وغير ذلك تختار الأفضل']])],
+  ['اسم SARSA',T(`<p style="margin-top:0">اسم SARSA هو الحروف الأولى للخطوات التي تستخدمها في كل تحديث:</p><div class="rl-formula">S → A → R → S′ → A′</div><p>الحالة، ثم الفعل، ثم المكافأة، ثم الحالة التالية، ثم <b>الفعل التالي الذي ستقوم به فعلًا</b>. وهذا الأخير هو الفرق عن Q-Learning التي تنظر إلى <b>أفضل</b> فعل ممكن.</p>`)]]},
+ {n:'عندما يكبر الجدول: DQN',g:'تفهمين لماذا نستبدل الجدول بشبكة عصبية.',b:[
+  ['دفتر لا يكفي',T(`${EX('دفتر Q في مثال الروبوت فيه 16 خانة فقط. لكن في لعبة فيديو، كل <b>صورة للشاشة</b> حالة مختلفة: ملايين الملايين! لا يوجد دفتر يتسع لهذا.')}
+${NM('<b>DQN</b> (شبكة Q العميقة): بدل الدفتر، نستخدم <b>شبكة عصبية</b> تأخذ الحالة (صورة الشاشة مثلًا) وتعطي رقم Q لكل فعل. فتستطيع أن تقدّر حتى حالات لم ترها من قبل. وبها تعلّمت DeepMind لعب ألعاب Atari من الصور مباشرة.')}`)],
+  ['لماذا DQN؟',MCQ('لماذا نستخدم شبكة عصبية في DQN بدل جدول Q؟',['لأن عدد الحالات ضخم جدًا ولا يتسع له جدول','لأن الجدول أبطأ في الحالات القليلة','لأن الشبكة لا تحتاج تدريبًا'],0,'صحيح. هذه مشكلة «لعنة الأبعاد». الشبكة تتعلم «تقدير» القيم بدل حفظ كل خانة.')],
+  BACK('الشبكة داخل DQN هي نفسها الشبكات العصبية التي درّبتِها بالانتشار الخلفي في مقرر التعلم العميق.',C.dl)]},
+ {n:'ثلاث طرق للتعلم',g:'تفرّقين بين البرمجة الديناميكية ومونت كارلو والفرق الزمني.',b:[
+  ['كم دقيقة للبيت؟',T(`${EX('تريدين أن تعرفي: كم دقيقة يأخذ مشوارك من الكلية إلى البيت؟<br>• <b>البرمجة الديناميكية</b>: عندك <b>خريطة كاملة</b> بأزمنة كل الشوارع، فتحسبين دون أن تتحركي.<br>• <b>مونت كارلو</b>: تمشين المشوار كاملًا، و<b>عند الوصول</b> تعدّلين تقديرك. وتكررين مرات كثيرة وتأخذين المتوسط.<br>• <b>الفرق الزمني TD</b>: تعدّلين تقديرك <b>أثناء الطريق</b>، عند كل إشارة: «تأخرت هنا، إذن سأتأخر في الوصول».')}
+<p class="mini">وQ-Learning وSARSA من خوارزميات <b>الفرق الزمني</b>: تتعلم بعد كل خطوة، ولا تنتظر نهاية الرحلة.</p>`)],
+  ['صنّفي',SORT('ضعي كل وصف تحت طريقته:',[['dp','البرمجة الديناميكية'],['mc','مونت كارلو'],['td','الفرق الزمني']],[['تحتاج نموذجًا كاملًا للبيئة','dp'],['تنتظر نهاية الحلقة ثم تحدّث القيم','mc'],['تحدّث القيم بعد كل خطوة','td'],['Q-Learning وSARSA','td'],['تكرار السياسة وتكرار القيمة','dp'],['تأخذ متوسط المكافآت من رحلات كاملة كثيرة','mc']])],
+  FIX('في فقرة الفرق الزمني: «تعلم الفرق الزمني هو نهج تعليمي غير نموذجي (أو يمكن معادلته بالتعلم غير الخاضع للإشراف)».','الأدق: تعلم الفرق الزمني <b>غير قائم على النموذج Model-Free</b>، وهو من التعلم <b>المعزز</b> وليس من التعلم غير الموجّه.','التعلم غير الموجّه يبحث عن أنماط في بيانات بلا مكافأة، أما TD فيتعلم من مكافآت البيئة. وفي الملزمة أيضًا ترجمتان لـ Exploitation: «الاستخراج» و«الاستغلال»، والأشهر «الاستغلال».')]},
+ {n:'الاستكشاف والاستغلال',g:'تثبّتين فكرة ε-greedy والتعلم بالمحاكاة.',b:[
+  ['الفكرة',T(`${EX('مطعمك المفضل ممتاز، تطلبين منه كل مرة (<b>استغلال</b>). لكن لو لم تجرّبي مطاعم جديدة أبدًا (<b>استكشاف</b>) فلن تعرفي إن كان هناك أفضل منه!')}
+${NM('<b>ε-greedy</b>: في كل قرار، بنسبة ε (مثلًا 10%) جرّبي شيئًا عشوائيًا، وفي الباقي اختاري الأفضل الذي تعرفينه.<br>و<b>استكشاف بولتزمان</b>: يجرّب كثيرًا في البداية، ثم يقل التجريب مع الوقت كلما تعلّم أكثر.')}
+<p><b>التعلم بالمحاكاة (التقليد):</b> أحيانًا يصعب أن نكتب «مكافأة» لمهمة مثل القيادة الجيدة. فنجعل الوكيل <b>يقلّد خبيرًا</b> (سائقة ماهرة) بدل أن يتعلم بالمكافأة.</p>`)],
+  ['صح أم خطأ؟',TF([['إذا كانت ε = 0 فالوكيل لا يجرّب أبدًا شيئًا جديدًا.',true],['ε كبير جدًا يجعل الوكيل يستغل أفضل ما يعرفه دائمًا.',false,'ε كبير = تجريب عشوائي كثير.'],['في التعلم بالمحاكاة يتعلم الوكيل بتقليد خبير.',true],['الاستكشاف فقط بلا استغلال يعطي أعلى نقاط دائمًا.',false,'نحتاج توازنًا بينهما.']])],
+  ['اختبار المهمة',QUIZ([['جدول Q يخزّن:',['قيمة كل فعل في كل حالة','صور البيئة','أوزان الشبكة فقط'],0],['في معادلة Q-Learning، α هو:',['معدل التعلم','عامل الخصم','نسبة التجريب'],0],['SARSA أحذر من Q-Learning لأنها:',['تتعلم من الأفعال التي تقوم بها فعلًا','لا تستكشف أبدًا','تستخدم شبكة عصبية'],0],['نلجأ إلى DQN عندما:',['تكون الحالات كثيرة جدًا','تكون البيئة صغيرة','لا توجد مكافآت'],0],['تحديث القيم بعد كل خطوة دون انتظار النهاية هو:',['الفرق الزمني','مونت كارلو','البرمجة الديناميكية'],0]])]]}
+ ]};
+
+const R4={id:'dp',title:'البرمجة الديناميكية واختيار المحفظة',sub:'الفصل الثالث: المحفظة الاستثمارية وأنواعها، عوامل اختيار المحفظة، البرمجة الديناميكية وخطواتها، مشكلة الحقيبة وتدريبات المحفظة المثلى',color:'#2b8a3e',soft:'light-dark(#e6f6ea,#12301b)',
+ art:RART('#dcf5e1','🎒'),
+ stages:[
+ {n:'المحفظة الاستثمارية',g:'تفهمين معنى المحفظة وأنواعها.',b:[
+  ['لا تضعي البيض في سلة واحدة',T(`${EX('لو وضعتِ كل البيض في سلة واحدة ووقعت، انكسر كله! لكن لو وزعتِه على عدة سلال، فوقوع سلة لا يضيّع كل شيء.')}
+${NM('<b>المحفظة الاستثمارية</b> = مجموعة استثمارات متنوعة (أسهم، صكوك، عقار…). و<b>التنويع</b> بينها يقلل المخاطرة. والسؤال: كيف نوزّع المال لنحصل على أعلى <b>عائد</b> بأقل <b>مخاطرة</b>؟ هذا اسمه <b>تحسين المحفظة</b>.')}`)],
+  ['أنواع المحافظ',MATCH('طابقي كل محفظة بهدفها:',[['المتحفظة','الحفاظ على رأس المال مع ربح معتدل'],['المتوازنة','توازن بين المخاطرة والعائد'],['محفظة النمو','عائد مرتفع من أصول سريعة النمو'],['محفظة الدخل','دخل منتظم من توزيعات الأرباح'],['الهجينة','الجمع بين عدة فئات أصول لتنويع أكبر']])],
+  ['عوامل الاختيار',SORT('أي عامل يصف كل جملة؟',[['g','الأهداف المالية'],['t','الأفق الزمني'],['r','تحمّل المخاطر'],['d','التنويع']],[['أريد شراء سيارة بعد سنتين','g'],['كلما طالت مدة الاستثمار أمكن تحمّل مخاطرة أعلى','t'],['أقلق كثيرًا إذا نزلت قيمة استثماري','r'],['وزّعت مالي على أسهم وصكوك وعقار','d']])]]},
+ {n:'البرمجة الديناميكية',g:'تملئين جدول مشكلة الحقيبة خطوة خطوة.',b:[
+  ['حقيبة السفر',simKnap,'w'],
+  ['الخطوات',ORDER('رتّبي خطوات تطبيق البرمجة الديناميكية كما في الملزمة:',['تحديد الحالة: ماذا تمثل كل خانة dp؟','صياغة معادلة الانتقال: كيف تعتمد الخانة على ما قبلها؟','تحديد الحالات الأساسية (القيم الأولى المعروفة)','تحديد ترتيب الحساب']),'w'],
+  ['الكود',RUN({task:'هذا حل الملزمة بـ بايثون: دالة واحدة تحل مشكلة الحقيبة وتطبع الجدول، ثم تحل تدريب المحفظة. اضغطي «تشغيل» وقارني الجدول بما ملأتِه.',rows:20,code:KNPY,out:"[0, 0, 0, 0, 0, 0]\n[0, 0, 3, 3, 3, 3]\n[0, 0, 3, 4, 4, 7]\n[0, 0, 3, 4, 5, 7]\n[0, 0, 3, 4, 5, 7]\nأعلى قيمة = 7 · العناصر: [1, 2]\nالمحفظة: أعلى عائد = 34 · الأصول: ['A', 'B', 'D']"})],
+  BACK('قسّمتِ المشكلة الكبيرة إلى مهام صغيرة في «التصميم من الأعلى إلى الأسفل» بمقرر الخوارزميات والمنطق؛ البرمجة الديناميكية تضيف: احفظي جواب كل مهمة صغيرة.',C.alg)]},
+ {n:'المحفظة المثلى',g:'تحلين تدريب الملزمة: أعلى عائد بميزانية 15.',b:[
+  ['ميزانية 15',simPort,'w'],
+  FIX('في حل التدريب 1: تتبّعت الملزمة الحل أولًا إلى الأصول D وC وB (العائد 31) ثم لاحظت أن قيمة الجدول 34 وصحّحت.','جدول البرمجة الديناميكية يعطي مباشرة: أعلى عائد <b>34</b> باختيار <b>A + B + D</b> (التكلفة 15 = الميزانية تمامًا).','الخلل كان في خطوة التتبع العكسي فقط، والجدول نفسه صحيح. القاعدة: إذا اختلفت خانة الصف عن الخانة التي فوقها، فقد أخذنا ذلك العنصر.'),
+  ['البرمجة الديناميكية في التعلم المعزز',T(`<p style="margin-top:0">لماذا هذا الدرس في مقرر التعلم المعزز؟ لأن البرمجة الديناميكية هي <b>الأساس النظري</b> له:</p>
+<p>• إذا كان عندنا <b>نموذج كامل للبيئة</b> (كل الاحتمالات والمكافآت)، تحسب البرمجة الديناميكية <b>السياسة المثلى</b> مباشرة (تكرار القيمة وتكرار السياسة).<br>• وفي الاستثمار: <b>الحالة</b> = وضع السوق وتوزيع أموالك، و<b>الفعل</b> = اشترِ أو بِع أو احتفظ، و<b>المكافأة</b> = العائد.</p>`)],
+  ['اختبار المهمة',QUIZ([['فكرة البرمجة الديناميكية:',['حل المسائل الصغيرة مرة واحدة وحفظ نتائجها','تجربة كل الاحتمالات من جديد كل مرة','الحل العشوائي'],0],['في جدول الحقيبة، كل خانة تختار الأكبر بين:',['ترك العنصر أو أخذه','الصف الأول والأخير','الوزن والقيمة'],0],['الحقيبة: أوزان 2، 3، 4، 5 وقيم 3، 4، 5، 6 والسعة 5. أعلى قيمة:',['7','6','9'],0],['التنويع في المحفظة يهدف إلى:',['تقليل المخاطرة','زيادة المخاطرة','إلغاء العائد'],0]])]]}
+ ]};
+
+const R5={id:'mc',title:'مونت كارلو والتنبؤ بالأسعار',sub:'الفصل الرابع: طرق مونت كارلو وأنواعها وخلفيتها، المفاهيم الأساسية، التطبيقات، مونت كارلو للتنبؤ والتحكم، نموذج الحركة البراونية الهندسية GBM ومحاكاة سعر سهم',color:'#1971c2',soft:'light-dark(#e4f0fb,#12263d)',
+ art:RART('#dbeafe','🎲'),
+ stages:[
+ {n:'التجربة العشوائية',g:'تقدّرين الرقم π بحبات الأرز.',b:[
+  ['حبات الأرز',simPi,'w'],
+  ['المفاهيم الأساسية',MATCH('طابقي كل مفهوم بمعناه:',[['العشوائية','نولّد أرقامًا عشوائية في كل تجربة'],['أخذ العينات المتكررة','نكرر التجربة عددًا كبيرًا من المرات'],['قانون الأعداد الكبيرة','كلما زادت التجارب اقتربت النتيجة من الحقيقة'],['التقارب الإحصائي','النتيجة توزيع احتمالي وليست رقمًا واحدًا']])],
+  ['معلومة سريعة',T(`<p style="margin-top:0">ظهرت هذه الطريقة في الأربعينيات على يد العالمين <b>ستانيسلاف أولام</b> و<b>جون فون نيومان</b>، وسُميت باسم «مونت كارلو» وهي منطقة في إمارة موناكو، إشارة إلى اعتماد الطريقة على العشوائية.</p>`)]]},
+ {n:'مستقبلات كثيرة لسعر واحد',g:'تحاكين ألف مسار لسعر سهم وتقرئين المخاطر.',b:[
+  ['ألف مستقبل',simGBM,'w'],
+  ['الكود',RUN({task:'تطبيق الملزمة: محاكاة 1000 مسار لسعر سهم لمدة 30 يومًا بنموذج GBM. اضغطي «تشغيل» وانتظري ثواني، ثم اقرئي الأرقام والرسمين.<p class="mini">الملزمة تجلب أسعار سهم أمازون الحقيقية من مكتبة yfinance عبر الإنترنت، وهذا لا يعمل داخل المختبر، لذلك نبدأ هنا من سعر 100 وقيم μ وσ افتراضية. في Colab يمكنك تقديرهما من بيانات السهم الحقيقية.</p>',pkgs:['numpy','matplotlib'],plot:1,rows:22,code:GBMPY,out:"متوسط السعر بعد 30 يومًا: 101.19\n90% من النتائج بين 84.7 و 119.3\nاحتمال النزول تحت 90: 15.1 %"})],
+  ['رتّبي الخطوات',ORDER('رتّبي خطوات محاكاة مونت كارلو كما في الملزمة:',['تحديد المشكلة والمتغيرات (مثل سعر سهم)','تحديد النموذج الرياضي (مثل GBM)','توليد أعداد عشوائية','تشغيل المحاكاة آلاف المرات','تحليل النتائج (التوزيع والاحتمالات)']),'w'],
+  BACK('التحليل الاستكشافي EDA (الرسم والمتوسط والانحراف المعياري) طبّقتِه في مقرر علم البيانات وتحليلها؛ الملزمة تبدأ به قبل المحاكاة.',C.ds)]},
+ {n:'مونت كارلو في التعلم المعزز',g:'تربطين المحاكاة بالتنبؤ والتحكم.',b:[
+  ['التنبؤ والتحكم',T(`<p style="margin-top:0">• <b>التنبؤ</b>: نولّد مستقبلات كثيرة (كما فعلتِ) ونرى توزيع النتائج لنقرر: نشتري؟ نبيع؟ ننتظر؟<br>• <b>التحكم</b>: نستخدم المحاكاة لتحسين <b>السياسة</b> نفسها: الوكيل يجرّب رحلات كاملة، ويحسب متوسط ما كسبه بعد كل فعل، فيختار الأفعال الأفضل مع الوقت.</p>
+${NM('مونت كارلو في التعلم المعزز = <b>جرّبي الحلقة كاملة، ثم تعلّمي من مجموعها</b>.')}`)],
+  ['اختبار المهمة',QUIZ([['تعتمد طرق مونت كارلو على:',['تكرار تجارب عشوائية كثيرة','معادلة واحدة دقيقة','بيانات معنونة'],0],['كلما زاد عدد التجارب:',['اقتربت النتيجة من الحقيقة','ابتعدت النتيجة','لا يتغير شيء'],0],['في نموذج GBM، σ يمثل:',['التقلب','الاتجاه','السعر الابتدائي'],0],['مونت كارلو في التعلم المعزز تحدّث القيم:',['بعد انتهاء الحلقة كاملة','بعد كل خطوة','دون أي تجربة'],0]])]]}
+ ]};
+
+const R6={id:'route',title:'تطبيق توجيه السيارة',sub:'الفصل الخامس: تعلم الفرق الزمني Q-Learning وSARSA، أساسيات نظرية الرسوم البيانية، إيجاد أقصر مسار بخوارزمية Dijkstra، وكيف تعمل خرائط جوجل',color:'#c2255c',soft:'light-dark(#fde8ef,#3a1424)',
+ art:RART('#fde2ec','🗺️'),
+ stages:[
+ {n:'الخريطة رسم بياني',g:'تتعرفين على العقد والأضلاع والأوزان.',b:[
+  ['المصطلحات',MATCH('طابقي كل جزء من الخريطة بما يمثله:',[['العقدة Node','مكان أو تقاطع'],['الضلع Edge','طريق يربط بين مكانين'],['الوزن Weight','المسافة أو الزمن أو التكلفة'],['رسم موجّه Directed','فيه طرق باتجاه واحد']])],
+  ['موجّه أم غير موجّه؟',SORT('صنّفي:',[['d','موجّه (للاتجاه أهمية)'],['u','غير موجّه (الاتجاهان)']],[['شارع باتجاه واحد','d'],['طريق سريع ذهابًا وإيابًا','u'],['متابعة حساب في تطبيق تواصل (أتابعك ولا تتابعينني)','d'],['صداقة بين شخصين','u']])]]},
+ {n:'أقصر طريق: Dijkstra',g:'تنفّذين Dijkstra خطوة خطوة.',b:[
+  ['من البيت إلى الكلية',simDijk,'w'],
+  ['مثال الملزمة',MCQ('مثال الملزمة: الطريق من A إلى B طوله 2، ومن A إلى C طوله 5، ومن B إلى C طوله 1. ما أقصر طريق من A إلى C؟',['من A إلى B ثم إلى C، بطول 3','من A إلى C مباشرة، بطول 5','من A إلى B فقط، بطول 2'],0,'صحيح: 2 + 1 = 3 أقل من 5.')],
+  BACK('البحث بالتكلفة UCS وA* في مقرر خوارزميات البحث يعملان بفكرة قريبة جدًا من Dijkstra؛ وA* تضيف «لوحات الطريق» (التقدير h) لتسرّع البحث.',C.srch)]},
+ {n:'التعلم من الزحام',g:'تقارنين أقصر طريق بالمسافة بأسرع طريق بالتجربة.',b:[
+  ['وقت الذروة',simRush,'w'],
+  ['خرائط جوجل',T(`${NM('<b>خرائط جوجل</b> لا تعتمد على خوارزمية واحدة، بل تجمع:<br>• <b>Dijkstra</b>: الأساس لإيجاد أقصر طريق.<br>• <b>A*</b>: تسرّع البحث بتقدير المسافة المتبقية.<br>• <b>تقسيم الخريطة لمستويات</b>: طرق سريعة، رئيسية، فرعية.<br>• <b>أوزان متغيرة</b>: الزحام، الإشارات، الطرق المغلقة، وتفضيلاتك.<br>والهدف ليس أقصر <b>مسافة</b> فقط، بل أقل <b>وقت فعلي</b>.')}`)],
+  ['من يفعل ماذا؟',MATCH('طابقي:',[['Dijkstra','تحسب أقصر طريق على خريطة ثابتة'],['Q-Learning','تتعلم من التجربة: «هذا الطريق مزدحم دائمًا الساعة 7»'],['SARSA','تتعلم سياسة حذرة: تتجنب الطرق الخطرة حتى لو كانت أقصر'],['Google Maps','خوارزميات + بيانات لحظية + تعلم لتحسين الاقتراح']])],
+  SIDE('الروبوت المتنقل يحتاج تخطيط المسار نفسه ليتجنب العوائق: ستبرمجين حركته في مقرر الروبوتية.',C.rob),
+  ['الاختبار النهائي',QUIZ([['في خريطة كرسم بياني، الطرق هي:',['الأضلاع','العقد','الأوزان'],0],['Dijkstra تشترط أن تكون الأوزان:',['موجبة','سالبة','صفرًا'],0],['في كل خطوة تختار Dijkstra:',['أقرب مكان لم تزره بعد','أبعد مكان','مكانًا عشوائيًا'],0],['لماذا نحتاج التعلم المعزز مع Dijkstra في التوجيه؟',['ليتكيف مع الزحام والواقع المتغير','لأن Dijkstra لا تجد أي طريق','ليزيد المسافة'],0],['السيارة التي تريد سياسة حذرة تتجنب الطرق الخطرة تستخدم غالبًا:',['SARSA','Dijkstra فقط','K-means'],0],['تحديث Q: القيمة 0، المكافأة −1، أفضل قيمة تالية 0، α = 0.5. القيمة الجديدة:',['−0.5','−1','0.5'],0]])]]}
+ ]};
+
+const LAB={key:'q8-rl-v1',title:'مختبر التعلم المعزز',course:'التعلم المعزز',quarter:'الربع الثامن',
+ heroP:'ست مهمات تتعلمين فيها كيف «يتعلم» الوكيل من التجربة: تختارين طريقك للكلية، وتقودين روبوتًا إلى الشاحن، وتشاهدينه يتعلم وحده بدفتر Q، وتقارنين الجريئة والحذرة بجانب البحر، وتملئين جدول حقيبة السفر، وترمين حبات الأرز لتقدير π، وتعلّمين سيارة تتجنب زحام الصباح.',
+ chips:['روبوت يتعلم وحده','Q-Learning وSARSA','البرمجة الديناميكية','مونت كارلو','Dijkstra وخرائط جوجل'],
+ certTitle:'شهادة إتمام مختبر التعلم المعزز',certText:'أتمّت مهمات المختبر الست: مدخل التعلم المعزز، ودورة الوكيل وعملية قرار ماركوف، وQ-Learning وSARSA وDQN، والبرمجة الديناميكية واختيار المحفظة، ومونت كارلو والتنبؤ بالأسعار، وتطبيق توجيه السيارة.',
+ footNote:'المحتوى مأخوذ من ملزمة مقرر التعلم المعزز، مع تنبيهات «تدقيق علمي». الأكواد تعمل بلغة بايثون داخل المتصفح. محاكاة الأسعار تستخدم بيانات افتراضية لأن جلب أسعار الأسهم يحتاج اتصالًا بالإنترنت، وهي تعليمية وليست نصيحة استثمارية.',
+ heroArt:`<g transform="translate(60 40)"><text x="60" y="110" font-size="120">🤖</text><text x="230" y="70" font-size="60">⭐</text><text x="200" y="170" font-size="50">🔋</text></g>`,
+ missions:[R1,R2,R3,R4,R5,R6]};
+
+/* ===== shared lab engine: shell, routing, progress ===== */
+const TRAINER='صافية محمد القرني';
+let store={name:'',done:{}};
+try{const s=JSON.parse(localStorage.getItem(LAB.key)||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(LAB.key,JSON.stringify(store))}catch(e){}};
+let teacher=false,cur=null,stage=0;
+const norm=b=>Array.isArray(b)?{t:b[0],fn:b[1],wide:b[2]==='w'}:b;
+const MS=LAB.missions;
+const doneOf=id=>store.done[id]||[];
+const QN=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن'];
+
+function shell(){
+ document.title=LAB.title;
+ $('#series').innerHTML=`<span><b>دبلوم الذكاء الاصطناعي</b> · مختبرات افتراضية متصلة</span><span>${LAB.quarter} · <b>إعداد المدربة: ${TRAINER}</b></span>`;
+ $('#ht').textContent=LAB.title;$('#hp').innerHTML=LAB.heroP;
+ $('#hchips').innerHTML=LAB.chips.map(c=>`<span>${c}</span>`).join('');
+ $('#heroart').innerHTML=LAB.heroArt;
+ $('#by').innerHTML=`مختبر مقرر «${LAB.course}» · ${LAB.quarter} من ثمانية أرباع · تصميم وإعداد المدربة <b>${TRAINER}</b>`;
+ $('#certh').textContent=LAB.certTitle;$('#certt').innerHTML=LAB.certText;$('#trainer').textContent=TRAINER;
+ $('#footnote').textContent=LAB.footNote;
+ /* link map from missions */
+ const L={back:[],side:[],next:[]};MS.forEach((m,mi)=>m.stages.forEach(s=>s.b.map(norm).forEach(b=>{if(b.link)L[b.link.kind].push({...b.link,m:m.title,mi})})));
+ const col=(k,h,empty)=>`<div class="card mapcol"><h3>${ICO[k]} ${h}</h3><ul>${L[k].length?L[k].map(x=>`<li>${x.text.replace(/<[^>]+>/g,'').slice(0,150)}${x.text.length>150?'…':''}<small>${x.src} ← من مهمة «${esc(x.m)}»</small></li>`).join(''):`<li>${empty}</li>`}</ul></div>`;
+ $('#map').innerHTML=col('back','تذكّري: مما سبق',LAB.noBack||'هذه بداية الرحلة؛ لا مقررات قبلها. كل ما سيأتي يُبنى على ما هنا.')+col('side','في الربع نفسه','—')+col('next','نلتقي به لاحقًا','—');
+}
+function homeRender(){
+ $('#mlist').innerHTML=MS.map((m,i)=>{const n=doneOf(m.id).length,tot=m.stages.length;return `<button class="ms" data-k="${m.id}" style="--pc:${m.color}"><span class="num">المهمة ${i+1}</span>${n>=tot?'<span class="ok">✓ مكتملة</span>':''}${m.art}<div class="tx"><h3>${m.title}</h3><p>${m.sub}</p><div class="bar"><i style="width:${n/tot*100}%"></i></div><p style="margin-top:6px;font-size:13px">${n?`${n} من ${tot} مراحل`:'ابدئي من هنا'}</p></div></button>`}).join('');
+ $$('.ms').forEach(b=>b.onclick=()=>openMission(b.dataset.k));
+ const all=MS.every(m=>doneOf(m.id).length>=m.stages.length);
+ $('#cert').classList.toggle('show',all);$('#certname').textContent=store.name||'المتدربة';
+ $('#certb').innerHTML=MS.map(m=>`<span class="tag" style="background:${m.color};color:#fff;padding:6px 14px">${m.title}</span>`).join('');
+ const d=new Date();$('#certdate').textContent=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+ $('#nm').value=store.name||'';
+ const tot=MS.reduce((a,m)=>a+m.stages.length,0),got=MS.reduce((a,m)=>a+Math.min(doneOf(m.id).length,m.stages.length),0);
+ $('#overall').innerHTML=`<span class="pill">تقدّمك: ${got} من ${tot} مرحلة</span>`;
+}
+function setPC(c,s){const m=$('#mission');m.style.setProperty('--pc',c);m.style.setProperty('--pcs',s)}
+function openMission(k){const m=MS.find(x=>x.id===k);if(!m)return;cur=m;setPC(m.color,m.soft);$('#mt').textContent=m.title;$('#msub').textContent=m.sub;
+ $('#home').style.display='none';$('#home-top').style.display='none';$('#mission').style.display='block';
+ stage=Math.min(doneOf(k).length,m.stages.length-1);if(location.hash.slice(1)!==k)location.hash=k;go(stage)}
+const maxOpen=()=>teacher?cur.stages.length-1:Math.min(doneOf(cur.id).length,cur.stages.length-1);
+function drawSteps(){const d=doneOf(cur.id);$('#steps').innerHTML=cur.stages.map((s,i)=>`<button class="${i===stage?'on':''} ${d.includes(i)?'ok':''}" ${i>maxOpen()?'disabled':''} data-i="${i}"><b>${d.includes(i)?'✓':i+1}</b>${s.n}</button>`).join('');
+ $$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.i));const on=$('#steps .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function complete(i){const d=store.done[cur.id]=store.done[cur.id]||[];if(!d.includes(i)){d.push(i);save();confetti();toast(i<cur.stages.length-1?'أحسنتِ! فُتحت المرحلة التالية':'ما شاء الله! أنجزتِ المهمة كاملة')}drawSteps();const n=$('#nextb');if(n)n.disabled=false}
+function clean(){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[]}
+function go(i){clean();stage=i;drawSteps();const s=cur.stages[i],last=i===cur.stages.length-1;
+ $('#stage').innerHTML=`<h2>${i+1}. ${s.n}</h2><div class="goal"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><div><b>هدف المرحلة:</b> ${s.g}</div></div><p class="sprog" id="sp"></p><div class="blocks" id="bk"></div>
+ <div class="nav"><button id="prevb" ${i===0?'disabled':''}>→ السابقة</button>${!last?`<button class="btn" id="nextb" ${doneOf(cur.id).includes(i)||teacher?'':'disabled'}>التالية ←</button>`:`<button class="btn" id="homeb">العودة إلى المهمات</button>`}</div>`;
+ $('#prevb').onclick=()=>go(i-1);if($('#nextb'))$('#nextb').onclick=()=>go(i+1);if($('#homeb'))$('#homeb').onclick=goHome;
+ const bs=s.b.map(norm),got=new Set(),need=bs.filter(b=>!b.plain).length||0;
+ const upd=()=>{const n=[...got].filter(j=>!bs[j].plain).length;$('#sp').textContent=need?(n>=need?'اكتملت أنشطة المرحلة ✓':`أنجزتِ ${n} من ${need} أنشطة`):'';if(n>=need)complete(i)};
+ bs.forEach((b,j)=>{const c=document.createElement('div');c.className=(b.plain?'':'card blk')+(b.wide?' w':'');
+  c.innerHTML=b.plain?'<div class="bb"></div>':`<h3>${b.t}<span class="tick">✓ تم</span></h3><div class="bb"></div>`;$('#bk').appendChild(c);
+  try{b.fn(c.querySelector('.bb'),()=>{if(got.has(j))return;got.add(j);if(!b.plain)c.classList.add('done');upd()})}catch(e){console.error(e);c.querySelector('.bb').textContent='تعذّر تحميل هذا النشاط.';got.add(j)}});
+ upd();window.scrollTo({top:0,behavior:'smooth'})}
+function goHome(){clean();cur=null;$('#mission').style.display='none';$('#home').style.display='';$('#home-top').style.display='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}homeRender();window.scrollTo(0,0)}
+$('#back').onclick=goHome;
+shell();homeRender();
+$('#go').onclick=()=>{store.name=$('#nm').value.trim();save();homeRender();toast(store.name?`أهلًا ${store.name}! اختاري مهمتك الأولى`:'اختاري مهمتك الأولى');$('#home').scrollIntoView({behavior:'smooth'})};
+$('#nm').onchange=()=>{store.name=$('#nm').value.trim();save();$('#certname').textContent=store.name||'المتدربة'};
+$('#tmode').onchange=e=>{teacher=e.target.checked;if(cur)drawSteps()};
+const route=()=>{const h=location.hash.slice(1);if(MS.find(m=>m.id===h))openMission(h)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h&&cur)goHome();else if(!cur||h!==cur.id)route()});
+route();
+
+}
+</script>
+</body>
+</html>

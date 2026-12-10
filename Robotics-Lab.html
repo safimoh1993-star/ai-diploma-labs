@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الروبوتية الافتراضي</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the sequel to the IoT lab — a robotics workshop, playful but exact, every fact from the course book
+   IDEA: a blueprint workshop where a small wheeled robot is built station by station, from the Pi's first boot to PID line following
+   PICTURE: original wheeled robot hero, live sims: Pi header, terminal, H-bridge, L298N, obstacle arena, PID track, RL grid
+   COLOUR and TYPE: blueprint navy field, safety orange accent, one colour per mission; Baloo Bhaijaan 2 + Tajawal + JetBrains Mono
+   LAYOUT: home = hero + mission cards; mission = sticky stage chips, one stage at a time, next unlocks on success */
+:root{color-scheme:light dark;--bg:light-dark(#eef2fb,#0b1020);--ink:light-dark(#121a33,#e6ebfa);--soft:light-dark(#53607f,#a3b0d0);--card:light-dark(#fff,#151d36);--line:light-dark(#d3dbef,#2a3558);--navy:#16245a;--org:#ff7a1a;--leaf:#2e9d55;--coral:#ff5a4e;--pc:#16245a;--pcs:light-dark(#e4e9f8,#1b2546)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.15;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:21px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.btn{background:var(--pc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);font-weight:700}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,2.4vw,26px);box-shadow:0 2px 0 var(--line),0 10px 30px rgba(20,30,80,.07)}
+svg{direction:ltr}svg text{font-family:Tajawal,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.hubfab{position:fixed;bottom:16px;inset-inline-end:16px;z-index:70;display:inline-flex;align-items:center;gap:6px;background:#1b1450;color:#fff!important;text-decoration:none;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35)}.hubfab:hover{transform:translateY(-2px)}.hubfab:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}@media print{.hubfab{display:none}}body{padding-bottom:72px}
+.series{background:#0b1433;color:#fff;font-size:14px;padding:6px max(5vw,16px);display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}.series b{font-weight:700}
+.ex{background:light-dark(#fff7e0,#2b2412);border:1px solid light-dark(#ffe08a,#5c4a17);border-radius:14px;padding:10px 14px;margin:4px 0 12px;line-height:1.9}
+.ex .exi{display:inline-block;font-weight:700;font-size:13.5px;background:light-dark(#ffe8a3,#4a3b12);color:light-dark(#7a5300,#ffd66b);border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.nm{margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:var(--pcs);border-inline-start:4px solid var(--pc);line-height:1.85}
+.how{counter-reset:h;list-style:none;padding:0;margin:8px 0 4px}
+.how li{position:relative;padding-inline-start:36px;margin:7px 0;line-height:1.8}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;inset-inline-start:0;top:2px;width:25px;height:25px;border-radius:50%;background:var(--pc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.mini{font-size:14px;color:var(--soft)}
+.lk{border-radius:14px;padding:10px 14px;border-inline-start:5px solid #ff7a1a;background:light-dark(#fff3e8,#3a240f)}
+.lk.side{border-color:#2a9d8f;background:light-dark(#e3f6f2,#0f2f2a)}
+.lk small{display:block;margin-top:6px;color:var(--soft);font-weight:700}
+.mot3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0}
+.mcard{border:2px solid var(--line);border-radius:16px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.mcard svg{width:120px;height:120px;margin:auto}.mcard small{color:var(--soft);font-size:13px}
+</style>
+</head>
+<body>
+<a class="hubfab" href="../index.html" aria-label="العودة إلى الصفحة الرئيسية لمختبرات الدبلوم"><span aria-hidden="true">🏠</span> الرئيسية</a>
+
+<style>
+.top{color:#fff;position:relative;overflow:hidden;background:linear-gradient(160deg,#0f1a45,#16245a 55%,#24398a);background-image:linear-gradient(160deg,rgba(15,26,69,.96),rgba(36,57,138,.96)),repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.08) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,255,255,.08) 31px 32px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+.hero p{font-size:18px;max-width:58ch;color:#dfe6ff}
+.hero .fig{position:relative;min-height:340px}.hero .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.namebox input{flex:1 1 220px;min-height:48px;border-radius:14px;border:0;padding:8px 14px;font-size:17px;background:#fff;color:#121a33}
+.chipline{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chipline span{background:rgba(255,255,255,.14);padding:4px 12px;border-radius:30px;font-size:14px}
+.bridge{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 14px;margin-top:14px;font-size:15px;color:#fff}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero .fig{min-height:260px;order:-1}}
+.float{animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+.blinkE{animation:be 4s infinite}@keyframes be{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+</style>
+<div class="series"><span><b>دبلوم الذكاء الاصطناعي</b> · مختبرات افتراضية متصلة</span><span>الربع الثامن · <b>إعداد المدربة: صافية محمد القرني</b></span></div>
+<header class="top band" id="home-top">
+ <div class="wrap hero">
+  <div>
+   <h1>مختبر الروبوتية الافتراضي</h1>
+   <p>في المختبر الأول جعلتِ الأشياء تستشعر وتقرر. هنا تبنين روبوتًا كاملًا يتحرك: تشغّلين عقله Raspberry Pi، وتبرمجين منافذه بلغة Python، وتربطينه بـ Arduino، وتقودين محركاته، ثم تطلقينه ليتفادى العوائق ويتتبع الخط بمتحكم PID.</p>
+   <div class="namebox"><input id="nm" placeholder="اكتبي اسمك لتظهر في شهادتك" maxlength="40" aria-label="اسم المتدربة"><button class="btn" id="go" style="--pc:#ff7a1a">ابدئي البناء</button></div>
+   <div class="bridge">من المختبر الأول إلى هنا: الحساس ← المعالجة ← القرار ← التنفيذ. إنترنت الأشياء تحوّل المنزل إلى روبوت، والروبوت يضيف شيئًا أساسيًا: <b>الحركة</b>.</div>
+  </div>
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 520 340" id="heroart"></svg></div>
+ </div>
+</header>
+
+<style>
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.ms{position:relative;text-align:start;padding:0;overflow:hidden;border-radius:24px;background:var(--card);box-shadow:0 2px 0 var(--line),0 12px 28px rgba(20,30,80,.08)}
+.ms .art{height:140px;display:block;width:100%}
+.ms .tx{padding:14px 18px 18px}.ms h3{margin:0 0 4px}.ms p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--pc);border-radius:9px;transition:width .5s}
+.ms .num{position:absolute;top:12px;inset-inline-start:12px;background:#fff;color:#121a33;font-weight:800;border-radius:30px;padding:2px 12px;font-size:14px}
+.cert{margin-top:26px;display:none;text-align:center;border:3px dashed var(--org);background:var(--card)}
+.cert.show{display:block}.cert .badges{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.cert .who{font-family:"Baloo Bhaijaan 2";font-size:clamp(30px,5vw,46px);color:var(--org)}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-top:22px}
+.foot label{display:flex;gap:8px;align-items:center}
+</style>
+<main id="home" class="band"><div class="wrap">
+ <h2>محطات بناء الروبوت</h2>
+ <div class="missions" id="mlist"></div>
+ <div class="card cert" id="cert">
+  <h2>شهادة مهندسة الروبوتات</h2>
+  <p>تشهد ورشة الروبوتية الافتراضية بأن</p>
+  <div class="who" id="certname">المتدربة</div>
+  <p>أتمّت محطات المختبر السبع: من مفاهيم الروبوت وتشغيل Raspberry Pi وبرمجة GPIO، إلى قيادة المحركات وبناء روبوت جوّال يتفادى العوائق ويتتبع الخط بمتحكم PID.</p>
+  <div class="badges" id="certb"></div>
+  <p style="margin:6px 0 0">المدربة: <b>صافية محمد القرني</b></p>
+  <p class="mono" id="certdate" style="color:var(--soft)"></p>
+ </div>
+ <div class="foot"><span>المحتوى مبني على مقرر الروبوتية – دبلوم الذكاء الاصطناعي. القيم المعلَّمة بـ «توضيحية» أمثلة للتعلم.</span>
+  <label><input type="checkbox" id="tmode"> وضع المدربة: فتح كل المراحل</label></div>
+</div></main>
+
+<style>
+#mission{display:none}
+.mhead{background:var(--pc);color:#fff}
+.mhead .row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mhead .back{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.mhead p{margin:0;opacity:.9}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.steps button{flex:none;font-size:15px;display:flex;gap:8px;align-items:center}
+.steps button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);font-size:13px}
+.steps button.on{background:var(--pc);color:#fff;box-shadow:none}.steps button.on b{background:rgba(255,255,255,.3)}
+.steps button.ok b{background:var(--leaf);color:#fff}
+.stage{max-width:1240px;margin:auto}
+.goal{display:flex;gap:10px;align-items:flex-start;background:var(--pcs);border-radius:16px;padding:12px 16px;margin:0 0 18px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.blocks{display:grid;gap:18px}.blocks.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.blocks.g2{grid-template-columns:1fr}}
+.blk{container-type:inline-size}@container (max-width:720px){.blk .blocks.g2{grid-template-columns:1fr}}
+.blk.done{box-shadow:0 0 0 3px var(--leaf),0 10px 30px rgba(20,30,80,.07)}
+.blk h3 .ck{display:none;color:var(--leaf)}.blk.done h3 .ck{display:inline}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.opts button.good,.cats button.good{background:var(--leaf);color:#fff;box-shadow:none}
+.opts button.bad,.cats button.bad{background:var(--coral);color:#fff;box-shadow:none;animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.msg{border-radius:14px;padding:10px 14px;margin-top:10px;display:none}
+.msg.show{display:block}.msg.g{background:light-dark(#e3f6e8,#173a24)}.msg.b{background:light-dark(#ffe9e5,#43201b)}.msg.i{background:var(--pcs)}
+.tag{display:inline-block;background:var(--pcs);border-radius:30px;padding:2px 10px;font-size:14px;margin:2px}
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.celebrate i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--leaf);color:#fff;padding:10px 22px;border-radius:30px;font-weight:700;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.chain span{background:var(--pcs);border-radius:12px;padding:6px 12px;font-weight:700;font-size:15px}.chain em{font-style:normal;color:var(--pc);font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.pc{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:6px}
+.pc.done{box-shadow:0 0 0 3px var(--leaf) inset}
+.pc h4{margin:0;font-size:16.5px}.pc .en{font-size:12.5px;color:var(--soft)}.pc p{margin:0;font-size:14.5px;line-height:1.55}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}.cats button{font-size:13px;min-height:40px;padding:4px 6px;border-radius:10px}
+.seq{display:flex;flex-wrap:wrap;gap:8px}.seq button.used{background:var(--leaf);color:#fff;box-shadow:none}
+ol.built{padding-inline-start:22px;margin:6px 0}
+.mt{width:100%;border-collapse:collapse;font-size:15px}.mt td{padding:8px 6px;border-bottom:1px solid var(--line)}.mt select{width:100%;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:4px 8px}
+.mt select.ok{border-color:var(--leaf)}.mt select.no{border-color:var(--coral)}
+.code{background:#0f1730;color:#dfe6ff;border-radius:16px;padding:12px 0;font-size:14px;line-height:1.9;overflow-x:auto;direction:ltr;text-align:left}
+.code .ln{padding:0 14px;white-space:pre;cursor:pointer;border-inline-start:4px solid transparent}
+.code .ln:hover{background:#1b2850}.code .ln.sel{background:#22336a;border-color:var(--org)}.code .ln.on{background:#1f4a35;border-color:#5be08a}
+.code select{background:#2a3b72;color:#fff;border:1px solid #6077c0;border-radius:6px;font:inherit;font-size:13.5px;min-height:28px}
+.code select.ok{background:#2e7d4f;border-color:#5be08a}.code select.no{background:#9b3a30}
+.kw{color:#ffcf6b}.st{color:#a6e3a1}.cm{color:#8193c4}
+.qz .q{font-weight:700;font-size:18px}.qz .opts button{width:100%;text-align:start}
+.case{border-radius:16px;box-shadow:0 0 0 2px var(--line) inset;padding:12px 14px;margin-bottom:12px}.case.ok{box-shadow:0 0 0 3px var(--leaf) inset}
+.big{font-family:"JetBrains Mono",monospace;font-size:clamp(24px,4vw,36px);direction:ltr;display:inline-block}
+.ctrl{display:grid;gap:4px;margin:10px 0}.ctrl label{display:flex;justify-content:space-between;font-weight:700;gap:10px}
+input[type=range]{width:100%;accent-color:var(--pc);height:36px}
+.fig svg,.fig canvas{width:100%;height:auto;display:block;border-radius:16px}
+.tasks{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.tasks li{display:flex;gap:10px;align-items:center;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;border-radius:12px;padding:8px 12px;font-size:15px}
+.tasks li::before{content:"";flex:none;width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--line) inset}
+.tasks li.ok{box-shadow:0 0 0 2px var(--leaf) inset}.tasks li.ok::before{background:var(--leaf);box-shadow:none}
+.term{background:#0b0f1d;color:#b7f7c9;border-radius:14px;padding:12px;font-family:"JetBrains Mono",monospace;font-size:13.5px;direction:ltr;text-align:left;height:280px;overflow:auto;white-space:pre-wrap}
+.term .p{color:#7fb2ff}.term .e{color:#ff9a8f}
+.tin{display:flex;gap:8px;direction:ltr;margin-top:8px}.tin input{flex:1;min-height:44px;border-radius:10px;border:2px solid var(--line);background:#0b0f1d;color:#e6ffe9;padding:6px 10px;font-family:"JetBrains Mono",monospace;font-size:15px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}.toggles button.on{background:var(--pc);color:#fff;box-shadow:none}
+.safety{background:light-dark(#fff4dc,#3b2e10);border-radius:16px;padding:12px 16px;font-size:15px}.safety ul{margin:6px 0;padding-inline-start:20px}
+.spin{animation:sp .6s linear infinite;transform-box:fill-box;transform-origin:center}.spinr{animation:sp .6s linear infinite reverse;transform-box:fill-box;transform-origin:center}@keyframes sp{to{transform:rotate(360deg)}}
+.flow{stroke-dasharray:6 8;animation:fw .6s linear infinite}@keyframes fw{to{stroke-dashoffset:-14}}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:340px;margin:auto;direction:ltr}
+.grid5 div{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:800;position:relative;background:var(--pcs)}
+.grid5 .pit{background:#ffb3ab}.grid5 .goalc{background:#a8e6b8}.grid5 .wall{background:#56607a}
+.grid5 small{position:absolute;bottom:2px;font-size:10px;color:var(--soft);font-weight:500}
+.wiz{background:#2b2b2b;color:#fff;border-radius:16px;padding:16px;text-align:center}
+.wiz .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.wiz button{background:#fff;color:#c51a4a;font-weight:800;box-shadow:none;font-size:14px}.wiz button.set{background:#c51a4a;color:#fff}
+.wiz small{display:block;opacity:.8;font-size:12px}
+.form{display:grid;gap:10px}.form label{display:grid;gap:4px;font-weight:700;font-size:15px}
+.form input[type=text],.form input[type=password]{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:6px 10px;font-size:16px}
+.form .ln2{display:flex;gap:8px;align-items:center;font-weight:500}
+</style>
+<section id="mission">
+ <div class="mhead band" style="padding-block:20px"><div class="wrap row">
+  <button class="back" id="back">← المحطات</button>
+  <div><h2 id="mt" style="margin:0"></h2><p id="msub"></p></div>
+ </div></div>
+ <nav class="steps" id="steps" aria-label="مراحل المحطة"></nav>
+ <div class="band"><div class="stage" id="stage"></div></div>
+</section>
+<div class="celebrate" id="conf"></div><div class="toast" id="toast"></div>
+
+<script>
+{
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let store={name:'',done:{}};
+try{const s=JSON.parse(localStorage.getItem('robolab-v1')||'null');if(s)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('robolab-v1',JSON.stringify(store))}catch(e){}};
+let teacher=false,cleanups=[];
+const onClean=f=>cleanups.push(f);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
+function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ff7a1a','#c51a4a','#2e9d55','#2563eb','#8e44ad'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2300)}
+const msg=(el,cls,html)=>{el.className='msg show '+cls;el.innerHTML=html};
+const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')};
+const W=(d,c)=>`<path d="${d}" pathLength="1" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="wnew"/>`;
+const lbl=(x,y,t,a='middle',c='#25304f',s=12)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" style="fill:${c}" text-anchor="${a}">${t}</text>`;
+const RED='#e63946',BLK='#2b2d42',YEL='#f4a300',GRN='#2a9d8f',BLU='#3a86ff',PUR='#8e5cf7',ORG='#fb8500';
+
+/* ================= generic blocks ================= */
+// each block: (el, done) => void ; el is the card body
+function B_text(html){return (el,done)=>{el.innerHTML=html;done(true)}}
+function B_mcq(q,o,a,why,bad){return (el,done)=>mcq(el,q,o,a,()=>done(),why,bad)}
+function mcq(el,q,opts,ans,onOk,why,bad){const ord=shuffle(opts.map((x,i)=>i));
+ el.innerHTML=`${q?`<p style="font-weight:700;margin:0">${q}</p>`:''}<div class="opts">${ord.map(i=>`<button data-i="${i}">${opts[i]}</button>`).join('')}</div><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===ans){b.classList.add('good');el.querySelectorAll('.opts button').forEach(x=>x.disabled=true);msg(m,'g','صحيح! '+(why||''));onOk&&onOk()}else{shake(b);msg(m,'b',(bad&&bad[i])||'ليست هذه. فكّري مرة أخرى.')}})}
+function B_mcqs(list){return (el,done)=>{let n=0;el.innerHTML=list.map((_,i)=>`<div class="case" id="mq${i}_${uid}"></div>`).join('');const my=uid++;
+ list.forEach((x,i)=>{const c=el.querySelector('#mq'+i+'_'+(my));mcq(c,x[0],x[1],x[2],()=>{c.classList.add('ok');if(++n===list.length)done()},x[3])})}}
+let uid=0;
+function B_sort(intro,items,cats){return (el,done)=>{let left=items.length;
+ el.innerHTML=`<p style="margin-top:0">${intro} <b class="pl" style="color:var(--pc)"></b></p><div class="cards">${shuffle(items).map(([n,en,d,c])=>`<div class="pc" data-c="${c}"><h4>${n}</h4>${en?`<div class="en mono">${en}</div>`:''}${d?`<p>${d}</p>`:''}<div class="cats" style="grid-template-columns:repeat(${cats.length>3?2:cats.length},1fr)">${cats.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
+ const up=()=>el.querySelector('.pl').textContent=left?`بقي ${left}`:'اكتمل!';up();
+ el.querySelectorAll('.pc').forEach(c=>c.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{if(c.classList.contains('done'))return;if(b.dataset.k===c.dataset.c){b.classList.add('good');c.classList.add('done');left--;up();if(!left)done()}else shake(b)}))}}
+function B_match(intro,rows,note){return (el,done)=>{const opts=[...new Set(rows.map(r=>r[1]).concat(rows.flatMap(r=>r[2]||[])))];
+ el.innerHTML=`<p style="margin-top:0">${intro}</p><table class="mt"><tbody>${rows.map((r,i)=>`<tr><td style="width:48%">${r[0]}</td><td><select data-a="${esc(r[1])}"><option value="">اختاري…</option>${shuffle(opts).map(o=>`<option value="${esc(o)}">${o}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table><button class="btn" style="margin-top:10px">تحققي</button><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelector('.btn').onclick=()=>{let bad=0;el.querySelectorAll('select').forEach(s=>{const g=s.value===s.dataset.a;s.classList.toggle('ok',g);s.classList.toggle('no',!g);if(!g)bad++});
+  if(bad)msg(m,'b',`بقي ${bad} يحتاج مراجعة (الأحمر).`);else{msg(m,'g','ممتاز! '+(note||''));done()}}}}
+function B_order(intro,steps,fin){return (el,done)=>{let n=0;
+ el.innerHTML=`<p style="margin-top:0">${intro}</p><div class="seq">${shuffle(steps.map((s,i)=>i)).map(i=>`<button data-i="${i}">${steps[i]}</button>`).join('')}</div><ol class="built"></ol><div class="msg"></div>`;
+ const m=el.querySelector('.msg');el.querySelectorAll('.seq button').forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;if(+b.dataset.i===n){b.classList.add('used');el.querySelector('.built').insertAdjacentHTML('beforeend',`<li>${steps[n]}</li>`);n++;m.className='msg';if(n===steps.length){msg(m,'g',fin||'ترتيب صحيح!');done()}}else{shake(b);msg(m,'b','ليست الخطوة التالية. ماذا يجب أن يحدث قبلها؟')}})}}
+const KW={py:/\b(import|as|from|while|True|False|try|except|if|else|elif|def|for|in|print|return|None|and|or|not)\b/g,c:/\b(const|int|float|bool|void|if|else|for|while|true|false|char|String|return|unsigned|long|byte)\b/g,sh:/^(\$|pi@\S+)/g};
+function hl(s,lang){let h=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');let cm='';
+ const ci=lang==='py'?h.search(/(^|\s)#/):h.indexOf('//');if(ci>=0&&!(lang==='py'&&ci===0&&h.startsWith('#!'))){cm=h.slice(ci);h=h.slice(0,ci)}else if(lang==='py'&&h.startsWith('#!')){cm=h;h=''}
+ h=h.replace(/("[^"]*"|'[^']*')/g,'\u0001$1\u0002').replace(KW[lang]||KW.c,'<span class="kw">$1</span>').replace(/\u0001/g,'<span class="st">').replace(/\u0002/g,'</span>');return h+(cm?'<span class="cm">'+cm+'</span>':'')}
+function B_code(lines,lang,okText,title){return (el,done)=>{
+ const html=lines.map(([l],i)=>{let out='',last=0;l.replace(/\{\{(.+?)\}\}/g,(mm,g,idx)=>{out+=hl(l.slice(last,idx),lang);const o=g.split('¦');out+=`<select data-a="${esc(o[0])}" aria-label="فراغ"><option value="">؟</option>${shuffle(o).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>`;last=idx+mm.length});out+=hl(l.slice(last),lang);return `<div class="ln" data-i="${i}">${out||' '}</div>`}).join('');
+ el.innerHTML=`${title?`<p style="margin-top:0">${title}</p>`:''}<div class="code">${html}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="btn chk">تحققي من الكود</button><span style="font-size:14px;color:var(--soft)">انقري أي سطر لتعرفي معناه</span></div><div class="msg res"></div><div class="msg i show exp">…</div>`;
+ el.querySelectorAll('.ln').forEach(d=>d.onclick=e=>{if(e.target.tagName==='SELECT')return;el.querySelectorAll('.ln').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');const [l,ex]=lines[+d.dataset.i];el.querySelector('.exp').innerHTML=`<code>${esc(l.replace(/\{\{(.+?)¦.*?\}\}/g,'$1'))}</code><br>${ex||'سطر تنظيمي.'}`});
+ el.querySelectorAll('select').forEach(s=>s.onchange=()=>s.classList.remove('ok','no'));
+ el.querySelector('.chk').onclick=()=>{let bad=0;el.querySelectorAll('select').forEach(s=>{const g=s.value===s.dataset.a;s.classList.toggle('ok',g);s.classList.toggle('no',!g);if(!g)bad++});const m=el.querySelector('.res');
+  if(bad)msg(m,'b',`بقي ${bad} فراغ يحتاج مراجعة.`);else{msg(m,'g',okText||'الكود صحيح!');done()}}}}
+function B_quiz(qs){return (el,done)=>{let qi=0,score=0;el.classList.add('qz');const show=()=>{if(qi>=qs.length){el.innerHTML=`<p class="big">${score} / ${qs.length}</p><p>${score>=qs.length*.8?'رائع! فهمك متين.':score>=qs.length*.5?'جيد جدًا، راجعي ما أخطأتِ فيه.':'لا بأس، راجعي المراحل وأعيدي المحاولة.'}</p><button class="rq">أعيدي الاختبار</button>`;el.querySelector('.rq').onclick=()=>{qi=0;score=0;show()};done();return}
+  const [q,o,a]=qs[qi];const ord=shuffle(o.map((x,i)=>i));el.innerHTML=`<p style="color:var(--pc);font-weight:700;margin:0">السؤال ${qi+1} من ${qs.length} — النتيجة ${score}</p><p class="q">${q}</p><div class="opts">${ord.map((i,k)=>`<button data-i="${i}">${['أ','ب','ج','د'][k]}. ${o[i]}</button>`).join('')}</div>`;
+  el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll('.opts button').forEach(x=>x.disabled=true);if(i===a){b.classList.add('good');score++}else{b.classList.add('bad');el.querySelector(`.opts button[data-i="${a}"]`).classList.add('good')}setTimeout(()=>{qi++;show()},1100)})};show()}}
+function B_cases(cases){return (el,done)=>{let n=0;el.innerHTML=cases.map((c,i)=>`<div class="case"><b>العَرَض:</b> ${c[0]}<div></div></div>`).join('');
+ el.querySelectorAll('.case').forEach((box,i)=>{const c=cases[i];mcq(box.lastElementChild,'',c[1],c[2],()=>{box.classList.add('ok');if(++n===cases.length)done()},'<b>الإجراء:</b> '+c[3])})}}
+function B_guess(story,chain,g){return (el,done)=>{el.innerHTML=`${story}${chain?`<div class="chain">${chain.map((c,i)=>`<span>${c}</span>${i<chain.length-1?'<em>←</em>':''}`).join('')}</div>`:''}<h3 style="margin-top:14px">خمّني!</h3><div class="gq"></div>`;mcq(el.querySelector('.gq'),g[0],g[1],g[2],()=>done(),g[3])}}
+/* schematic wiring: base svg + steps {q,o,a,d,why,bad} */
+function B_wire(vb,base,steps,intro){return (el,done)=>{let n=0;
+ el.innerHTML=`${intro?`<p style="margin-top:0">${intro}</p>`:''}<div class="fig"><svg viewBox="${vb}" style="background:light-dark(#fbfcff,#101831)">${base}<g class="wires"></g></svg></div><p style="font-weight:700;color:var(--pc);margin:10px 0 0" class="wp"></p><div class="wq"></div>`;
+ const nx=()=>{if(n>=steps.length){el.querySelector('.wp').textContent='اكتملت الدائرة!';el.querySelector('.wq').innerHTML='';done();return}
+  const s=steps[n];el.querySelector('.wp').textContent=`الخطوة ${n+1} من ${steps.length}`;
+  mcq(el.querySelector('.wq'),s.q,s.o,s.a,()=>{el.querySelector('.wires').insertAdjacentHTML('beforeend',s.d);n++;setTimeout(nx,900)},s.why,s.bad)};nx()}}
+
+/* ================= icons / art ================= */
+function robotSVG(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
+ <rect x="-70" y="-10" width="140" height="70" rx="18" fill="#ff7a1a" stroke="#fff" stroke-width="4"/>
+ <rect x="-50" y="-70" width="100" height="62" rx="16" fill="#e8eeff" stroke="#fff" stroke-width="4"/>
+ <g class="blinkE" style="transform-origin:0 -40px;transform-box:view-box"><circle cx="-22" cy="-40" r="13" fill="#16245a"/><circle cx="22" cy="-40" r="13" fill="#16245a"/><circle cx="-18" cy="-44" r="4" fill="#fff"/><circle cx="26" cy="-44" r="4" fill="#fff"/></g>
+ <path d="M-12 -22q12 9 24 0" stroke="#16245a" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <line x1="0" y1="-70" x2="0" y2="-92" stroke="#fff" stroke-width="4"/><circle cx="0" cy="-96" r="7" fill="#ffd166"/>
+ <rect x="-34" y="8" width="68" height="28" rx="6" fill="#16245a"/><rect x="-26" y="14" width="10" height="16" rx="2" fill="#5be08a"/><rect x="-10" y="14" width="10" height="16" rx="2" fill="#ffd166"/><rect x="6" y="14" width="20" height="16" rx="2" fill="#7fb2ff"/>
+ <g><circle cx="-50" cy="64" r="22" fill="#232a3d"/><circle cx="-50" cy="64" r="9" fill="#b8c2d8"/><circle cx="50" cy="64" r="22" fill="#232a3d"/><circle cx="50" cy="64" r="9" fill="#b8c2d8"/></g></g>`}
+function heroArt(){$('#heroart').innerHTML=`<defs><radialGradient id="hg"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="270" cy="170" r="170" fill="url(#hg)"/>
+ <path d="M60 300H480" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".5"/>
+ <path d="M140 300q60-70 130-70t130 70" stroke="#111" stroke-width="16" fill="none" opacity=".55"/>
+ <g class="float">${robotSVG(270,190,1.25)}</g>
+ <g stroke="#7fb2ff" stroke-width="3" fill="none" opacity=".9"><path d="M335 120q24 0 36 -14M345 132q34 0 52 -22M355 144q44 0 68 -30"/></g>
+ <g transform="translate(60 70)"><rect width="96" height="62" rx="8" fill="#2e7d32"/><rect x="8" y="8" width="80" height="8" fill="#c9a227"/><rect x="18" y="26" width="26" height="22" fill="#1b1b1b"/><rect x="54" y="26" width="30" height="22" rx="2" fill="#c0c7d6"/><text x="48" y="80" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">Raspberry Pi</text></g>
+ <g transform="translate(410 60)"><rect width="84" height="56" rx="8" fill="#0a7c84"/><rect x="10" y="6" width="64" height="7" fill="#1d1d1d"/><rect x="18" y="26" width="48" height="12" fill="#1a1a1a"/><text x="42" y="74" fill="#fff" font-size="13" text-anchor="middle" font-weight="700">Arduino</text></g>
+ <path d="M156 100q50 10 70 60M410 90q-40 10 -60 60" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" fill="none" opacity=".7"/>`}
+const ART={
+ world:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#dfe6ff"/><circle cx="60" cy="70" r="34" fill="#ffd166"/><text x="60" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#16245a">حواس</text><circle cx="150" cy="70" r="34" fill="#7fb2ff"/><text x="150" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#16245a">دماغ</text><circle cx="240" cy="70" r="34" fill="#ff9f68"/><text x="240" y="76" text-anchor="middle" font-size="13" font-weight="800" fill="#16245a">عضلات</text><path d="M94 70h22M184 70h22" stroke="#16245a" stroke-width="4"/></svg>`,
+ pi:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#fde4ec"/><rect x="70" y="26" width="160" height="96" rx="10" fill="#2e7d32"/>${Array.from({length:20},(_,i)=>`<rect x="${82+i*7}" y="32" width="4" height="4" fill="#ffd34d"/><rect x="${82+i*7}" y="39" width="4" height="4" fill="#ffd34d"/>`).join('')}<rect x="96" y="62" width="40" height="34" fill="#1b1b1b"/><rect x="170" y="58" width="50" height="40" rx="3" fill="#c0c7d6"/><path d="M20 120l20-30 14 18 10-12 16 24z" fill="#c51a4a"/></svg>`,
+ gpio:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#e6f4ea"/><rect x="40" y="40" width="220" height="40" rx="6" fill="#1d1d1d"/>${Array.from({length:20},(_,i)=>`<circle cx="${52+i*10.5}" cy="52" r="3.5" fill="${[0,1].includes(i)?'#e63946':i%5==2?'#111':'#ffd34d'}"/><circle cx="${52+i*10.5}" cy="68" r="3.5" fill="${i%4==1?'#111':'#ffd34d'}"/>`).join('')}<circle cx="230" cy="112" r="14" fill="#ff4d4d"/><circle cx="230" cy="112" r="24" fill="#ff4d4d" opacity=".25"/><path d="M190 80q0 30 26 32" stroke="#2a9d8f" stroke-width="4" fill="none"/></svg>`,
+ ard:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#dff4f4"/><rect x="40" y="36" width="100" height="70" rx="8" fill="#0a7c84"/><rect x="180" y="30" width="90" height="62" rx="8" fill="#2e7d32"/><path d="M140 70q20 0 40 -10" stroke="#16245a" stroke-width="4" fill="none" class="flow"/><text x="160" y="124" text-anchor="middle" font-size="14" font-weight="800" fill="#16245a" class="mono">Serial 9600</text></svg>`,
+ motor:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#fff0e2"/><g transform="translate(90 70)"><circle r="40" fill="#b8c0c4" stroke="#7d878b" stroke-width="4"/><g class="spin"><path d="M0 0l-5-32h10zM0 0l32-5v10zM0 0l5 32h-10zM0 0l-32 5v-10z" fill="#4c5a60"/></g></g><rect x="160" y="40" width="100" height="62" rx="6" fill="#d62828"/><rect x="170" y="48" width="40" height="46" fill="#222"/><text x="236" y="78" fill="#fff" font-size="12" font-weight="800" text-anchor="middle">L298N</text></svg>`,
+ rover:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#e3ecff"/><rect x="200" y="20" width="60" height="40" rx="6" fill="#56607a"/><circle cx="60" cy="40" r="18" fill="#56607a"/>${robotSVG(130,80,.45)}<path d="M160 60l40-16M160 70l44 0M160 80l40 16" stroke="#2563eb" stroke-width="3" opacity=".6"/></svg>`,
+ pid:`<svg class="art" viewBox="0 0 300 140"><rect width="300" height="140" fill="#f1e8fb"/><path d="M20 110C80 10 140 130 200 50S290 60 280 110" stroke="#111" stroke-width="12" fill="none"/><path d="M20 30l30 0 20 30 30-50 30 40 20-10" stroke="#8e44ad" stroke-width="3" fill="none"/></svg>`};
+
+/* ================= Raspberry Pi pinout ================= */
+const PINS=[[1,'3V3','p3'],[2,'5V','p5'],[3,'GPIO2','io',2,'SDA'],[4,'5V','p5'],[5,'GPIO3','io',3,'SCL'],[6,'GND','g'],[7,'GPIO4','io',4],[8,'GPIO14','io',14,'TXD'],[9,'GND','g'],[10,'GPIO15','io',15,'RXD'],[11,'GPIO17','io',17],[12,'GPIO18','io',18,'PWM0'],[13,'GPIO27','io',27],[14,'GND','g'],[15,'GPIO22','io',22],[16,'GPIO23','io',23],[17,'3V3','p3'],[18,'GPIO24','io',24],[19,'GPIO10','io',10,'MOSI'],[20,'GND','g'],[21,'GPIO9','io',9,'MISO'],[22,'GPIO25','io',25],[23,'GPIO11','io',11,'SCLK'],[24,'GPIO8','io',8,'CE0'],[25,'GND','g'],[26,'GPIO7','io',7,'CE1'],[27,'ID_SD','id'],[28,'ID_SC','id'],[29,'GPIO5','io',5],[30,'GND','g'],[31,'GPIO6','io',6],[32,'GPIO12','io',12,'PWM0'],[33,'GPIO13','io',13,'PWM1'],[34,'GND','g'],[35,'GPIO19','io',19,'PWM1'],[36,'GPIO16','io',16],[37,'GPIO26','io',26],[38,'GPIO20','io',20],[39,'GND','g'],[40,'GPIO21','io',21]];
+const PCOL={p3:'#ff9f1c',p5:'#e63946',g:'#2b2d42',io:'#2a9d8f',id:'#9aa3b5'};
+function S_pinmap(el,done){let mode='BOARD',ci=0;
+ const ch=[['اختاري دبوس GPIO16 (BCM) الذي سنوصل به مصباح LED',36],['اختاري GPIO18 (BCM) المخصص لـ PWM',12],['اختاري GPIO17 (BCM) لزر الضغط',11],['اختاري GPIO20 (BCM) لطرف TRIG في حساس المسافة',38],['اختاري GPIO21 (BCM) لطرف ECHO',40],['اختاري الدبوس رقم 1 (BOARD)',1],['اختاري أي دبوس أرضي GND',-1]];
+ el.innerHTML=`<p style="margin-top:0">ترويسة GPIO صفّان × 20 = 40 نقطة. الدبوس 1 هو الأقرب إلى بطاقة microSD، والأرقام الفردية في الصف الداخلي والزوجية في الصف الخارجي حتى 40 قرب منافذ USB.</p>
+ <div class="toggles"><button data-m="BOARD" class="on">ترقيم BOARD (الموقع الفعلي)</button><button data-m="BCM">ترقيم BCM (Broadcom)</button></div>
+ <div class="fig" style="margin-top:10px"><svg viewBox="0 0 700 170" id="hdr"></svg></div>
+ <div class="msg i show" id="pinfo">انقري أي دبوس لمعرفته.</div>
+ <h3 style="margin-top:14px">تحدي الدبابيس</h3><p style="color:var(--pc);font-weight:700" id="chq"></p><div class="msg" id="chm"></div>
+ <p style="font-size:14px;color:var(--soft)">الألوان: أحمر 5V، برتقالي 3.3V، أسود GND، أخضر GPIO. منطق المنافذ 3.3V فقط: إشارة 5V مباشرة قد تتلف البطاقة.</p>`;
+ const draw=()=>{let s=`<rect x="10" y="30" width="680" height="110" rx="12" fill="#1f6f35"/><rect x="24" y="48" width="652" height="74" rx="6" fill="#151515"/><text x="20" y="22" font-size="12" style="fill:var(--soft)">← جهة microSD</text><text x="690" y="22" font-size="12" style="fill:var(--soft)" text-anchor="end">جهة USB →</text>`;
+  PINS.forEach(([p,n,t,b])=>{const col=Math.floor((p-1)/2),x=42+col*32.5,y=p%2?100:68;const lab=mode==='BOARD'?p:(t==='io'?b:n.replace('GPIO',''));
+   s+=`<g class="pin" data-p="${p}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="12" fill="${PCOL[t]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="${String(lab).length>2?8:10}" fill="#fff" text-anchor="middle" font-weight="700">${lab}</text></g>`});
+  s+=`<text x="350" y="160" text-anchor="middle" font-size="12" style="fill:var(--soft)">الصف العلوي: الأرقام الزوجية (الخارجي) — الصف السفلي: الأرقام الفردية (الداخلي)</text>`;
+  $('#hdr').innerHTML=s;$('#hdr').querySelectorAll('.pin').forEach(g=>g.onclick=()=>pick(+g.dataset.p))};
+ const q=()=>{if(ci>=ch.length){$('#chq').textContent='أنهيتِ التحدي!';return}$('#chq').textContent=`${ci+1}/${ch.length}: ${ch[ci][0]}`};
+ const pick=p=>{const pin=PINS[p-1];$('#pinfo').innerHTML=`<b>BOARD ${p}</b> — ${pin[1]}${pin[3]!=null?` — <b>BCM ${pin[3]}</b>`:''}${pin[4]?` (${pin[4]})`:''}`;
+  if(ci>=ch.length)return;const t=ch[ci][1],ok=t===-1?pin[2]==='g':p===t;
+  if(ok){msg($('#chm'),'g',`صحيح: ${pin[1]} موقعه الفعلي ${p}. ${mode==='BOARD'&&pin[3]!=null?'لاحظي أن رقم BCM يختلف عن رقم الموقع.':''}`);ci++;q();if(ci===ch.length)done()}else msg($('#chm'),'b','ليس هذا. جرّبي التبديل بين BOARD وBCM للمساعدة.')};
+ el.querySelectorAll('.toggles button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('.toggles button').forEach(x=>x.classList.toggle('on',x===b));draw()});draw();q()}
+
+/* ================= Pi setup sims ================= */
+function S_imager(el,done){const flow=[['device','CHOOSE DEVICE','Raspberry Pi 3'],['os','CHOOSE OS','Raspberry Pi OS (64-bit)'],['sto','CHOOSE STORAGE','microSD 32GB']];const set={};let stage=0;
+ el.innerHTML=`<p style="margin-top:0">أعيدي خطوات أداة Raspberry Pi Imager لكتابة نظام التشغيل على بطاقة microSD (محاكاة تعليمية).</p><div class="wiz"><b style="font-size:18px">Raspberry Pi Imager</b><div class="row3">${flow.map(([k,t])=>`<button data-k="${k}">${t}<small>—</small></button>`).join('')}</div><button id="wnext" style="color:#2b2b2b">NEXT</button><div id="wst" style="margin-top:10px;min-height:28px"></div></div><div class="msg" id="wm"></div>`;
+ const m=$('#wm');el.querySelectorAll('.row3 button').forEach((b,i)=>b.onclick=()=>{if(i!==Object.keys(set).length){msg(m,'b','ابدئي بالترتيب: الجهاز، ثم النظام، ثم وحدة التخزين.');shake(b);return}set[flow[i][0]]=1;b.classList.add('set');b.querySelector('small').textContent=flow[i][2];msg(m,'i',['اخترنا نوع الجهاز.','اخترنا Raspberry Pi OS (64-bit) — سابقًا Raspbian.','وصلنا البطاقة بقارئ بطاقات SD واخترناها.'][i])});
+ const st=$('#wst');$('#wnext').onclick=()=>{if(Object.keys(set).length<3){msg(m,'b','أكملي الاختيارات الثلاثة أولًا.');return}
+  if(stage===0){stage=1;st.innerHTML=`<p>هل تريدين تطبيق إعدادات تخصيص نظام التشغيل؟</p><button id="ed">EDIT SETTINGS</button> <button id="no">NO</button>`;$('#ed').onclick=()=>{stage=2;st.innerHTML='<p>✓ الإعدادات ستُضبط في النموذج المجاور، ثم: <button id="wr">WRITE</button></p>';$('#wr').onclick=wr};$('#no').onclick=()=>msg(m,'i','يمكن التخطي، لكن سيطلب النظام نفس المعلومات عند التشغيل الأول. الأفضل الضبط هنا.')}};
+ const wr=()=>{let p=0;st.innerHTML='<div class="bar" style="background:#555"><i id="wp" style="width:0;background:#c51a4a"></i></div><p id="wt">جاري الكتابة…</p>';const t=setInterval(()=>{p+=5;$('#wp').style.width=p+'%';if(p>=100){clearInterval(t);$('#wt').textContent='تمت الكتابة بنجاح — أزيلي البطاقة وأدخليها في Raspberry Pi.';msg(m,'g','رائع! بقيت قاعدة التشغيل الآمن أدناه.');done()}},90);onClean(()=>clearInterval(t))}}
+function S_settings(el,done){el.innerHTML=`<p style="margin-top:0">إعدادات تخصيص نظام التشغيل (Edit Settings). املئيها بطريقة آمنة:</p><div class="form">
+ <label>اسم المضيف (Hostname)<input type="text" id="f_h" placeholder="robot" class="mono"></label>
+ <label>اسم المستخدم<input type="text" id="f_u" placeholder="pi" class="mono"></label>
+ <label>كلمة المرور<input type="password" id="f_p"></label>
+ <label>اسم شبكة Wi-Fi (SSID)<input type="text" id="f_w" placeholder="Lab-WiFi" class="mono"></label>
+ <span class="ln2"><input type="checkbox" id="f_s"> تفعيل SSH (تبويب Services) مع المصادقة بكلمة المرور</span>
+ <button class="btn" id="f_ok">احفظي الإعدادات (SAVE)</button></div><div class="msg" id="fm"></div>`;
+ $('#f_ok').onclick=()=>{const h=$('#f_h').value.trim(),u=$('#f_u').value.trim(),p=$('#f_p').value,w=$('#f_w').value.trim(),s=$('#f_s').checked;const e=[];
+  if(!/^[a-zA-Z0-9-]{2,30}$/.test(h))e.push('اسم المضيف: حروف إنجليزية وأرقام وشرطة فقط.');
+  if(!u)e.push('اكتبي اسم مستخدم.');else if(u.toLowerCase()==='pi')e.push('غيّري اسم المستخدم الافتراضي pi: هذا يضيف طبقة حماية، فالمخترق يحتاج اكتشاف الاسم وكلمة المرور.');
+  if(p.length<8)e.push('كلمة المرور قصيرة (8 أحرف على الأقل).');if(p.toLowerCase()==='raspberry')e.push('raspberry كلمة المرور الافتراضية وليست آمنة أبدًا.');
+  if(!w)e.push('أدخلي اسم شبكة Wi-Fi.');if(!s)e.push('فعّلي SSH لنتمكن من العمل «بلا رأس».');
+  if(e.length){msg($('#fm'),'b','<ul style="margin:0;padding-inline-start:18px">'+e.map(x=>`<li>${x}</li>`).join('')+'</ul>');return}
+  store.host=h;store.user=u;save();msg($('#fm'),'g',`حُفظت! سيبث الجهاز اسمه على الشبكة، فنصل إليه بـ <code>${esc(h)}.local</code>.`);done()}}
+function S_term(el,done){const H=()=>store.host||'robot',U=()=>store.user||'safa';let cwd='~',ti=0,remote=false;
+ const tasks=[['افتحي أداة الإعدادات من الطرفية',c=>c==='sudo raspi-config','sudo raspi-config'],['غيّري كلمة مرور المستخدم',c=>c==='passwd','passwd'],['حدّثي قائمة الحزم (يحتاج إنترنت)',c=>c==='sudo apt update','sudo apt update'],['من حاسوبك: اتصلي بالروبوت عن بُعد عبر SSH',c=>c===`ssh ${U()}@${H()}.local`||/^ssh \S+@\S+\.local$/.test(c),()=>`ssh ${U()}@${H()}.local`],['انتقلي إلى مجلد شيفرات المشروع',c=>c==='cd ~/TRG-RasPi-Robot/code','cd ~/TRG-RasPi-Robot/code'],['أنشئي ملف برنامج LED',c=>c==='touch gpio_led.py','touch gpio_led.py'],['اجعلي الملف قابلًا للتنفيذ',c=>c==='chmod +x gpio_led.py','chmod +x gpio_led.py']];
+ el.innerHTML=`<div class="blocks g2"><div><div class="term" id="tout"></div><form class="tin" id="tf"><input id="tin" autocomplete="off" spellcheck="false" aria-label="أمر الطرفية"><button class="btn" style="--pc:#16245a">Enter</button></form><p style="font-size:14px;color:var(--soft)">اكتبي <code>help</code> لعرض الأوامر المتاحة.</p></div><div><h3>مهام الطرفية</h3><ul class="tasks" id="tt">${tasks.map((t,i)=>`<li>${t[0]}</li>`).join('')}</ul><button id="hint">تلميح للمهمة الحالية</button><div class="msg" id="hm"></div></div></div>`;
+ const out=$('#tout'),pr=()=>`${remote?U()+'@'+H():U()+'@'+H()}:${cwd} $ `;
+ const P=t=>{out.insertAdjacentHTML('beforeend',t+'\n');out.scrollTop=out.scrollHeight};
+ P('<span class="p">Raspberry Pi OS — محاكاة طرفية تعليمية</span>');
+ const resp=c=>{if(c==='help')return 'الأوامر: sudo raspi-config | passwd | sudo apt update | ssh user@host.local | cd | ls | touch | chmod +x | sudo python3 file.py | clear';
+  if(c==='clear'){out.innerHTML='';return ''}
+  if(c==='sudo raspi-config')return '┌──── Raspberry Pi Software Configuration Tool ────┐\n│ 1 System Options   (كلمة المرور، اسم المضيف)    │\n│ 3 Interface Options (تفعيل SSH / VNC)            │\n│ 5 Localisation     (اللغة والتوقيت)               │\n│ 6 Advanced Options (توسيع ذاكرة البطاقة)          │\n└───────────────────────────────────────────────┘';
+  if(c==='passwd')return 'Changing password for '+U()+'.\nCurrent password: ********\nNew password: ********\npasswd: password updated successfully';
+  if(c==='sudo apt update')return 'Get:1 http://raspbian.raspberrypi.org bookworm InRelease\nReading package lists... Done';
+  if(c.startsWith('ssh ')){remote=true;return `${c.split(' ')[1]}'s password: ********\nConnected — أنتِ الآن داخل الروبوت عن بُعد (Headless).`}
+  if(c.startsWith('cd ')){cwd=c.slice(3);return ''}
+  if(c==='ls')return cwd.includes('code')?'gpio_led.py  gpio_pwm_led.py  gpio_button.py  gpio_sr04.py':'Desktop  Documents  TRG-RasPi-Robot';
+  if(c.startsWith('touch '))return '';if(c.startsWith('chmod '))return '';
+  if(c.startsWith('sudo python3 '))return 'LED blinking... (Ctrl+C للإيقاف)';
+  if(c.startsWith('python3 ')&&c.includes('gpio'))return '<span class="e">RuntimeError: No access to /dev/mem — شغّلي البرنامج بصلاحيات الجذر sudo</span>';
+  return `<span class="e">${esc(c.split(' ')[0])}: command not found</span>`};
+ const mark=()=>el.querySelectorAll('#tt li').forEach((l,i)=>l.classList.toggle('ok',i<ti));
+ $('#tf').onsubmit=e=>{e.preventDefault();const c=$('#tin').value.trim().replace(/\s+/g,' ');if(!c)return;P(`<span class="p">${esc(pr())}</span>${esc(c)}`);const r=resp(c);if(r)P(r);$('#tin').value='';
+  if(ti<tasks.length&&tasks[ti][1](c)){ti++;mark();if(ti===tasks.length){P('<span class="p">✓ أنجزتِ كل مهام الطرفية!</span>');done()}}};
+ $('#hint').onclick=()=>{if(ti>=tasks.length)return;const h=tasks[ti][2];msg($('#hm'),'i',`اكتبي: <code>${esc(typeof h==='function'?h():h)}</code>`)};mark()}
+
+/* ================= GPIO sims ================= */
+function cobbler(pins){return `<rect x="20" y="20" width="150" height="${pins.length*52+20}" rx="10" fill="#1d3557"/><text x="95" y="14" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--soft)">T-Cobbler (BCM)</text>${pins.map((p,i)=>`<rect x="150" y="${38+i*52}" width="26" height="16" rx="3" fill="${p[1]}"/><text x="140" y="${51+i*52}" font-size="13" fill="#fff" text-anchor="end" font-weight="700">${p[0]}</text>`).join('')}`}
+const ledG=(x,y,id)=>`<g><circle id="${id||''}" cx="${x}" cy="${y}" r="30" fill="#ff3b30" opacity="0"/><path d="M${x-16} ${y+18}V${y-4}a16 16 0 0 1 32 0V${y+18}z" fill="#ff4d4d" stroke="rgba(0,0,0,.3)"/><rect x="${x-19}" y="${y+16}" width="38" height="6" rx="2" fill="#ff4d4d"/><line x1="${x-8}" y1="${y+22}" x2="${x-8}" y2="${y+50}" stroke="#999" stroke-width="3"/><line x1="${x+8}" y1="${y+22}" x2="${x+8}" y2="${y+42}" stroke="#999" stroke-width="3"/>${lbl(x-14,y+64,'+ Anode','end','#25304f',11)}${lbl(x+14,y+58,'− Cathode','start','#25304f',11)}</g>`;
+const resH=(x1,x2,y,t)=>`<g class="fadein"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#888" stroke-width="3"/><rect x="${(x1+x2)/2-22}" y="${y-9}" width="44" height="18" rx="8" fill="#e8cf9c" stroke="#a98d55"/>${lbl((x1+x2)/2,y-14,t,'middle','#7a5a1c',11)}</g>`;
+const resV=(x,y1,y2,t)=>`<g class="fadein"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#888" stroke-width="3"/><rect x="${x-9}" y="${(y1+y2)/2-22}" width="18" height="44" rx="8" fill="#e8cf9c" stroke="#a98d55"/>${lbl(x+14,(y1+y2)/2+4,t,'start','#7a5a1c',11)}</g>`;
+function S_blink(el,done){let on=false,t=null,runs=0;
+ el.innerHTML=`<div class="blocks g2"><div class="fig"><svg viewBox="0 0 300 200"><rect width="300" height="200" rx="16" style="fill:light-dark(#eef2fb,#101831)"/>${ledG(150,80,'bl')}<text x="150" y="190" text-anchor="middle" class="mono" font-size="13" style="fill:var(--ink)" id="bs">GPIO16 = LOW</text></svg></div>
+ <div><div class="term" style="height:150px" id="bo"></div><div class="tin"><input value="sudo python3 gpio_led.py" readonly aria-label="الأمر"><button class="btn" id="brun">تشغيل</button><button id="bstop">Ctrl+C</button></div></div></div>`;
+ const tick=()=>{on=!on;$('#bl').setAttribute('opacity',on?.55:0);$('#bl').nextElementSibling.setAttribute('fill',on?'#ff1f1f':'#ff4d4d');$('#bs').textContent='GPIO16 = '+(on?'HIGH':'LOW');$('#bo').insertAdjacentHTML('beforeend',`GPIO.output(16, GPIO.${on?'HIGH':'LOW'})  →  time.sleep(1)\n`);$('#bo').scrollTop=1e6;if(++runs>=6)done()};
+ $('#brun').onclick=()=>{if(t)return;t=setInterval(tick,1000);tick()};$('#bstop').onclick=()=>{clearInterval(t);t=null;on=true;tick();runs--;$('#bo').insertAdjacentHTML('beforeend','KeyboardInterrupt → GPIO.cleanup()\n')};onClean(()=>clearInterval(t))}
+function S_pwm(el,done){const seen=new Set();el.innerHTML=`<div class="blocks g2"><div><div class="fig"><svg viewBox="0 0 360 170" id="pw"></svg></div><div class="ctrl"><label>Duty Cycle <span class="mono" id="dv"></span></label><input type="range" id="ds" min="0" max="100" value="50"></div></div>
+ <div><p>نقلنا وصلة القصر من 16 إلى <b>18</b> (دبوس PWM). نسبة زمن التشغيل في كل نبضة = <b>Duty Cycle</b>. كلما طالت النبضة زاد متوسط الجهد فيزيد السطوع.</p><div class="big" id="av"></div><ul class="tasks"><li id="p0">جرّبي 25%</li><li id="p1">جرّبي 50%</li><li id="p2">جرّبي 100%</li></ul></div></div>`;
+ const d=()=>{const v=+$('#ds').value;$('#dv').textContent=v+'%';$('#av').textContent=`≈ ${(3.3*v/100).toFixed(2)} V`;let p='M10 120';for(let k=0;k<4;k++){const x=10+k*80,w=80*v/100;p+=`H${x}V${v?40:120}H${x+w}V120H${x+80}`}
+  $('#pw').innerHTML=`<rect width="360" height="170" rx="14" style="fill:light-dark(#eef2fb,#101831)"/><path d="${p}" stroke="#8e5cf7" stroke-width="3" fill="none"/><text x="10" y="150" font-size="12" style="fill:var(--soft)">0V</text><text x="10" y="34" font-size="12" style="fill:var(--soft)">3.3V</text><circle cx="330" cy="70" r="${12+v/6}" fill="#ff3b30" opacity="${v/140}"/><circle cx="330" cy="70" r="12" fill="${v?'#ff2a2a':'#a55'}" opacity="${.35+v/155}"/>`;
+  [[25,'p0'],[50,'p1'],[100,'p2']].forEach(([t,id])=>{if(Math.abs(v-t)<=3){seen.add(id);$('#'+id).classList.add('ok')}});if(seen.size===3)done()};$('#ds').oninput=d;d()}
+function S_button(el,done){let n=0;el.innerHTML=`<div class="blocks g2"><div class="fig"><svg viewBox="0 0 300 200"><rect width="300" height="200" rx="16" style="fill:light-dark(#eef2fb,#101831)"/><text x="150" y="30" text-anchor="middle" font-size="13" style="fill:var(--soft)">3.3V —[مقاومة سحب داخلية]— GPIO17 —[زر]— GND</text><g id="bt" style="cursor:pointer"><rect x="110" y="70" width="80" height="80" rx="10" fill="#3a3f4f"/><circle id="bk" cx="150" cy="110" r="24" fill="#e63946"/></g><text x="150" y="182" text-anchor="middle" class="mono" font-size="14" style="fill:var(--ink)" id="bv">GPIO17 = 1 (HIGH)</text></svg></div>
+ <div><div class="term" style="height:150px" id="bo2"></div><p style="font-size:15px">اضغطي الزر واتركيه. مع <b>Pull-up</b> تبقى القراءة 1 دون ضغط، وتصبح 0 عند الضغط لأن الزر يصل الدبوس بالأرضي.</p><ul class="tasks"><li id="bp">اضغطي الزر 3 مرات</li></ul></div></div>`;
+ const dn=()=>{$('#bk').setAttribute('r',20);$('#bv').textContent='GPIO17 = 0 (LOW)';$('#bo2').insertAdjacentHTML('beforeend','Button pressed\n');$('#bo2').scrollTop=1e6;if(++n>=3){$('#bp').classList.add('ok');done()}};
+ const up=()=>{$('#bk').setAttribute('r',24);$('#bv').textContent='GPIO17 = 1 (HIGH)'};
+ const b=$('#bt');b.addEventListener('pointerdown',dn);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up)}
+function S_sonar(el,done){el.innerHTML=`<div class="blocks g2"><div><div class="fig"><svg viewBox="0 0 360 200" id="so"></svg></div><div class="ctrl"><label>المسافة الحقيقية للجسم <span class="mono" id="sv"></span></label><input type="range" id="ss" min="5" max="200" value="60"></div></div>
+ <div><p>يرسل <b>TRIG</b> نبضة 10 ميكروثانية، فيصدر الحساس موجة فوق صوتية، ويبقى <b>ECHO</b> مرتفعًا طوال زمن الذهاب والإياب.</p><div style="line-height:2" id="sc"></div>
+ <h3>مقسم الجهد لطرف ECHO</h3><p style="font-size:15px">ECHO يخرج 5V والـ Pi يتحمل 3.3V فقط: <code>Vout = 5 × R2 / (R1 + R2)</code></p><div id="vd" style="line-height:2"></div></div></div>`;
+ const d=()=>{const dist=+$('#ss').value,t=2*dist/34300;$('#sv').textContent=dist+' cm';const w=clamp(t*1e4,4,120);
+  $('#so').innerHTML=`<rect width="360" height="200" rx="16" style="fill:light-dark(#eef2fb,#101831)"/><rect x="14" y="60" width="70" height="40" rx="6" fill="#1d6fb8"/><circle cx="34" cy="80" r="12" fill="#ccc"/><circle cx="64" cy="80" r="12" fill="#ccc"/><text x="49" y="118" font-size="11" text-anchor="middle" style="fill:var(--ink)">HC-SR04</text>
+  <rect x="${90+dist*1.2}" y="40" width="14" height="80" rx="4" fill="#ff7a1a"/>${[0,1,2].map(i=>`<path d="M${96+i*18} 64q8 16 0 32" stroke="#3a86ff" stroke-width="2" fill="none" opacity="${.9-i*.25}"/>`).join('')}
+  <text x="14" y="150" font-size="11" style="fill:var(--soft)">TRIG</text><path d="M50 160H70V145H74V160H340" stroke="#e63946" stroke-width="2" fill="none"/><text x="14" y="185" font-size="11" style="fill:var(--soft)">ECHO</text><path d="M50 192H90V172H${90+w}V192H340" stroke="#2a9d8f" stroke-width="2" fill="none"/>`;
+  $('#sc').innerHTML=`زمن الذهاب والإياب: <code>${t.toFixed(5)} s</code><br>المسافة: <code>${t.toFixed(5)} × 17150 = ${(t*17150).toFixed(1)} cm</code><br><span style="color:var(--soft)">17150 هو نصف سرعة الصوت (34300 سم/ث)</span>`};
+ $('#vd').innerHTML='<code>R1 = 1kΩ</code> من ECHO، و<code>R2 = 2.2kΩ</code> إلى GND<br><code>Vout = 5 × 2.2 / 3.2 ≈ 3.44 V</code> ← إلى GPIO21';$('#ss').oninput=d;d();done(true)}
+
+/* ================= Arduino sims ================= */
+function S_analog(el,done){const seen=new Set();el.innerHTML=`<div class="blocks g2"><div><h3>الدخل التشابهي: analogRead</h3><p style="font-size:15px">نقاط A0–A5 تحوّل الجهد (0–5V) بمحوّل ADC إلى رقم بين 0 و1023.</p><div class="ctrl"><label>مقياس الجهد (Potentiometer) على A0 <span class="mono" id="av2"></span></label><input type="range" id="pot" min="0" max="1023" value="512"></div><div class="mono" id="ar"></div></div>
+ <div><h3>الخرج التشابهي: analogWrite (PWM)</h3><p style="font-size:15px">قيمة 0–255 على نقاط PWM (~3، ~5، ~6، ~9، ~10، ~11). 255 = تشغيل كامل، 0 = إطفاء. وللربط بين الاثنين: <span class="mono">analogWrite(9, reading / 4)</span>.</p><div class="fig"><svg viewBox="0 0 300 120" id="aw"></svg></div><button id="pulse">شغّلي «النبض»: حلقتا for من 0 إلى 255 وبالعكس</button><ul class="tasks"><li id="a0">اجعلي القراءة أقل من 100</li><li id="a1">اجعليها أكثر من 1000</li><li id="a2">شغّلي النبض</li></ul></div></div>`;
+ let pv=null;const draw=v=>{$('#aw').innerHTML=`<rect width="300" height="120" rx="14" style="fill:light-dark(#eef2fb,#101831)"/><circle cx="70" cy="60" r="${16+v/10}" fill="#ff3b30" opacity="${v/330}"/><circle cx="70" cy="60" r="16" fill="#ff2a2a" opacity="${.3+v/365}"/><text x="190" y="56" class="mono" font-size="15" style="fill:var(--ink)" text-anchor="middle">analogWrite(9, ${v})</text><rect x="120" y="72" width="140" height="10" rx="5" style="fill:var(--line)"/><rect x="120" y="72" width="${140*v/255}" height="10" rx="5" fill="#ff7a1a"/>`};
+ const d=()=>{const r=+$('#pot').value,v=Math.floor(r/4);$('#av2').textContent=(r*5/1023).toFixed(2)+' V';$('#ar').innerHTML=`int val = analogRead(A0); // <b>${r}</b><br>analogWrite(9, val / 4); // <b>${v}</b>`;draw(v);if(r<100)seen.add('a0');if(r>1000)seen.add('a1');seen.forEach(i=>$('#'+i).classList.add('ok'));if(seen.size===3)done()};
+ $('#pot').oninput=d;d();$('#pulse').onclick=()=>{if(pv)return;let b=0,dir=1;pv=setInterval(()=>{b+=dir*5;if(b>=255){b=255;dir=-1}if(b<=0){b=0;dir=1}draw(b)},20);seen.add('a2');$('#a2').classList.add('ok');if(seen.size===3)done();setTimeout(()=>{clearInterval(pv);pv=null},6000)};onClean(()=>clearInterval(pv))}
+function S_serial(el,done){let piBaud=115200,sent=false,good=0;
+ el.innerHTML=`<div class="fig"><svg viewBox="0 0 700 220" id="sr"></svg></div>
+ <div class="blocks g2" style="margin-top:12px"><div><div class="ctrl"><label>مسافة العائق أمام HC-SR04 <span class="mono" id="sd"></span></label><input type="range" id="ssl" min="5" max="150" value="40"></div><p class="mono" style="font-size:14px">Arduino: Serial.begin(9600); … Serial.println(distance);</p>
+ <label style="font-weight:700">سرعة المنفذ في برنامج Python على الـ Pi:</label><div class="toggles" id="bd"><button data-b="9600">9600</button><button data-b="115200" class="on">115200</button></div>
+ <button id="cmd" style="margin-top:10px">أرسلي من الـ Pi إلى Arduino: ser.write(b'1')</button></div>
+ <div><div class="term" style="height:200px" id="pt"></div></div></div>
+ <ul class="tasks"><li id="s0">اجعلي السرعتين متطابقتين لتظهر القراءات صحيحة</li><li id="s1">أرسلي أمرًا من الـ Pi يضيء LED على Arduino</li></ul>`;
+ let led=false,ph=0;const draw=()=>{ph=(ph+1)%60;const pk=[0,1,2].map(i=>(ph/60+i/3)%1);
+  $('#sr').innerHTML=`<rect width="700" height="220" rx="16" style="fill:light-dark(#eef2fb,#101831)"/><rect x="40" y="50" width="200" height="120" rx="12" fill="#0a7c84"/><text x="140" y="100" fill="#fff" font-size="18" text-anchor="middle" font-weight="800">Arduino Uno</text><text x="140" y="124" fill="#dff" font-size="12" text-anchor="middle" class="mono">/dev/ttyACM0</text><circle cx="215" cy="145" r="9" fill="${led?'#ffd166':'#556'}"/><text x="190" y="149" font-size="10" fill="#fff" text-anchor="end">LED 13</text>
+  <rect x="460" y="50" width="200" height="120" rx="12" fill="#2e7d32"/><text x="560" y="105" fill="#fff" font-size="18" text-anchor="middle" font-weight="800">Raspberry Pi</text><path d="M240 110C330 110 370 110 460 110" stroke="#56607a" stroke-width="8" fill="none"/><text x="350" y="92" font-size="12" text-anchor="middle" style="fill:var(--soft)">USB Serial</text>
+  ${pk.map(p=>`<circle cx="${240+220*p}" cy="110" r="7" fill="#ff7a1a"/>`).join('')}${sent?`<circle cx="${460-220*((ph/60)%1)}" cy="124" r="6" fill="#3a86ff"/>`:''}`};
+ const a=setInterval(draw,40);onClean(()=>clearInterval(a));
+ const rd=setInterval(()=>{const d=+$('#ssl').value;$('#sd').textContent=d+' cm';const ok=piBaud===9600;const line=ok?`${d}.0`:Array.from({length:6},()=>String.fromCharCode(0xC0+Math.floor(Math.random()*40))).join('');$('#pt').insertAdjacentHTML('beforeend',`line = ser.readline() → ${esc(line)}\n`);$('#pt').scrollTop=1e6;if(ok){if(++good>2){$('#s0').classList.add('ok');fin()}}},700);onClean(()=>clearInterval(rd));
+ el.querySelectorAll('#bd button').forEach(b=>b.onclick=()=>{piBaud=+b.dataset.b;el.querySelectorAll('#bd button').forEach(x=>x.classList.toggle('on',x===b));good=0});
+ $('#cmd').onclick=()=>{sent=true;led=!led;$('#pt').insertAdjacentHTML('beforeend',`ser.write(b'1') → Arduino: Serial.read() → LED ${led?'ON':'OFF'}\n`);$('#s1').classList.add('ok');fin()};
+ const fin=()=>{if($('#s0').classList.contains('ok')&&$('#s1').classList.contains('ok'))done()}}
+
+/* ================= motor sims ================= */
+function S_current(el,done){let V=6;el.innerHTML=`<div class="blocks g2"><div class="fig"><svg viewBox="0 0 360 220" id="cu"></svg></div>
+ <div><p>تشبيه الكتاب: <b>الجهد</b> = حجم الأنبوب، و<b>التيار (الأمبيراج)</b> = كمية الماء المتدفقة. كلما زاد الحمل على المحرك سحب تيارًا أكبر حتى <b>تيار التوقف (Stall Current)</b>.</p>
+ <div class="ctrl"><label>الحمل على المحرك <span id="lv"></span></label><input type="range" id="ld" min="0" max="100" value="10"></div>
+ <div class="toggles"><button data-v="6" class="on">6V</button><button data-v="9">9V</button><button data-v="12">12V</button></div><p class="tag" style="margin-top:8px">قيم توضيحية لمحرك هواة صغير</p><div class="msg" id="cm2"></div></div></div>`;
+ const d=()=>{const L=+$('#ld').value,I=Math.round(70+(1500-70)*(L/100)**1.6);$('#lv').textContent=L+'%';const pw=V*3;
+  $('#cu').innerHTML=`<rect width="360" height="220" rx="16" style="fill:light-dark(#eef2fb,#101831)"/><rect x="20" y="${110-pw/2}" width="200" height="${pw}" rx="${pw/2}" fill="#9cc7ff" opacity=".5"/><path d="M20 110H220" stroke="#1d6fb8" stroke-width="${2+I/120}" class="flow"/><text x="120" y="${100-pw/2}" text-anchor="middle" font-size="12" style="fill:var(--ink)">الجهد ${V}V = حجم الأنبوب</text>
+  <g transform="translate(270 110)"><circle r="40" fill="#b8c0c4" stroke="#7d878b" stroke-width="3"/><g class="${L<100?'spin':''}" style="animation-duration:${.2+L/60}s"><path d="M0 0l-5-30h10zM0 0l30-5v10zM0 0l5 30h-10zM0 0l-30 5v-10z" fill="#4c5a60"/></g></g>
+  <text x="120" y="190" text-anchor="middle" font-size="18" class="mono" style="fill:${I>1000?'#e63946':'var(--ink)'}" font-weight="800">${I} mA</text><rect x="20" y="200" width="200" height="8" rx="4" style="fill:var(--line)"/><rect x="20" y="200" width="${200*I/1500}" height="8" rx="4" fill="${I>1000?'#e63946':'#ff7a1a'}"/><line x1="24" y1="196" x2="24" y2="212" stroke="#2e9d55" stroke-width="3"/><text x="28" y="194" font-size="10" fill="#2e9d55">قدرة منفذ المتحكم الصغيرة</text>`;
+  if(L>=100){msg($('#cm2'),'b','<b>توقف المحرك!</b> وصل إلى تيار التوقف، وهو أعلى تيار يسحبه. لو كان موصولًا مباشرة بمنفذ Pi أو Arduino لاحترق المنفذ؛ لذلك نستخدم <b>مشغّل محرك</b> يتحكم بإشارة صغيرة في تيار كبير.');done()}else if(L>60)msg($('#cm2'),'i','التيار يرتفع بسرعة… المحركات تسحب تيارًا كبيرًا أيضًا عند الإقلاع وعند عكس الاتجاه فجأة.');else $('#cm2').className='msg'};
+ $('#ld').oninput=d;el.querySelectorAll('.toggles button').forEach(b=>b.onclick=()=>{V=+b.dataset.v;el.querySelectorAll('.toggles button').forEach(x=>x.classList.toggle('on',x===b));d()});d()}
+function S_hbridge(el,done){const s={S1:0,S2:0,S3:0,S4:0},got=new Set();
+ el.innerHTML=`<div class="blocks g2"><div class="fig"><svg viewBox="0 0 360 280" id="hb"></svg></div><div><p>دائرة <b>H-Bridge</b>: أربعة مفاتيح (ترانزستورات أو MOSFET) على شكل الحرف H. انقري المفاتيح لتغلقيها. تفعيل زوج قطري يغيّر اتجاه التيار عبر المحرك.</p><div id="hs" style="font-size:24px;font-weight:800;font-family:'Baloo Bhaijaan 2',Tajawal"></div><ul class="tasks"><li id="h0">اجعلي المحرك يدور للأمام</li><li id="h1">اجعليه يدور للخلف</li><li id="h2">أوقفيه بأمان</li></ul><div class="msg" id="hm2"></div></div></div>`;
+ const pos={S1:[90,80],S2:[90,200],S3:[270,80],S4:[270,200]};
+ const d=()=>{const fw=s.S1&&s.S4&&!s.S2&&!s.S3,bw=s.S3&&s.S2&&!s.S1&&!s.S4,sh=(s.S1&&s.S2)||(s.S3&&s.S4);
+  const sw=k=>{const [x,y]=pos[k];return `<g data-k="${k}" style="cursor:pointer"><rect x="${x-30}" y="${y-24}" width="60" height="48" rx="10" fill="${s[k]?'#2e9d55':'#fff'}" stroke="#25304f" stroke-width="2"/><path d="M${x-14} ${y+10}L${x+14} ${s[k]?y+10:y-8}" stroke="${s[k]?'#fff':'#25304f'}" stroke-width="4" stroke-linecap="round"/><text x="${x}" y="${y-4}" font-size="12" text-anchor="middle" fill="${s[k]?'#fff':'#25304f'}" font-weight="800">${k}</text></g>`};
+  const cur=fw?'M180 30H90V80M90 104V140H140M220 140H270V176M270 224V250H180':bw?'M180 30H270V80M270 104V140H220M140 140H90V176M90 224V250H180':'';
+  $('#hb').innerHTML=`<rect width="360" height="280" rx="16" style="fill:light-dark(#eef2fb,#101831)"/><path d="M90 30H270M90 250H270M90 30V56M270 30V56M90 104V176M270 104V176M90 224V250M270 224V250M90 140H140M220 140H270" stroke="#56607a" stroke-width="4" fill="none"/>${lbl(180,22,'+ البطارية','middle','#e63946')}${lbl(180,272,'− GND','middle','#25304f')}
+  ${cur?`<path d="${cur}" stroke="#ff7a1a" stroke-width="6" fill="none" class="flow"/>`:''}${sh?`<path d="${s.S1&&s.S2?'M90 30V250':'M270 30V250'}" stroke="#e63946" stroke-width="8" fill="none" class="flow"/>`:''}
+  <g transform="translate(180 140)"><circle r="38" fill="#b8c0c4" stroke="#7d878b" stroke-width="3"/><g class="${fw?'spin':bw?'spinr':''}"><path d="M0 0l-4-28h8zM0 0l28-4v8zM0 0l4 28h-8zM0 0l-28 4v-8z" fill="#4c5a60"/></g><text y="56" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">M</text></g>${Object.keys(pos).map(sw).join('')}`;
+  $('#hb').querySelectorAll('[data-k]').forEach(g=>g.onclick=()=>{s[g.dataset.k]^=1;d()});
+  $('#hs').textContent=sh?'⚠ قصر كهربائي!':fw?'للأمام ⟳':bw?'للخلف ⟲':'متوقف';
+  if(sh)msg($('#hm2'),'b','أغلقتِ مفتاحين في الجهة نفسها: التيار يمر من + إلى − مباشرة دون المحرك = <b>قصر كهربائي</b> قد يتلف الدائرة. شرائح L298N وL293D جاهزة تمنع هذا الخطأ الشائع.');else $('#hm2').className='msg';
+  if(fw)got.add('h0');if(bw)got.add('h1');if(!fw&&!bw&&!sh&&got.size>=1)got.add('h2');got.forEach(i=>$('#'+i).classList.add('ok'));if(got.size===3)done()};d()}
+function S_l298(el,done){const st={IN1:0,IN2:0,IN3:0,IN4:0,ENA:200,ENB:200},got=new Set();let rx=150,ry=100,rt=-Math.PI/2;
+ el.innerHTML=`<div class="blocks g2"><div><div class="fig"><svg viewBox="0 0 360 220" id="lb"></svg></div><div class="fig" style="margin-top:10px"><canvas id="lc" width="300" height="200" style="background:light-dark(#eef2fb,#101831)"></canvas></div></div>
+ <div><div class="toggles">${['IN1','IN2','IN3','IN4'].map(k=>`<button data-k="${k}">${k} = LOW</button>`).join('')}</div>
+ <div class="ctrl"><label>ENA (PWM سرعة المحرك A — الأيسر) <span class="mono" id="ea"></span></label><input type="range" id="ena" min="0" max="255" value="200"></div>
+ <div class="ctrl"><label>ENB (PWM سرعة المحرك B — الأيمن) <span class="mono" id="eb"></span></label><input type="range" id="enb" min="0" max="255" value="200"></div>
+ <ul class="tasks"><li id="l0">تقدّمي للأمام</li><li id="l1">ارجعي للخلف</li><li id="l2">انعطفي يمينًا</li><li id="l3">انعطفي يسارًا</li><li id="l4">توقّفي</li></ul></div></div>`;
+ const dir=(a,b)=>a&&!b?1:!a&&b?-1:0;
+ const d=()=>{const dA=dir(st.IN1,st.IN2),dB=dir(st.IN3,st.IN4);$('#ea').textContent=st.ENA;$('#eb').textContent=st.ENB;
+  el.querySelectorAll('.toggles button').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',!!st[k]);b.textContent=`${k} = ${st[k]?'HIGH':'LOW'}`});
+  const mot=(x,dd,en,lab)=>`<g transform="translate(${x} 150)"><circle r="34" fill="#b8c0c4" stroke="#7d878b" stroke-width="3"/><g class="${dd>0?'spin':dd<0?'spinr':''}" style="animation-duration:${1.4-en/255}s"><path d="M0 0l-4-26h8zM0 0l26-4v8zM0 0l4 26h-8zM0 0l-26 4v-8z" fill="#4c5a60"/></g><text y="52" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">${lab} ${dd>0?'أمام':dd<0?'خلف':'متوقف'}</text></g>`;
+  $('#lb').innerHTML=`<rect width="360" height="220" rx="16" style="fill:light-dark(#eef2fb,#101831)"/><rect x="120" y="14" width="120" height="70" rx="8" fill="#d62828"/><rect x="130" y="22" width="40" height="54" fill="#222"/><text x="205" y="44" font-size="13" fill="#fff" text-anchor="middle" font-weight="800">L298N</text><text x="205" y="62" font-size="10" fill="#fff" text-anchor="middle">H-Bridge ×2</text>${mot(70,dA,st.ENA,'A (OUT1/2)')}${mot(290,dB,st.ENB,'B (OUT3/4)')}<path d="M120 50H70V116M240 50H290V116" stroke="#56607a" stroke-width="3" fill="none"/>`;
+  const vl=dA*st.ENA/255,vr=dB*st.ENB/255;if(dA===1&&dB===1&&st.ENA>80&&st.ENB>80)got.add('l0');if(dA===-1&&dB===-1&&st.ENA>80&&st.ENB>80)got.add('l1');if(vl>0.3&&vl-vr>0.3)got.add('l2');if(vr>0.3&&vr-vl>0.3)got.add('l3');if(dA===0&&dB===0&&got.size>=2)got.add('l4');
+  got.forEach(i=>$('#'+i).classList.add('ok'));if(got.size===5)done();return [vl,vr]};
+ el.querySelectorAll('.toggles button').forEach(b=>b.onclick=()=>{st[b.dataset.k]^=1;d()});$('#ena').oninput=e=>{st.ENA=+e.target.value;d()};$('#enb').oninput=e=>{st.ENB=+e.target.value;d()};
+ const cv=$('#lc'),cx=cv.getContext('2d');let raf;const loop=()=>{const vl=dir(st.IN1,st.IN2)*st.ENA/255,vr=dir(st.IN3,st.IN4)*st.ENB/255;rt+=(vl-vr)*0.05;rx+=Math.cos(rt)*(vl+vr)*.8;ry+=Math.sin(rt)*(vl+vr)*.8;if(rx<10)rx=290;if(rx>290)rx=10;if(ry<10)ry=190;if(ry>190)ry=10;
+  cx.clearRect(0,0,300,200);cx.save();cx.translate(rx,ry);cx.rotate(rt);cx.fillStyle='#ff7a1a';cx.fillRect(-14,-11,28,22);cx.fillStyle='#232a3d';cx.fillRect(-10,-15,20,4);cx.fillRect(-10,11,20,4);cx.fillStyle='#16245a';cx.beginPath();cx.moveTo(16,0);cx.lineTo(8,-6);cx.lineTo(8,6);cx.fill();cx.restore();raf=requestAnimationFrame(loop)};loop();onClean(()=>cancelAnimationFrame(raf));d()}
+
+/* ================= arena (obstacle avoidance) ================= */
+function S_arena(el,done){const obs=[[160,120,60,40],[380,60,40,110],[260,250,120,30],[470,250,50,50],[90,260,40,60]],AW=600,AH=380;
+ el.innerHTML=`<div class="blocks g2"><div><div class="fig"><canvas id="ac" width="${AW}" height="${AH}" style="background:light-dark(#f4f7ff,#0f1730)"></canvas></div>
+ <div class="toggles" style="margin-top:10px"><button id="mStr">١. اختبار الاستقامة</button><button id="mWan">٢. التجوال وتفادي العوائق</button><button id="mRes">إعادة</button></div><p id="ainfo" style="font-size:15px;font-weight:700"></p></div>
+ <div><h3>١. اضبطي مضاعف التصحيح</h3><p style="font-size:15px">المحركات الرخيصة تختلف سرعتها حتى مع الإشارة نفسها. هنا الجهة اليسرى (M1+M2) أضعف قليلًا. السرعة القصوى 200 (بدل 255) والمضاعف الابتدائي 1.</p>
+ <div class="ctrl"><label>مضاعف الجهة اليسرى <span class="mono" id="mv"></span></label><input type="range" id="mul" min="0.8" max="1.4" step="0.002" value="1"></div>
+ <h3>٢. برمجي السلوك</h3><table class="mt"><tbody>
+ <tr><td>إذا رصد الحساس <b>الأيسر</b> عائقًا</td><td><select id="rL"><option value="">…</option><option value="R">انعطفي يمينًا</option><option value="L">انعطفي يسارًا</option><option value="F">تقدّمي</option></select></td></tr>
+ <tr><td>إذا رصد الحساس <b>الأيمن</b> عائقًا</td><td><select id="rR"><option value="">…</option><option value="R">انعطفي يمينًا</option><option value="L">انعطفي يسارًا</option><option value="F">تقدّمي</option></select></td></tr>
+ <tr><td>إذا رصد الحساس <b>الأوسط</b> عائقًا</td><td><select id="rC"><option value="">…</option><option value="T">توقفي ثم دوري نحو الجهة الأوسع</option><option value="F">تقدّمي</option><option value="R">دوري يمينًا دائمًا</option></select></td></tr>
+ <tr><td>إذا كانت المسافتان متساويتين</td><td><select id="rE"><option value="">…</option><option value="X">اختاري اتجاهًا عشوائيًا</option><option value="S">توقفي للأبد</option></select></td></tr></tbody></table>
+ <ul class="tasks"><li id="g0">يسير الروبوت مستقيمًا (انحراف أقل من 20 بكسل)</li><li id="g1">يتجوّل 20 ثانية بأقل من 3 اصطدامات</li></ul><div class="msg" id="am"></div></div></div>`;
+ const cv=$('#ac'),c=cv.getContext('2d');let mode='str',R,trail=[],col=0,t0=0,turnT=0,turnDir=0,raf,best=1e9;
+ const reset=()=>{R=mode==='str'?{x:40,y:AH/2,t:0}:{x:50,y:50,t:.6};trail=[];col=0;t0=performance.now();turnT=0};
+ const hit=(x,y)=>x<6||y<6||x>AW-6||y>AH-6||(mode==='wan'&&obs.some(([ox,oy,w,h])=>x>ox&&x<ox+w&&y>oy&&y<oy+h));
+ const ray=a=>{for(let r=16;r<130;r+=3){if(hit(R.x+Math.cos(R.t+a)*r,R.y+Math.sin(R.t+a)*r))return r}return 130};
+ const step=()=>{const mul=+$('#mul').value,base=200/255*1.6;let cl=1,cr=1;const sL=ray(-0.7),sC=ray(0),sR=ray(0.7),th=50,thc=30;
+  if(mode==='wan'){const rl=$('#rL').value,rr=$('#rR').value,rc=$('#rC').value,re=$('#rE').value;const act=v=>v==='R'?[1,.1]:v==='L'?[.1,1]:[1,1];
+   if(turnT>0){turnT--;[cl,cr]=turnDir>0?[1,-1]:[-1,1]}
+   else if(sC<thc){if(rc==='T'){turnDir=Math.abs(sL-sR)<6?(re==='X'?(Math.random()<.5?1:-1):0):(sR>sL?1:-1);turnT=turnDir?24:0;cl=cr=0}else[cl,cr]=act(rc)}
+   else if(sL<th&&sL<=sR)[cl,cr]=act(rl);else if(sR<th)[cl,cr]=act(rr);else if(sL<th)[cl,cr]=act(rl)}
+  const vl=cl*base*0.9*mul,vr=cr*base;R.t+=(vl-vr)/22;const nx=R.x+Math.cos(R.t)*(vl+vr)/2,ny=R.y+Math.sin(R.t)*(vl+vr)/2;
+  if([[0,0],[14,-12],[14,12],[-14,-12],[-14,12]].some(([a,b])=>hit(nx+Math.cos(R.t)*a-Math.sin(R.t)*b,ny+Math.sin(R.t)*a+Math.cos(R.t)*b))){col++;R.x-=Math.cos(R.t)*8;R.y-=Math.sin(R.t)*8;R.t+=Math.PI*(.5+Math.random()*.5)}else{R.x=nx;R.y=ny}
+  trail.push([R.x,R.y]);if(trail.length>400)trail.shift();return [sL,sC,sR]};
+ const draw=s=>{c.clearRect(0,0,AW,AH);c.strokeStyle='#9aa6c7';c.lineWidth=3;c.strokeRect(2,2,AW-4,AH-4);
+  if(mode==='wan'){c.fillStyle='#56607a';obs.forEach(([x,y,w,h])=>c.fillRect(x,y,w,h))}else{c.setLineDash([6,6]);c.strokeStyle='#2e9d55';c.beginPath();c.moveTo(40,AH/2);c.lineTo(AW,AH/2);c.stroke();c.setLineDash([])}
+  c.strokeStyle='rgba(255,122,26,.5)';c.lineWidth=2;c.beginPath();trail.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+  [-0.7,0,0.7].forEach((a,i)=>{c.strokeStyle=s[i]<(i===1?30:50)?'#e63946':'rgba(58,134,255,.6)';c.beginPath();c.moveTo(R.x,R.y);c.lineTo(R.x+Math.cos(R.t+a)*s[i],R.y+Math.sin(R.t+a)*s[i]);c.stroke()});
+  c.save();c.translate(R.x,R.y);c.rotate(R.t);c.fillStyle='#ff7a1a';c.fillRect(-14,-12,28,24);c.fillStyle='#232a3d';c.fillRect(-12,-16,10,4);c.fillRect(2,-16,10,4);c.fillRect(-12,12,10,4);c.fillRect(2,12,10,4);c.fillStyle='#1d6fb8';c.fillRect(12,-8,5,16);c.restore()};
+ const loop=()=>{const s=step();draw(s);const el2=(performance.now()-t0)/1000;
+  if(mode==='str'){const dev=Math.abs(R.y-AH/2);$('#ainfo').textContent=`الانحراف عن الخط: ${dev.toFixed(0)} px`;if(R.x>AW-30){if(dev<20){$('#g0').classList.add('ok');msg($('#am'),'g','مستقيم! الآن جرّبي التجوال.');fin()}else msg($('#am'),'b',`انحرف ${dev.toFixed(0)} بكسل. ${R.y<AH/2?'انحرف نحو اليسار: ارفعي المضاعف قليلًا':'انحرف نحو اليمين: اخفضي المضاعف'}`);reset()}}
+  else{$('#ainfo').textContent=`الزمن ${el2.toFixed(0)} ث — الاصطدامات ${col}`;if(el2>=20){const rulesOk=$('#rL').value==='R'&&$('#rR').value==='L'&&$('#rC').value==='T'&&$('#rE').value==='X';if(!rulesOk){msg($('#am'),'b','أكمل الروبوت الجولة، لكن قاعدة أو أكثر تخالف السلوك الآمن: عندما يرى الحساس الأيسر عائقًا فالطريق الخالي جهة اليمين، والعكس. وعند العائق الأمامي يتوقف ويدور نحو الجهة الأوسع، ومع التساوي يختار اتجاهًا عشوائيًا.')}else if(col<3){$('#g1').classList.add('ok');msg($('#am'),'g','أحسنتِ! روبوت جوّال عشوائي يتفادى العوائق، كما في سلوك الكتاب.');fin()}else msg($('#am'),'b',`${col} اصطدامات. راجعي القواعد: إذا رأى الحساس الأيسر عائقًا فالطريق الآمن جهة اليمين.`);reset()}}
+  raf=requestAnimationFrame(loop)};
+ const fin=()=>{if($('#g0').classList.contains('ok')&&$('#g1').classList.contains('ok'))done()};
+ $('#mul').oninput=e=>$('#mv').textContent=(+e.target.value).toFixed(3);$('#mv').textContent='1.00';
+ $('#mStr').onclick=()=>{mode='str';reset()};$('#mWan').onclick=()=>{if(['rL','rR','rC','rE'].some(i=>!$('#'+i).value)){msg($('#am'),'b','اختاري الاستجابة في القواعد الأربع أولًا.');return}mode='wan';reset()};$('#mRes').onclick=reset;
+ reset();loop();onClean(()=>cancelAnimationFrame(raf))}
+
+/* ================= IR + PID ================= */
+function S_irread(el,done){const seen=new Set();el.innerHTML=`<div class="blocks g2"><div><div class="fig"><svg viewBox="0 0 360 200" id="ir"></svg></div><div class="ctrl"><label>حرّكي الحساس فوق السطح</label><input type="range" id="ip" min="0" max="100" value="10"></div><div class="ctrl"><label>عتبة مقياس الجهد على الحساس (للمخرج الرقمي) <span class="mono" id="itv"></span></label><input type="range" id="ith" min="100" max="900" value="400"></div></div>
+ <div><p>الحساس رباعي الأطراف يعطي إشارتين: <b>AO</b> تشابهية (إلى A0) و<b>DO</b> رقمية بعد العتبة (إلى A1). صُمّم لتتبع الخط، فقيمه معكوسة: <b>مرتفعة فوق الخط الأسود</b> ومنخفضة فوق الأبيض.</p><div class="mono" style="font-size:18px;line-height:2" id="ivals"></div><ul class="tasks"><li id="i0">ضعيه فوق السطح الأبيض</li><li id="i1">ضعيه فوق الخط الأسود</li></ul><p style="font-size:14px;color:var(--soft)">الأفضل الاعتماد على القراءات التشابهية وحساب العتبة برمجيًا، لأن ضبط العتبة يدويًا يحتاج إعادة معايرة عند تغيّر الظروف.</p></div></div>`;
+ let noise=0;const d=()=>{const p=+$('#ip').value,th=+$('#ith').value,onB=p>40&&p<70,v=onB?Math.round(700+(p%7)*28+noise):Math.round(30+(p%5)*3);$('#itv').textContent=th;
+  $('#ir').innerHTML=`<rect width="360" height="200" rx="16" fill="#fff"/><rect x="${360*.4+20}" y="0" width="${360*.3-40}" height="200" fill="#111"/><g transform="translate(${20+p*3.2} 60)"><rect x="-22" y="-14" width="44" height="40" rx="6" fill="#1d6fb8"/><circle cx="-8" cy="20" r="6" fill="#ddd"/><circle cx="8" cy="20" r="6" fill="#333"/><path d="M-8 26l0 50M8 26l0 50" stroke="${onB?'#ff7a7a':'#ff3b30'}" stroke-width="3" stroke-dasharray="4 4" opacity="${onB?.3:.9}"/></g>`;
+  $('#ivals').innerHTML=`AO = analogRead(A0) = <b>${v}</b><br>DO = ${v>th?1:0}`;if(!onB&&p<35)seen.add('i0');if(onB)seen.add('i1');seen.forEach(i=>$('#'+i).classList.add('ok'));if(seen.size===2)done()};
+ $('#ip').oninput=d;$('#ith').oninput=d;d()}
+function S_calib(el,done){const mn=[1023,1023,1023,1023,1023],mx=[0,0,0,0,0];let raf,ph=0,running=false;
+ el.innerHTML=`<div class="blocks g2"><div class="fig"><svg viewBox="0 0 360 180" id="cb"></svg></div><div><p>خمسة حساسات على A0–A4 تُقرأ كل 10 مللي ثانية (100 مرة في الثانية) وتُرسل إلى الـ Pi. المعايرة: نحرّك الحساسات ذهابًا وإيابًا فوق الخط ونسجّل أصغر وأكبر قيمة لكل حساس.</p><button class="btn" id="cgo">ابدئي المعايرة</button><table class="mt" style="margin-top:10px;direction:ltr"><tbody id="ct"></tbody></table></div></div>`;
+ const val=(i,off)=>{const x=80+i*50+off,dx=Math.abs(x-180);return dx<18?Math.round(720+Math.random()*170):dx<30?Math.round(300+Math.random()*80):Math.round(30+Math.random()*15)};
+ const d=off=>{const v=[0,1,2,3,4].map(i=>val(i,off));if(running)v.forEach((x,i)=>{mn[i]=Math.min(mn[i],x);mx[i]=Math.max(mx[i],x)});
+  $('#cb').innerHTML=`<rect width="360" height="180" rx="16" fill="#fff"/><rect x="162" y="0" width="36" height="180" fill="#111"/><g transform="translate(${off} 0)"><rect x="56" y="64" width="248" height="26" rx="6" fill="#1d6fb8"/>${[0,1,2,3,4].map(i=>`<circle cx="${80+i*50}" cy="77" r="8" fill="${v[i]>500?'#ff3b30':'#9be6a8'}"/><text x="${80+i*50}" y="110" font-size="12" text-anchor="middle" fill="#25304f" class="mono">A${i}:${v[i]}</text>`).join('')}</g>`;
+  $('#ct').innerHTML=`<tr><td></td>${[0,1,2,3,4].map(i=>`<td><b>A${i}</b></td>`).join('')}</tr><tr><td>min</td>${mn.map(x=>`<td class="mono">${x===1023?'—':x}</td>`).join('')}</tr><tr><td>max</td>${mx.map(x=>`<td class="mono">${x||'—'}</td>`).join('')}</tr>`};
+ d(0);$('#cgo').onclick=()=>{if(running)return;running=true;ph=0;const loop=()=>{ph+=.035;const off=Math.sin(ph)*130;d(off);if(ph<Math.PI*4)raf=requestAnimationFrame(loop);else{running=false;d(0);done()}};loop()};onClean(()=>cancelAnimationFrame(raf))}
+function S_pid(el,done){const TW=640,TH=400;const path=[];for(let i=0;i<=720;i++){const a=i/720*Math.PI*2;path.push([TW/2+Math.cos(a)*230+Math.cos(3*a)*30,TH/2+Math.sin(a)*130+Math.sin(2*a)*35])}
+ el.innerHTML=`<div class="blocks g2"><div><div class="fig"><canvas id="pc" width="${TW}" height="${TH}" style="background:#fff"></canvas></div><div class="fig" style="margin-top:8px"><canvas id="pe" width="${TW}" height="110" style="background:light-dark(#f4f7ff,#0f1730)"></canvas></div></div>
+ <div><p>الخطأ = موضع الخط تحت الحساسات الخمسة (0 = في المنتصف). المتحكم: <b>التصحيح = Kp×e + Ki×Σe + Kd×Δe</b>، ثم <b>اليسار = السرعة + التصحيح</b>، <b>اليمين = السرعة − التصحيح</b>.</p>
+ <div class="ctrl"><label>Kp (التناسبي) <span class="mono" id="kpv"></span></label><input type="range" id="kp" min="0" max="1.5" step="0.01" value="0.3"></div>
+ <div class="ctrl"><label>Ki (التكاملي) <span class="mono" id="kiv"></span></label><input type="range" id="ki" min="0" max="0.02" step="0.0005" value="0"></div>
+ <div class="ctrl"><label>Kd (التفاضلي) <span class="mono" id="kdv"></span></label><input type="range" id="kd" min="0" max="6" step="0.05" value="0"></div>
+ <div class="ctrl"><label>السرعة الأساسية <span class="mono" id="spv"></span></label><input type="range" id="sp" min="1" max="3" step="0.1" value="2"></div>
+ <div class="toggles"><button id="pgo" class="btn" style="--pc:#8e44ad">انطلقي</button><button id="pr">إعادة</button><button id="pp1">P فقط</button><button id="pp2">PD</button></div>
+ <p id="pinf" style="font-size:15px;font-weight:700"></p><ul class="tasks"><li id="q0">جرّبي P فقط ولاحظي التذبذب حول الخط</li><li id="q1">أكملي دورة كاملة بمتوسط خطأ أقل من 0.4</li></ul><div class="msg" id="pm"></div></div></div>`;
+ const cv=$('#pc'),c=cv.getContext('2d'),ce=$('#pe'),c2=ce.getContext('2d');let R,run=false,raf,I,prev,errs,prog,lastI,sumAbs,n,lost;let LAG=0.08;
+ const near=(x,y)=>{let b=1e9,bi=0;for(let i=0;i<path.length;i+=2){const dx=path[i][0]-x,dy=path[i][1]-y,d=dx*dx+dy*dy;if(d<b){b=d;bi=i}}return [Math.sqrt(b),bi]};
+ const reset=()=>{R={x:path[0][0],y:path[0][1],t:Math.PI/2+.05,vl:0,vr:0};I=0;prev=0;errs=[];prog=0;lastI=0;sumAbs=0;n=0;lost=0;run=false;$('#pgo').textContent='انطلقي';frame()};
+ const sense=()=>{const fx=Math.cos(R.t),fy=Math.sin(R.t),rx=-fy,ry=fx;const v=[];for(let k=0;k<5;k++){const o=(k-2)*9,x=R.x+fx*22+rx*o,y=R.y+fy*22+ry*o,[d]=near(x,y);v.push(d<7?850:d<12?400:35)}return v};
+ const step=()=>{const v=sense(),s=v.reduce((a,b)=>a+b,0)-175;let e;if(s<100){e=prev>0?2.5:-2.5;lost++}else{e=v.reduce((a,x,k)=>a+(x-35)*(k-2),0)/s}
+  const kp=+$('#kp').value,ki=+$('#ki').value,kd=+$('#kd').value,sp=+$('#sp').value;I=clamp(I+e,-200,200);const corr=kp*e+ki*I+kd*(e-prev);prev=e;
+  R.vl+=(sp+corr-R.vl)*LAG;R.vr+=(sp-corr-R.vr)*LAG;const vl=R.vl,vr=R.vr;R.t+=(vl-vr)/18;R.x+=Math.cos(R.t)*(vl+vr)/2;R.y+=Math.sin(R.t)*(vl+vr)/2;
+  errs.push(e);if(errs.length>TW/2)errs.shift();sumAbs+=Math.abs(e);n++;const [dd,bi]=near(R.x,R.y);let dp=bi-lastI;if(dp<-360)dp+=720;if(dp>360)dp-=720;if(dd<40&&Math.abs(dp)<60){prog+=dp;lastI=bi}
+  if(dd>60||R.x<0||R.y<0||R.x>TW||R.y>TH){run=false;msg($('#pm'),'b','خرج الروبوت عن المسار! جرّبي تقليل السرعة أو زيادة Kd أو تعديل Kp.');$('#pgo').textContent='انطلقي'}
+  if(prog>=720){run=false;const avg=sumAbs/n;$('#pgo').textContent='انطلقي';$('#pm').className='msg';if(avg<0.4){$('#q1').classList.add('ok');msg($('#pm'),'g',`دورة كاملة بمتوسط خطأ ${avg.toFixed(2)}! الجزء التفاضلي D يخفف الاهتزاز، والتكاملي I يعالج الخطأ المتراكم.`);fin()}else msg($('#pm'),'i',`أكمل الدورة، لكن متوسط الخطأ ${avg.toFixed(2)}. خففي التذبذب بزيادة Kd.`);prog=0}
+  if(+$('#kd').value===0&&+$('#ki').value===0&&n>200){$('#q0').classList.add('ok');fin()}};
+ const frame=()=>{c.clearRect(0,0,TW,TH);c.lineWidth=14;c.strokeStyle='#111';c.lineJoin='round';c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+  c.fillStyle='#2e9d55';c.fillRect(path[0][0]-14,path[0][1]-3,28,6);
+  c.save();c.translate(R.x,R.y);c.rotate(R.t);c.fillStyle='#8e44ad';c.fillRect(-14,-12,28,24);c.fillStyle='#232a3d';c.fillRect(-10,-16,20,4);c.fillRect(-10,12,20,4);c.fillStyle='#1d6fb8';c.fillRect(19,-22,6,44);c.restore();
+  c2.clearRect(0,0,TW,110);c2.strokeStyle='#9aa6c7';c2.beginPath();c2.moveTo(0,55);c2.lineTo(TW,55);c2.stroke();c2.strokeStyle='#8e44ad';c2.lineWidth=2;c2.beginPath();errs.forEach((e,i)=>{const y=55-e*20;i?c2.lineTo(i*2,y):c2.moveTo(i*2,y)});c2.stroke();c2.fillStyle='#8e44ad';c2.font='12px Tajawal';c2.fillText('الخطأ e عبر الزمن',8,14);
+  $('#pinf').textContent=n?`التقدم ${Math.round(prog/7.2)}% — متوسط |e| ${(sumAbs/n).toFixed(2)} — فقدان الخط ${lost}`:''};
+ const loop=()=>{if(run){for(let k=0;k<2;k++)if(run)step();frame()}raf=requestAnimationFrame(loop)};
+ const lab=()=>{$('#kpv').textContent=(+$('#kp').value).toFixed(2);$('#kiv').textContent=(+$('#ki').value).toFixed(4);$('#kdv').textContent=(+$('#kd').value).toFixed(2);$('#spv').textContent=$('#sp').value};['kp','ki','kd','sp'].forEach(i=>$('#'+i).addEventListener('input',lab));lab();
+ const fin=()=>{if($('#q0').classList.contains('ok')&&$('#q1').classList.contains('ok'))done()};
+ $('#pgo').onclick=()=>{if(!run&&(prog>=720||n===0||$('#pm').classList.contains('b')))reset();run=!run;$('#pgo').textContent=run?'إيقاف مؤقت':'متابعة';$('#pm').className='msg'};$('#pr').onclick=reset;
+ $('#pp1').onclick=()=>{$('#kp').value=.45;$('#ki').value=0;$('#kd').value=0;lab();reset()};$('#pp2').onclick=()=>{$('#kp').value=.5;$('#ki').value=0;$('#kd').value=3;lab();reset()};
+ reset();loop();onClean(()=>cancelAnimationFrame(raf));el.__pid={reset,step,setLag:v=>LAG=v,get:()=>({prog,n,sumAbs,run,R})}}
+
+/* ================= RL grid world ================= */
+function S_rl(el,done){const N=5,G=[4,0],S0=[0,4],pits=[[2,1],[3,3]],walls=[[1,2],[2,2]];const A=[[0,-1],[1,0],[0,1],[-1,0]],AR=['↑','→','↓','←'];
+ let Q={},eps=0,succ=[];const key=(x,y)=>x+','+y,q=(x,y)=>Q[key(x,y)]||(Q[key(x,y)]=[0,0,0,0]);
+ const isW=(x,y)=>walls.some(w=>w[0]===x&&w[1]===y),isP=(x,y)=>pits.some(w=>w[0]===x&&w[1]===y);
+ const mv=(x,y,a)=>{let nx=x+A[a][0],ny=y+A[a][1];if(nx<0||ny<0||nx>=N||ny>=N||isW(nx,ny)){nx=x;ny=y}const r=nx===G[0]&&ny===G[1]?10:isP(nx,ny)?-10:-0.1;return [nx,ny,r,r!==-0.1]};
+ el.innerHTML=`<div class="blocks g2"><div><div class="grid5" id="gw"></div><p style="text-align:center;font-size:14px;color:var(--soft)">المربع البرتقالي: الوكيل — ★ الهدف (+10) — ✕ حفرة (−10) — كل خطوة (−0.1)</p></div>
+ <div><p><b>التعلم المعزز:</b> الوكيل (الروبوت) يتفاعل مع البيئة، ويحصل على <b>مكافآت</b> أو <b>عقوبات</b>، ويتعلم بالتجربة والخطأ أفضل تسلسل للإجراءات: <b>السياسة</b>. يتدرب أولًا في محاكاة كهذه، ثم تُنقل السياسة إلى الروبوت الحقيقي («نقل التعلم»).</p>
+ <div class="toggles"><button class="btn" id="tr" style="--pc:#16245a">درّبي 50 محاولة</button><button id="wt">شاهدي السياسة</button><button id="rs">ابدئي من الصفر</button></div><p id="rinfo" style="font-weight:700"></p><div class="msg" id="rm"></div></div></div>`;
+ let ag=null;const draw=()=>{let h='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const g=x===G[0]&&y===G[1],p=isP(x,y),w=isW(x,y);const qq=q(x,y),b=Math.max(...qq),ba=qq.indexOf(b);const here=ag&&ag[0]===x&&ag[1]===y;
+  h+=`<div class="${g?'goalc':p?'pit':w?'wall':''}">${here?'<span style="display:block;width:60%;aspect-ratio:1;border-radius:30%;background:#ff7a1a;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)"></span>':g?'★':p?'✕':w?'':Object.keys(Q).length&&b!==0?AR[ba]:''}${!g&&!p&&!w&&b!==0?`<small>${b.toFixed(1)}</small>`:''}</div>`}$('#gw').innerHTML=h};
+ const train=k=>{for(let e=0;e<k;e++){let [x,y]=S0,t=0,ok=false;eps=Math.max(.05,.5-succ.length/400);while(t++<60){const qq=q(x,y);const a=Math.random()<eps?Math.floor(Math.random()*4):qq.indexOf(Math.max(...qq));const [nx,ny,r,end]=mv(x,y,a);const nq=q(nx,ny);qq[a]+=.5*(r+(end?0:.9*Math.max(...nq))-qq[a]);x=nx;y=ny;if(end){ok=r>0;break}}succ.push(ok)}
+  const last=succ.slice(-50),rate=last.filter(Boolean).length/last.length;$('#rinfo').textContent=`المحاولات ${succ.length} — نجاح آخر 50: ${Math.round(rate*100)}% — الاستكشاف ε=${eps.toFixed(2)}`;draw();if(rate>.8){msg($('#rm'),'g','تعلّم الوكيل سياسة توصله للهدف! الأسهم في كل خانة هي «السياسة».');done()}else msg($('#rm'),'i','في البداية يستكشف عشوائيًا ويقع في الحفر. درّبيه أكثر.')};
+ let wt;$('#tr').onclick=()=>train(50);$('#rs').onclick=()=>{Q={};succ=[];ag=null;$('#rm').className='msg';$('#rinfo').textContent='';draw()};
+ $('#wt').onclick=()=>{clearInterval(wt);ag=[...S0];let k=0;wt=setInterval(()=>{const qq=q(ag[0],ag[1]);const [nx,ny,r,end]=mv(ag[0],ag[1],qq.indexOf(Math.max(...qq)));ag=[nx,ny];draw();if(end||++k>20)clearInterval(wt)},350)};onClean(()=>clearInterval(wt));draw()}
+
+/* ================= wiring scenes ================= */
+const WIRE_LED=B_wire('0 0 520 260',cobbler([['3V3','#ff9f1c'],['GND','#2b2d42'],['GPIO16','#2a9d8f']])+ledG(380,60)+`<rect x="250" y="210" width="250" height="8" rx="4" fill="#3a86ff"/>`+lbl(500,240,'سكة الأرضي −','end','#3a86ff'),[
+ {q:'الطرف الموجب Anode (الأطول) للـ LED يتصل بأي دبوس؟',o:['GPIO16','GND','3V3 دائمًا'],a:0,d:W('M176 154H300V110H372',GRN),why:'GPIO16 هو المخرج الذي سيبرمجه Python. (للاختبار قبل البرمجة يمكن نقل الوصلة إلى 3.3V فيضيء.)'},
+ {q:'الطرف السالب Cathode (الأقصر، جهة الحافة المسطحة) يتصل بـ...؟',o:['مقاومة 220Ω ثم سكة الأرضي','GPIO16 مباشرة','5V'],a:0,d:W('M388 102V150',BLK)+resV(388,150,210,'220Ω'),why:'المقاومة تحد التيار وتحمي الـ LED والمنفذ.'},
+ {q:'سكة الأرضي في لوحة التجارب تتصل بـ...؟',o:['GND في الـ T-Cobbler','GPIO16','3V3'],a:0,d:W('M176 102H230V214H250',BLK),why:'اكتملت الدائرة: GPIO16 ← LED ← 220Ω ← GND.'}]);
+const WIRE_SR=B_wire('0 0 560 330',cobbler([['5V','#e63946'],['GND','#2b2d42'],['GPIO20','#2a9d8f'],['GPIO21','#2a9d8f']])+`<g transform="translate(420 40)"><rect width="110" height="56" rx="6" fill="#1d6fb8"/><circle cx="30" cy="28" r="16" fill="#ccc"/><circle cx="80" cy="28" r="16" fill="#ccc"/>${['VCC','TRIG','ECHO','GND'].map((t,i)=>`<line x1="${16+i*26}" y1="56" x2="${16+i*26}" y2="80" stroke="#999" stroke-width="3"/>${lbl(16+i*26,i%2?106:94,t,'middle','#25304f',10)}`).join('')}</g>`,[
+ {q:'VCC للحساس يتصل بـ...؟',o:['5V','3V3','GPIO21'],a:0,d:W('M176 46H300V120H436',RED),why:'HC-SR04 يعمل بجهد 5V.'},
+ {q:'GND للحساس؟',o:['GND','GPIO20','5V'],a:0,d:W('M176 98H320V138H514V120',BLK),why:'أرضي مشترك.'},
+ {q:'TRIG يتصل بالدبوس...؟',o:['GPIO20','GPIO21','5V'],a:0,d:W('M176 150H340V156H462V120',GRN),why:'TRIG ← GPIO20 (إشارة خارجة من الـ Pi بجهد 3.3V، وهذا آمن).'},
+ {q:'ECHO يخرج 5V! كيف نوصله بـ GPIO21؟',o:['عبر مقسم جهد: 1kΩ ثم نقطة إلى GPIO21، و2.2kΩ من النقطة إلى GND','مباشرة إلى GPIO21','عبر 220Ω فقط'],a:0,d:W('M488 120V170',YEL)+resV(488,170,230,'1kΩ')+`<circle cx="488" cy="230" r="6" fill="#ffb703"/>`+W('M488 230H200V202H176',YEL)+resV(488,230,300,'2.2kΩ')+W('M488 300H250V102H176',BLK),why:'Vout = 5 × 2.2/3.2 ≈ 3.44V: آمن تقريبًا لمنطق 3.3V.',bad:{1:'إشارة 5V مباشرة إلى منفذ الـ Pi قد تتلفه تلفًا دائمًا.'}}]);
+const WIRE_L298=B_wire('0 0 600 330',`<rect x="20" y="40" width="150" height="250" rx="12" fill="#0a7c84"/>${lbl(95,30,'Arduino Uno','middle','var(--soft)')}${[['GND',BLK],['~D9',GRN],['D8',GRN],['D7',GRN],['D5',PUR],['D4',PUR],['~D10',PUR]].map((p,i)=>`<rect x="150" y="${56+i*32}" width="24" height="14" rx="3" fill="${p[1]}"/><text x="140" y="${67+i*32}" fill="#fff" font-size="12" text-anchor="end" font-weight="700">${p[0]}</text>`).join('')}
+ <rect x="290" y="110" width="150" height="120" rx="10" fill="#d62828"/><text x="365" y="175" fill="#fff" font-size="16" text-anchor="middle" font-weight="800">L298N</text>${['ENA','IN1','IN2','IN3','IN4','ENB'].map((t,i)=>`<rect x="${298+i*23}" y="222" width="14" height="14" fill="#222"/>${lbl(305+i*23,252,t,'middle','#25304f',9)}`).join('')}
+ ${['OUT1','OUT2'].map((t,i)=>`<rect x="276" y="${130+i*22}" width="14" height="14" fill="#2b8a3e"/>${lbl(270,141+i*22,t,'end','#25304f',9)}`).join('')}${['OUT3','OUT4'].map((t,i)=>`<rect x="440" y="${130+i*22}" width="14" height="14" fill="#2b8a3e"/>${lbl(460,141+i*22,t,'start','#25304f',9)}`).join('')}
+ ${['12V/Vcc','GND','5V'].map((t,i)=>`<rect x="${320+i*30}" y="96" width="16" height="14" fill="#1a73e8"/>${lbl(328+i*30,90,t,'middle','#25304f',9)}`).join('')}
+ <g transform="translate(230 60)"><circle r="22" fill="#b8c0c4"/>${lbl(0,4,'A','middle','#25304f',13)}</g><g transform="translate(520 200)"><circle r="22" fill="#b8c0c4"/>${lbl(0,4,'B','middle','#25304f',13)}</g><g transform="translate(500 30)"><rect width="70" height="40" rx="5" fill="#2b2d42"/>${lbl(35,25,'4×AA','middle','#fff',12)}${lbl(10,-4,'+','middle','#e63946',14)}${lbl(60,-4,'−','middle','#25304f',14)}</g>`,[
+ {q:'موجب حزمة البطاريات يتصل بأي منفذ في L298N؟',o:['Vcc (12V) لتغذية المحركات','5V','IN1'],a:0,d:W('M510 26V10H328V96',RED),why:'مدخل Vcc يغذي المحركات (عادة من 5V حتى 35V).'},
+ {q:'سالب البطارية وGND الـ L298N وGND الـ Arduino…',o:['تتصل جميعها معًا (أرضي مشترك)','لا تتصل ببعضها','يتصل GND البطارية بـ 5V'],a:0,d:W('M560 26V4H358V96',BLK)+W('M358 96V80H200V63H174',BLK),why:'بدون أرضي مشترك لا تفهم الشريحة إشارات التحكم.'},
+ {q:'طرفا المحرك A يتصلان بـ...؟',o:['OUT1 وOUT2','OUT3 وOUT4','IN1 وIN2'],a:0,d:W('M276 137H240V82',ORG)+W('M276 159H220V82',ORG),why:'المحرك الأول على OUT1/OUT2، والثاني على OUT3/OUT4.'},
+ {q:'وطرفا المحرك B؟',o:['OUT3 وOUT4','OUT1 وOUT2','ENB'],a:0,d:W('M454 137H510V178',ORG)+W('M454 159H530V178',ORG),why:'تم.'},
+ {q:'ENA يتحكم في سرعة المحرك A بإشارة PWM. نوصله بـ...؟',o:['~D9 (يدعم PWM)','D8','D7'],a:0,d:W('M174 95H260V290H305V236',GRN),why:'ENA وENB يحتاجان منفذين يدعمان PWM (علامة ~).',bad:{1:'D8 لا يدعم PWM.',2:'D7 لا يدعم PWM.'}},
+ {q:'IN1 وIN2 (اتجاه المحرك A) نوصلهما بـ...؟',o:['D8 وD7','~D9 و~D10','GND و5V'],a:0,d:W('M174 127H250V300H328V236',GRN)+W('M174 159H240V310H351V236',GRN),why:'في هذا المختبر اخترنا D8 وD7.'},
+ {q:'IN3 وIN4 وENB للمحرك B نوصلها بـ...؟',o:['D5 وD4 و~D10','D0 وD1 وD2','A0 وA1 وA2'],a:0,d:W('M174 191H230V318H374V236',PUR)+W('M174 223H220V322H397V236',PUR)+W('M174 255H210V326H420V236',PUR),why:'اكتملت دائرة القيادة! جرّبي جدول الحقيقة في المرحلة التالية.',bad:{1:'المنفذان 0 و1 محجوزان للاتصال التسلسلي.'}}],'في هذا المختبر نختار منافذ Arduino كما في الرسم؛ يمكنك اختيار غيرها في مشروعك.');
+
+/* ================= MISSIONS ================= */
+/* ===== additions: beginner explanations, links to other courses, new simulations ===== */
+const CRS={ai:'مقدمة في الذكاء الاصطناعي · الربع الثاني',py:'أساسيات البرمجة بالبايثون · الربع الثاني',app:'مقدمة في تطبيقات الحاسب · الربع الأول',srch:'خوارزميات البحث · الربع الرابع',aia:'خوارزميات الذكاء الاصطناعي · الربع الرابع',nlp:'معالجة اللغة الطبيعية والصورة الرقمية · الربع السادس',dl:'التعلم العميق · الربع السابع',sel:'موضوعات مختارة في الذكاء الاصطناعي (إنترنت الأشياء) · الربع السابع',rl:'التعلم المعزز · الربع الثامن'};
+const LK=(kind,text,c)=>[kind==='side'?'↔️ في الربع نفسه':'🔙 تذكّري',(el,done)=>{el.innerHTML=`<div class="lk ${kind}"><div>${text}</div><small>${c}</small></div>`;done(true)}];
+const EXB=(t,lab='💡 من حياتك')=>`<div class="ex"><span class="exi">${lab}</span><div>${t}</div></div>`;
+const NMB=t=>`<div class="nm">${t}</div>`;
+const HOWB=(...a)=>`<div style="font-weight:700;margin-top:8px">ماذا تفعلين؟</div><ol class="how">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+
+/* three motors side by side */
+function S_motors(el,done){let spd=0,dcA=0,stA=0,steps=0,svA=0,svT=0,raf;const seen=new Set();
+ el.innerHTML=`${EXB('في بيتك ثلاثة أنواع من الحركة:<br>• <b>مروحة السقف</b> تدور وتدور بلا توقف = محرك <b>DC</b>.<br>• <b>عقرب الساعة</b> يقفز قفزات صغيرة متساوية ويثبت = محرك <b>خطوي</b>.<br>• <b>ذراع حاجز الموقف</b> يذهب لزاوية محددة ويقف عندها = محرك <b>سيرفو</b>.')}
+ <div class="mot3"><div class="mcard"><b>DC</b><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="light-dark(#e9edf7,#1b2546)" stroke="#16245a" stroke-width="3"/><g id="mdc"><rect x="56" y="16" width="8" height="44" rx="4" fill="#ff7a1a"/><circle cx="60" cy="60" r="7" fill="#16245a"/></g></svg><label>السرعة (PWM): <b id="mdv">0</b><input id="mds" type="range" min="0" max="255" value="0" style="width:100%"></label><small>يدور باستمرار؛ نغيّر سرعته فقط.</small></div>
+ <div class="mcard"><b>خطوي Stepper</b><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="light-dark(#e9edf7,#1b2546)" stroke="#2a9d8f" stroke-width="3"/>${Array.from({length:8},(_,i)=>`<line x1="${60+40*Math.sin(i*Math.PI/4)}" y1="${60-40*Math.cos(i*Math.PI/4)}" x2="${60+46*Math.sin(i*Math.PI/4)}" y2="${60-46*Math.cos(i*Math.PI/4)}" stroke="#2a9d8f" stroke-width="2"/>`).join('')}<g id="mst"><rect x="56" y="16" width="8" height="44" rx="4" fill="#2a9d8f"/><circle cx="60" cy="60" r="7" fill="#16245a"/></g></svg><button id="msb">خطوة واحدة ↻</button><div class="mono" id="msv" style="font-size:14px">الخطوات: 0 · الزاوية: 0°</div><small>هنا 8 خطوات في الدورة للتوضيح؛ المحرك الحقيقي غالبًا 200 خطوة (1.8° للخطوة).</small></div>
+ <div class="mcard"><b>سيرفو Servo</b><svg viewBox="0 0 120 120"><path d="M14 70 A46 46 0 0 1 106 70" fill="none" stroke="#8e5cf7" stroke-width="3"/><g id="msv2"><rect x="56" y="24" width="8" height="46" rx="4" fill="#8e5cf7"/></g><circle cx="60" cy="70" r="7" fill="#16245a"/><text x="14" y="88" font-size="10" style="fill:var(--soft)">180°</text><text x="98" y="88" font-size="10" style="fill:var(--soft)">0°</text></svg><label>الزاوية المطلوبة: <b id="msa">0°</b><input id="msr" type="range" min="0" max="180" step="15" value="0" style="width:100%"></label><small>يذهب للزاوية ويثبت عندها.</small></div></div>
+ ${HOWB('شغّلي محرك DC بتحريك السرعة فوق 150.','أديري المحرك الخطوي <b>ربع دورة بالضبط</b> (90°).','حرّكي السيرفو إلى <b>90°</b> وشاهديه يثبت.')}
+ <ul class="tasks"><li id="t1">DC يدور بسرعة فوق 150</li><li id="t2">الخطوي يكمل ربع دورة (90°)</li><li id="t3">السيرفو عند 90°</li></ul><div class="msg"></div>`;
+ const m=el.querySelector('.msg');
+ const chk=()=>{seen.forEach(k=>$('#'+k).classList.add('ok'));if(seen.size===3){msg(m,'g','أحسنتِ! الخلاصة: <b>DC</b> للعجلات (دوران مستمر)، و<b>الخطوي</b> للحركة الدقيقة بعدد خطوات (الطابعات ثلاثية الأبعاد وآلات CNC)، و<b>السيرفو</b> للزوايا (ذراع أو مقود). أما <b>عديم الفحمات Brushless</b> فهو قريب من DC لكن بلا فحمات تحتك، فيدوم أطول ويدور أسرع، لذلك نجده في <b>الدرونز</b>.');done()}};
+ const loop=()=>{dcA+=spd/255*12;$('#mdc').setAttribute('transform',`rotate(${dcA} 60 60)`);svA+=(svT-svA)*.12;$('#msv2').setAttribute('transform',`rotate(${90-svA} 60 70)`);raf=requestAnimationFrame(loop)};loop();onClean(()=>cancelAnimationFrame(raf));
+ $('#mds').oninput=e=>{spd=+e.target.value;$('#mdv').textContent=spd;if(spd>150){seen.add('t1');chk()}};
+ $('#msb').onclick=()=>{steps++;stA+=45;$('#mst').setAttribute('transform',`rotate(${stA} 60 60)`);$('#msv').textContent=`الخطوات: ${steps} · الزاوية: ${stA%360}°`;if(stA===90){seen.add('t2');chk()}else if(stA>90&&!seen.has('t2'))msg(m,'i','تجاوزتِ ربع الدورة! كل خطوة هنا 45°، فربع الدورة = خطوتان. أكملي حتى تعودي، أو أعيدي فتح المرحلة.')};
+ $('#msr').oninput=e=>{svT=+e.target.value;$('#msa').textContent=svT+'°';if(svT===90){seen.add('t3');chk()}}}
+
+/* PIR + interrupter/encoder */
+function S_irmore(el,done){let px=-40,walking=false,pulses=0,ang=0,raf;const seen=new Set();
+ el.innerHTML=`${EXB('<b>PIR</b>: باب المحل الذي يُفتح وحده عندما تقتربين، والنور الذي يضيء وحده في الممر. الحساس يشعر <b>بحرارة جسمك</b> وهي تتحرك.<br><b>المقاطعة</b>: بوابة الدخول في المجمع التي تعدّ الداخلين: شعاع بين طرفين، وكل شخص يمر <b>يقطع</b> الشعاع فيُحسب.')}
+ <div class="blocks g2"><div><h3 style="font-size:17px">كاشف الحركة PIR</h3><svg viewBox="0 0 300 160"><rect width="300" height="160" rx="12" style="fill:light-dark(#eef2fb,#101831)"/><path d="M150 18 L80 140 L220 140Z" fill="#ff7a1a" opacity=".12" id="pc"/><rect x="138" y="8" width="24" height="14" rx="5" fill="#16245a"/><circle id="lamp" cx="40" cy="30" r="14" fill="#555"/><text x="40" y="58" text-anchor="middle" font-size="11" style="fill:var(--soft)">المصباح</text><text id="who" x="${px}" y="132" font-size="34">🚶‍♀️</text></svg>
+ <button class="btn" id="walk">امشي أمام الحساس</button><div class="mono" id="pv" style="font-size:14px">PIR = 0 (LOW)</div></div>
+ <div><h3 style="font-size:17px">حساس المقاطعة في المرمّز Encoder</h3><svg viewBox="0 0 300 160"><rect width="300" height="160" rx="12" style="fill:light-dark(#eef2fb,#101831)"/><g id="disc"><circle cx="110" cy="80" r="60" fill="#2b2d42"/>${Array.from({length:8},(_,i)=>`<rect x="104" y="24" width="12" height="18" fill="#fff" transform="rotate(${i*45} 110 80)"/>`).join('')}<circle cx="110" cy="80" r="10" fill="#ff7a1a"/></g><rect x="100" y="6" width="20" height="10" fill="#e63946"/><rect x="100" y="48" width="20" height="8" fill="#3a86ff" opacity=".0"/><line id="beam" x1="110" y1="16" x2="110" y2="46" stroke="#e63946" stroke-width="3" opacity=".9"/><text x="230" y="70" text-anchor="middle" font-size="13" style="fill:var(--ink)">النبضات</text><text id="pn" x="230" y="100" text-anchor="middle" font-size="28" font-weight="800" style="fill:#ff7a1a">0</text></svg>
+ <button id="rot">أديري العجلة قليلًا ↻</button><div class="mono" id="ev" style="font-size:14px">المسافة: 0 سم</div></div></div>
+ ${HOWB('اضغطي «امشي أمام الحساس» وراقبي المصباح: متى يضيء؟','أديري العجلة حتى تكمل دورة كاملة (8 نبضات). كل فتحة بيضاء تسمح للشعاع بالمرور فتُحسب نبضة.')}
+ <ul class="tasks"><li id="i1">شغّلي المصباح بالحركة أمام PIR</li><li id="i2">عدّي 8 نبضات = دورة كاملة للعجلة</li></ul><div class="msg"></div>`;
+ const m=el.querySelector('.msg');const chk=()=>{seen.forEach(k=>$('#'+k).classList.add('ok'));if(seen.size===2){msg(m,'g','رائع! <b>PIR</b> يكشف <b>وجود حركة</b> لجسم دافئ (يُستخدم للأبواب والإضاءة الذكية). و<b>حساس المقاطعة</b> في المرمّز يعدّ النبضات، وبما أننا نعرف عدد الفتحات وقطر العجلة، نحسب <b>المسافة التي قطعها الروبوت</b> بدقة.');done()}};
+ $('#walk').onclick=()=>{if(walking)return;walking=true;px=-40;const st=()=>{px+=3;$('#who').setAttribute('x',px);const on=px>90&&px<200;$('#lamp').setAttribute('fill',on?'#ffd43b':'#555');$('#pc').setAttribute('opacity',on?.3:.12);$('#pv').textContent=on?'PIR = 1 (HIGH) ← حركة!':'PIR = 0 (LOW)';if(on){seen.add('i1');chk()}if(px<320)raf=requestAnimationFrame(st);else walking=false};st()};onClean(()=>cancelAnimationFrame(raf));
+ $('#rot').onclick=()=>{const t0=ang;const an=()=>{ang+=3;$('#disc').setAttribute('transform',`rotate(${ang} 110 80)`);const open=Math.round(ang/45)*45===ang;$('#beam').setAttribute('y2',open?46:26);if(ang%45===0){pulses++;$('#pn').textContent=pulses;$('#ev').textContent=`المسافة = ${pulses} ÷ 8 × محيط العجلة (20.4 سم) = ${(pulses/8*20.4).toFixed(1)} سم`;if(pulses>=8){seen.add('i2');chk()}}if(ang-t0<45)requestAnimationFrame(an)};an()}}
+
+const B_remote=B_text(`${EXB('من جوالك تقدرين تشغّلين التلفزيون أو المكيف وأنتِ في غرفة ثانية. وبالطريقة نفسها نتحكم في Raspberry Pi وهو داخل الروبوت، <b>بلا شاشة ولا لوحة مفاتيح</b> موصولة به.')}
+${NMB('هذا اسمه العمل <b>بلا رأس Headless</b>، ونصل للـ Pi عبر الشبكة بإحدى طريقتين:<br>① <b>SSH</b>: نافذة أوامر نصية (طرفية) نكتب فيها الأوامر عن بُعد. وفي Windows نستخدم برنامج <b>PuTTY</b> المجاني (لا يحتاج تثبيتًا).<br>② <b>سطح مكتب بعيد xrdp</b>: نرى سطح مكتب الـ Pi كاملًا على حاسوبنا ونستخدم الفأرة، عبر أداة Remote Desktop Connection في Windows.')}
+<p class="mini">وفي الحالتين نحتاج <b>عنوان IP</b> للـ Pi على الشبكة، أو اسمه مثل <span class="mono">robot.local</span>.</p>`);
+const B_putty=B_order('رتّبي خطوات الاتصال بالـ Pi عبر PuTTY كما في الملزمة:',['فتح برنامج PuTTY','كتابة عنوان IP الخاص بالـ Pi','الضغط على زر Open','الموافقة على تحذير الأمان بالضغط على Yes','إدخال اسم المستخدم وكلمة المرور فتظهر الطرفية'],'تمام! من هنا تكتبين أوامر Linux نفسها التي جربتِها في محاكي الطرفية.');
+const B_classes=B_text(`${EXB('مصنع سيارات عنده <b>تصميم واحد</b> للسيارة: لها لون وسرعة، وتستطيع أن تتسارع وتفرمل. ومن هذا التصميم يصنع سيارات كثيرة: «سيارة أحمد الحمراء»، «سيارة سارة البيضاء»…')}
+${NMB('<b>الصنف Class</b> = التصميم (القالب): يحدد <b>الخصائص</b> (اللون، السرعة) و<b>الوظائف</b> (تسارع، فرملة).<br><b>الكائن Object</b> = نسخة حقيقية من الصنف ببيانات محددة: «سيارة أحمد الحمراء».<br>وفي Arduino نستخدم أصنافًا جاهزة كثيرًا: <span class="mono">Servo myServo;</span> تصنع كائنًا اسمه myServo، ثم <span class="mono">myServo.write(90);</span> تستدعي وظيفته. و<span class="mono">Serial</span> نفسه كائن جاهز.')}`);
+const B_classMatch=B_match('طابقي كل سطر بمعناه:',[['<code>Servo</code>','الصنف (القالب)'],['<code>Servo myServo;</code>','إنشاء كائن من الصنف'],['<code>myServo.write(90);</code>','استدعاء وظيفة من وظائف الكائن'],['<code>Serial.begin(9600);</code>','كائن جاهز للاتصال التسلسلي']]);
+const B_pinguino=B_text(`${EXB('في تمرين <b>Pinguino</b> يتعاون «العضلات» و«العقل»: Arduino مثل الممرضة التي تقيس الحرارة بسرعة، والـ Pi مثل الطبيبة التي تستقبل القراءة وتقرر.')}
+<p><b>الفكرة:</b><br>• <b>على Arduino</b>: يقيس الحساس HC-SR04 المسافة بالسنتيمتر، ويرسلها نصًا عبر الاتصال التسلسلي.<br>• <b>على Raspberry Pi</b>: برنامج بايثون «يستمع» للمنفذ التسلسلي، ويستقبل القراءات ويطبعها.<br>والشرط المهم: <b>سرعة الاتصال baud واحدة في الطرفين</b>، وإلا ظهرت رموز غريبة.</p>`);
+const B_hatEx=B_text(`${EXB('<b>HAT</b> تعني «قبعة»: بطاقة تُركّب <b>فوق</b> الـ Pi مباشرة على دبابيسه، مثل قبعة على الرأس.')}
+${NMB('<b>Adafruit Motor HAT</b> يقود حتى <b>4 محركات DC</b> (أو محركين خطويين) ويأخذ طاقتها من بطارية مستقلة. ويتكلم مع الـ Pi عبر <b>I2C</b>: سلكان فقط يتشاركهما أكثر من جهاز، ولكل جهاز «عنوان» مثل أرقام الشقق في عمارة واحدة. وفيه شريحة PWM خاصة به، فيريح الـ Pi من حساب السرعات.')}`);
+
+const M=[
+{id:'world',title:'عالم الروبوت',sub:'الفصلان الأول والثاني: المفهوم والمكونات والذكاء والأدوات',color:'#16245a',soft:'light-dark(#e4e9f8,#1b2546)',art:ART.world,stages:[
+ {n:'ما الروبوت؟',g:'تفهمين مفهوم الروبوت وأهميته ومكوناته الأساسية بتشبيه جسم الإنسان.',grid:1,b:[
+  ['الحكاية',B_guess(`<p>الروبوت آلة ميكانيكية ذكية تؤدي مهامًا تلقائيًا أو شبه تلقائي، بإشراف الإنسان أو باستقلال عبر برامج الذكاء الاصطناعي. يتفاعل مع بيئته: <b>يستقبل البيانات بالحساسات، يعالجها ويقرر، ثم ينفّذ بأجزاء ميكانيكية متحركة</b>.</p><p>وفي إنترنت الأشياء تشترط معظم التعريفات العلمية للروبوت امتلاكه <b>قابلية الحركة</b>.</p>`,['جمع البيانات (حساسات)','معالجة البيانات (قرار)','التفاعل مع البيئة (محركات)'],['خمّني: لماذا نرسل روبوتًا إلى المفاعل النووي أو أعماق المحيط بدل الإنسان؟',['لأنه يعمل في بيئات خطرة ويحمي الأرواح','لأنه أرخص دائمًا','لأنه لا يحتاج إلى برمجة'],0,'تكمن أهمية الروبوت في إنجاز مهام خطيرة أو مستحيلة أو غير اقتصادية، والعمل دون تعب بدقة عالية.'])],
+  ['جسم الروبوت = جسم الإنسان',B_match('يشبه تكوين الروبوت الجسم البشري. طابقي كل نظام بما يشبهه:',[['نظام الاستشعار','الحواس'],['نظام المعالجة والتحكم','الدماغ'],['نظام التنفيذ (محركات، أذرع، عجلات)','العضلات والأطراف'],['مصدر الطاقة (بطاريات الليثيوم-أيون)','الغذاء']],'بدون نظام الاستشعار يكون الروبوت كالأعمى والأصم.')],
+  ['المشكلة والحل',B_match('ما نوع المشكلة التي يحلها كل روبوت؟',[['خطوط التجميع، تفكيك القنابل','الكفاءة والدقة في البيئات الخطرة أو المتكررة'],['بيرسيفيرانس على المريخ، مركبات ROV','الوصول إلى أماكن يتعذر على البشر بلوغها'],['ذراع على كرسي متحرك، أجهزة العلاج الطبيعي','تعويض القدرات الجسدية وإعادة التأهيل'],['نظام دافنشي الجراحي','زيادة الدقة في المجالات الحساسة'],['الروبوت «بارو»','الرفقة والتفاعل الاجتماعي'],['روبوتات تنقل الأرفف إلى العمال','الخدمات اللوجستية والمستودعات']])],
+  ['فئات الروبوتات',B_match('صنّفي كل مثال حسب نوع الروبوت:',[['عربة تتبع الخط','جوّالة Mobile'],['ذراع لحام في خط إنتاج','صناعية Industrial'],['ذراع تعمل جنبًا إلى جنب مع العامل','تعاونية Cobot'],['روبوت ضيافة في فندق','خدمية Service'],['روبوت جراحة وإعادة تأهيل','طبية Medical'],['غواصة آلية أو مركبة فضائية','استكشافية Exploration'],['روبوت بسيط للتجارب في الصف','تعليمية Educational']],'ومن حيث البيئة: ثابتة، متنقلة (عجلات أو أرجل)، طائرة، مائية.')],LK('back','الروبوت <b>وكيل ذكي</b>: حساساته هي «المستشعرات» ومحركاته هي «المنفّذات»، تمامًا كالمكنسة الذكية ووصف PEAS.',CRS.ai)]},
+ {n:'الحواس والعقل',g:'تصنّفين أنواع الحساسات، وتفهمين الإدراك والتعلم الآلي والمعمارية البرمجية.',grid:1,b:[
+  ['ثلاث فئات للحساسات',B_sort('حسب الكتاب، تُقسم الحساسات إلى ثلاث فئات: ما يقيس المسافة للأجسام، وما يحدد الموقع، وما يقيس حالة الروبوت الداخلية. صنّفي:',[['السونار','Sonar','موجات صوتية تنعكس؛ المفضلة تحت الماء','r'],['الليدار','LIDAR','أشعة ليزر ومرايا دوارة لتحديد المدى','r'],['الرادار','Radar','يقيس مسافات لعدة كيلومترات؛ للطائرات بدون طيار','r'],['حساسات اللمس','الشعيرات والجلد الحساس','للأجسام القريبة جدًا','r'],['GPS','',' لا يعمل في الداخل ولا تحت الماء','p'],['منارات في مواقع معروفة','Beacons','للتحديد داخل المباني','p'],['مرمّز العمود','Shaft Encoder','يحسب دورات المحرك والعجلة','i'],['الجيروسكوب','Gyroscope','يقيس اتجاه الروبوت وحركته','i'],['حساس القوة وعزم الدوران','Force / Torque','عند الإمساك بأشياء مجهولة الشكل','i']],[['r','المدى والمسافة'],['p','الموقع'],['i','داخلية (تحسسية)']])],
+  ['الإدراك والتعلم',B_mcqs([['«التعلّم الآلي هو … الروبوت، والإدراك هو …»',['عقل — حواسه','عضلات — طاقته','حواس — عقله'],0,'الإدراك يجمع ويفسر البيانات، والتعلم الآلي يحولها إلى قرارات.'],['أي تطبيق يعتمد على الرؤية الحاسوبية؟',['التعرف على الأشخاص والأشياء بالكاميرات','قياس جهد البطارية','لحام الدوائر'],0],['الحساسات «النشطة» مثل السونار…',['ترسل طاقة إلى البيئة وتقيس ارتدادها، فتعطي معلومات أكثر مع استهلاك طاقة أكبر','لا تستهلك طاقة','لا تتداخل أبدًا مع غيرها'],0,'ومع عدة حساسات نشطة في الوقت نفسه قد يحدث تداخل.']])],
+  ['المعمارية ثلاثية الطبقات',B_match('طابقي كل سلوك مع الطبقة المسؤولة عنه:',[['تفادي اصطدام مفاجئ خلال مللي ثوانٍ','الطبقة التفاعلية Reactive'],['تحويل أمر «التفّ يمينًا» إلى سلسلة أوامر محركات','الطبقة التنفيذية Executive'],['تخطيط مسار عبر المبنى باستخدام نموذج للعالم','الطبقة التخطيطية Deliberative']],'معمارية القطع الفرعية (Subsumption) تناسب المهام البسيطة كتتبع جدار، ومعمارية خطوط الأنابيب تشغّل الطبقات بالتوازي كالدماغ.')],
+  ['التخطيط والتحكم',B_mcqs([['الحركات المترابطة تهتم بـ…',['إيجاد مسار مناسب بين نقطتين مع مراعاة القيود الفيزيائية','لون الروبوت','شحن البطارية'],0],['«التحكم القوي Robust Control» يعني…',['أداء مقبول ضمن حدود معينة رغم عدم اليقين','أقوى محرك ممكن','إيقاف الروبوت عند الخطأ'],0]])],LK('back','«الإدراك» عند الروبوت يشبه ما فعلتِه في الصورة الرقمية: قراءة الصور وتحليلها بـ OpenCV.',CRS.nlp)]},
+ {n:'التعلم المعزز',g:'تشاهدين وكيلًا يتعلم بالتجربة والخطأ: مكافأة، عقوبة، ثم سياسة.',b:[['مختبر التعلم المعزز',S_rl],LK('side','في <b>مختبر التعلم المعزز</b> (الربع نفسه) تقودين روبوتًا إلى الشاحن بنفسك، ثم تشاهدينه يتعلم وحده بـ Q-Learning، وتقارنين SARSA وQ-Learning.',CRS.rl)]},
+ {n:'صندوق العدة',g:'تتعرفين على أدوات بناء الروبوت: البرمجيات والتجهيزات الأساسية والخاصة والمواد.',grid:1,b:[
+  ['صنّفي الأدوات',B_sort('ثلاثة أنواع: برمجيات مشتركة في كل الروبوتيك، وأدوات أساسية في كل صندوق عدة، وأدوات خاصة للأعمال الكبيرة.',[['Python / Linux / OpenCV','','','s'],['Arduino IDE','','بيئة تطوير لأعمال Arduino','s'],['ROS','Robot Operating System','بيئة قياسية للأنظمة المعقدة','s'],['Gazebo / Webots','','محاكاة الروبوتات افتراضيًا','s'],['Fritzing / SketchUp','','تصميم الدوائر والتصميم ثلاثي الأبعاد','s'],['كماشات ومفكات وقطاعة أسلاك','','','b'],['مقياس كهربائي (ملتيميتر)','Multimeter','','b'],['محطة لحام قصدير','','','b'],['آلة قص بالليزر 120W','','','x'],['طابعة ثلاثية الأبعاد','','لأجزاء مخصصة','x'],['NVIDIA Jetson / Google Coral','','للرؤية والذكاء الاصطناعي','x'],['CNC ومنشار معدني ومثقب','','','x']],[['s','برمجيات'],['b','أدوات أساسية'],['x','أدوات خاصة']])],
+  ['المواد الهيكلية',B_mcqs([['الفولاذ والألمنيوم يُستخدمان في…',['هياكل قوية للروبوتات الصناعية','الروبوتات الورقية','الحساسات فقط'],0],['البولي كربونات (Lexan) …',['بلاستيك خفيف ومتين للروبوتات التعليمية','معدن ثقيل','غراء'],0],['العيون البلاستيكية المتحركة ومنظفات الأنابيب تُستخدم في…',['تزيين روبوتات مبسطة مثل Bristlebot','تبريد المعالج','تغذية المحركات'],0]])]]},
+ {n:'اختبار',g:'تختبرين فهمك لمفاهيم الفصلين الأول والثاني.',b:[['اختبار عالم الروبوت',B_quiz([
+  ['ما الذي يميّز الروبوت عن الآلة العادية؟',['قدرته على استقبال البيانات ومعالجتها واتخاذ القرار ثم التنفيذ','لونه المعدني','حجمه الكبير','عدم حاجته إلى طاقة'],0],
+  ['ما الذي يمثل «عقل» الروبوت؟',['نظام المعالجة والتحكم','نظام التنفيذ','مصدر الطاقة','العجلات'],0],
+  ['لماذا لا يُستخدم GPS داخل المباني؟',['لأنه لا يعمل في الداخل أو تحت الماء','لأنه بطيء','لأنه يحتاج ليزر','لأنه حساس لمس'],0],
+  ['ما «درجة الحرية DOF»؟',['كل اتجاه مستقل يمكن أن يتحرك فيه الروبوت أو أحد أجزائه','سرعة المحرك','عدد البطاريات','نوع المعالج'],0],
+  ['روبوت القيادة التفاضلية يدور في مكانه عندما…',['تتحرك عجلتاه في اتجاهين متعاكسين','تتحرك العجلتان بالسرعة نفسها للأمام','يتوقف المحرك الأيسر فقط','تُفصل البطارية'],0],
+  ['في التعلم المعزز، «السياسة» هي…',['أفضل تسلسل للإجراءات يتعلمه الوكيل','قائمة الحساسات','المكافأة النهائية فقط','نوع البطارية'],0],
+  ['أي بيئة قياسية لبناء أنظمة روبوتية معقدة؟',['ROS','Excel','Photoshop','PuTTY'],0],
+  ['التحدي الأخلاقي في الروبوتات يتعلق بـ…',['المسؤولية القانونية عند الأخطاء والتأثير على سوق العمل والخصوصية','لون الهيكل','عدد العجلات','سرعة الإنترنت'],0]])]]}]},
+
+{id:'pi',title:'إقلاع Raspberry Pi',sub:'الفصلان الثالث والرابع: عقل الروبوت ونظام Linux والوصول عن بُعد',color:'#c51a4a',soft:'light-dark(#fde4ec,#3a1523)',art:ART.pi,stages:[
+ {n:'الحكاية',g:'تتعرفين على مشروع الروبوت ودور Raspberry Pi وArduino فيه.',grid:1,b:[
+  ['مشروعنا',B_guess(`<p>سنبني <b>سيارة صغيرة ذاتية القيادة</b> بعجلتين أو أربع، تستشعر العوائق وحواف الأشياء وتتبع مسارًا محددًا. تجمع البيانات بحساس <b>HC-SR04</b> فوق الصوتي وحساسات <b>IR</b>، وتعالجها بلغة <b>Python</b> على نظام Linux، وتتحكم في سرعة المحركات واتجاهها.</p><p>ولا نشغّل المحركات مباشرة من المنافذ لأنها تسحب تيارًا أعلى بكثير مما تتحمله: نستخدم <b>متحكم محركات</b>.</p>`,['Raspberry Pi: المعالجة المتقدمة','Arduino: الحساسات والتحكم المباشر','Motor HAT / L298N: المحركات'],['خمّني: إذا كان الروبوت فريق عمل، فإن Raspberry Pi تشبه…',['المديرة التي تحلل وتخطط (حاسوب كامل بنظام Linux)','العاملة الميدانية السريعة مع الحساسات','البطارية'],0,'وArduino هي العاملة الميدانية: متحكم صغري بلا نظام تشغيل، يتعامل مع المنافذ مباشرة وبسرعة.'])],
+  ['Pi أم Arduino؟',B_match('اختاري المنصة الأنسب لكل مهمة:',[['تشغيل خوارزمية ذكاء اصطناعي أو تحليل فيديو كاميرا USB','Raspberry Pi'],['قراءة الحساسات والتحكم المباشر في المنافذ بسرعة','Arduino'],['يعمل بنسخة من Linux لمعالجات ARM','Raspberry Pi'],['لا يحتاج إلى نظام تشغيل كامل','Arduino'],['ترسل البيانات المجمعة إلى الأخرى عبر المنفذ التسلسلي','Arduino']],'في كثير من المشاريع نجمع المنصتين لنستفيد من مزايا كل منهما.')],
+  ['لماذا Linux؟',B_mcqs([['يُستخدم Linux في الروبوتيك لأنه…',['يتيح صلاحيات الجذر (root) لأوامر النظام الحساسة ويرتبط بـ Raspberry Pi','لا يحتاج أوامر','يعمل على Arduino فقط'],0,'كما أنه بيئة غنية بالتحدي والتعلم.']])]]},
+ {n:'قائمة المواد',g:'تجهّزين قائمة مواد الروبوت وتعرفين وظيفة كل قطعة.',b:[['صنّفي قطع الروبوت',B_sort('قبل البناء نجهّز المواد. صنّفي كل قطعة:',[['Raspberry Pi 3 Model B','ARMv8, 1GB RAM','','brain'],['Arduino Uno','','','brain'],['Adafruit DC & Stepper Motor HAT','PID 2348','','drive'],['L298N Dual Motor Controller','','بديل لـ Motor HAT','drive'],['محركا Hobby Gear Motor','200 RPM','وعجلات مطاطية 65mm','drive'],['حساس HC-SR04','Ultrasonic','','sense'],['حامل 4×AA بمفتاح','','لتغذية المحركات','power'],['بطارية USB 2200mAh','5V / 1A','لتغذية الـ Pi','power'],['T-Cobbler Plus وكابل شريطي','PID 2028','','conn'],['لوحة تجارب نصفية وأسلاك Jumper','','الأسود والأحمر للتغذية','conn'],['شريط فوم وVelcro وZip ties','','','conn']],[['brain','عقل وتحكم'],['sense','حساس'],['drive','حركة وقيادة'],['power','طاقة'],['conn','توصيل وتثبيت']])]]},
+ {n:'تجهيز البطاقة',g:'تكتبين نظام التشغيل على بطاقة microSD وتضبطينه بإعدادات آمنة.',grid:1,b:[['Raspberry Pi Imager',S_imager],['إعدادات التخصيص',S_settings],['التشغيل الأول',B_mcqs([['قبل توصيل الفأرة ولوحة المفاتيح والشاشة…',['افصلي مصدر الطاقة عن الـ Pi','شغّلي الجهاز أولًا','أخرجي البطاقة'],0,'ثم صلي الطرفيات، وأخيرًا الطاقة؛ فيضيء LED الحالة.'],['ما الفرق بين NOOBS والكتابة المباشرة للصورة؟',['NOOBS يبقى على البطاقة ويتيح إعادة التثبيت بسهولة، والصورة لا تستهلك مساحة إضافية','لا فرق','الصورة تحتاج إنترنت دائمًا'],0]])]]},
+ {n:'الطرفية',g:'تتحكمين في الـ Pi بالأوامر وتصلين إليه عن بُعد «بلا رأس».',b:[['محاكي الطرفية',S_term],['العمل عن بُعد',B_remote],['خطوات PuTTY',B_putty],['الوصول عن بُعد',B_mcqs([['العمل «بلا رأس Headless» يعني…',['تشغيل الـ Pi دون شاشة أو لوحة مفاتيح والتحكم به عبر الشبكة','تشغيله دون بطاقة SD','تشغيله دون نظام'],0],['لسطح مكتب بعيد كامل من Windows نستخدم…',['xrdp مع Remote Desktop Connection','touch','chmod'],0,'أما SSH مع PuTTY فيعطي طرفية نصية آمنة.'],['المستخدم root…',['مستخدم إداري يصل إلى كل شيء؛ نعطيه كلمة مرور عند تأمين الجهاز','مستخدم ضيف بلا صلاحيات','اسم الشبكة'],0]])],LK('back','الشبكة وعنوان IP تعرفتِ عليهما في مقرر مقدمة في تطبيقات الحاسب؛ نحتاجهما هنا للوصول إلى الـ Pi.',CRS.app)]},
+ {n:'اختبار',g:'تختبرين فهمك لتجهيز الـ Pi.',b:[['اختبار',B_quiz([
+  ['ما اسم نظام التشغيل الشائع للـ Pi حاليًا؟',['Raspberry Pi OS (سابقًا Raspbian)','Windows XP','Android Auto','Arduino OS'],0],
+  ['ما البيانات الافتراضية القديمة التي يجب تغييرها؟',['المستخدم pi وكلمة المرور raspberry','اسم الشبكة','المنطقة الزمنية','حجم الخط'],0],
+  ['كيف نصل للجهاز على الشبكة باسمه؟',['hostname.local','hostname.exe','www.hostname','pi.raspberry'],0],
+  ['ما وظيفة raspi-config؟',['الإعدادات الأولية: كلمة المرور، اللغة، تفعيل SSH وVNC، توسيع البطاقة','كتابة كود Arduino','قياس المسافة','تشغيل المحركات'],0],
+  ['لماذا نشغّل برامج GPIO بـ sudo؟',['لأن أوامر GPIO تتعامل مع الذاكرة على مستوى النظام وتحتاج صلاحيات الجذر','لتسريع الإنترنت','لحذف الملفات','لا داعي لها'],0],
+  ['ما فائدة chmod +x؟',['جعل الملف قابلًا للتنفيذ','حذف الملف','نسخ الملف','تغيير اسمه'],0],
+  ['PuTTY هو…',['عميل SSH مجاني لـ Windows لا يحتاج تثبيتًا','برنامج رسم','مكتبة Python','محرك'],0]])]]}]},
+
+{id:'gpio',title:'GPIO مع Python',sub:'الفصل الخامس: المصباح، النبضة، الزر، وحساس المسافة',color:'#1f8a4c',soft:'light-dark(#e3f4ea,#13301f)',art:ART.gpio,stages:[
+ {n:'الحكاية',g:'تفهمين واجهة GPIO وطريقتي الترقيم وقيود الـ Pi.',grid:1,b:[
+  ['أبواب الـ Pi',B_guess('<p>واجهة <b>GPIO</b> (الإدخال/الإخراج لأغراض عامة) هي دبابيس على حافة البطاقة تصل المعالج بالعالم الخارجي مباشرة: تتحكم في المصابيح والمحركات وتقرأ المفاتيح والحساسات — وهذا ما يسمى <b>الحوسبة الفيزيائية</b>. وتدعم واجهات I2C وSPI وUART وPWM.</p><p>البطاقة تتغذى بـ 5V، لكن دوائرها الداخلية تعمل بـ <b>3.3V</b>، ولا توجد طبقة أمان مدمجة: الحذر واجب.</p>',['import RPi.GPIO as GPIO','GPIO.setmode(GPIO.BCM)','setup ← output / input'],['خمّني: دبابيس GPIO تشبه…',['أبوابًا يدخل منها ويخرج الحديث بين المعالج والعالم','بطارية احتياطية','شاشة عرض'],0,'وكل باب له رقمان: موقعه على اللوحة (BOARD) ورقمه في معالج Broadcom (BCM).'])],
+  ['قيود GPIO',B_mcqs([['لماذا ليست الـ Pi مثالية للاستجابة الفورية؟',['نظام Linux يمرر الأوامر عبر طبقات فيضيف تأخيرًا (ليست بزمن حقيقي)','لأنها صغيرة','لأنها بلا Wi-Fi'],0],['كم مدخلًا تشابهيًا مفيدًا في الـ Pi؟',['لا يوجد عمليًا؛ نحتاج محوّل ADC خارجيًا','6 مداخل','12 مدخلًا'],0],['كم قناة PWM فعالة؟',['قناتان فقط، ومشتركتان مع خرج الصوت','عشر قنوات','لا يوجد'],0,'الحل: متحكم خارجي مثل Arduino بمداخل تشابهية وPWM أكثر وزمن حقيقي.']])],LK('back','كل برامج الـ Pi هنا بلغة بايثون التي تعلمتِها: المتغيرات، وwhile، وif، وtry/except.',CRS.py)]},
+ {n:'خريطة الدبابيس',g:'تميّزين بين ترقيم BOARD وBCM وتجدين الدبابيس التي ستستخدمينها.',b:[['ترويسة الـ 40 دبوسًا',S_pinmap]]},
+ {n:'مرحبًا LED',g:'توصلين مصباحًا بـ GPIO16 وتكتبين برنامج Python يجعله يومض.',grid:1,b:[['التوصيل عبر T-Cobbler',WIRE_LED],['gpio_led.py',B_code([
+  ['#!/usr/bin/env python3','يحدد مفسّر Python 3 عند تشغيل الملف تنفيذيًا.'],
+  ['import RPi.GPIO as {{GPIO¦gpio¦pi}}','نستورد مكتبة RPi.GPIO المثبتة افتراضيًا ونسميها GPIO.'],
+  ['import {{time¦os¦math}}','للانتظار بين التشغيل والإطفاء.'],
+  ['GPIO.setmode(GPIO.{{BCM¦BOARD}})','نمط ترقيم BCM، وهو المطبوع على T-Cobbler.'],
+  ['GPIO.setup(16, GPIO.{{OUT¦IN}})','الدبوس 16 مخرج.'],
+  ['try:','نحمي البرنامج لنظّف المنافذ عند الإيقاف.'],
+  ['    while True:','حلقة لا نهائية.'],
+  ['        GPIO.output(16, GPIO.{{HIGH¦LOW}})','تشغيل: 3.3V على الدبوس.'],
+  ['        time.sleep({{1¦0}})','انتظار ثانية.'],
+  ['        GPIO.output(16, GPIO.{{LOW¦HIGH}})','إطفاء.'],
+  ['        time.sleep(1)',''],
+  ['except KeyboardInterrupt:','عند الضغط على Ctrl+C.'],
+  ['    GPIO.{{cleanup¦setup¦output}}()','يعيد المنافذ إلى حالتها الآمنة.']],'py','ممتاز! احفظيه في ~/TRG-RasPi-Robot/code ثم: chmod +x gpio_led.py و sudo python3 gpio_led.py')],['شغّلي البرنامج',S_blink]]},
+ {n:'تعديل عرض النبضة',g:'تتحكمين في سطوع LED بإشارة PWM على GPIO18.',grid:1,b:[['محاكي PWM',S_pwm],['gpio_pwm_led.py',B_code([
+  ['import RPi.GPIO as GPIO',''],['import time',''],['GPIO.setmode(GPIO.BCM)',''],
+  ['GPIO.setup({{18¦16¦17}}, GPIO.OUT)','GPIO18 يدعم PWM (وكذلك 19).'],
+  ['pwm = GPIO.{{PWM¦output¦input}}(18, 100)','كائن PWM على الدبوس 18 بتردد 100Hz.'],
+  ['pwm.start({{0¦255}})','نبدأ بنسبة تشغيل 0%.'],
+  ['try:',''],['    while True:',''],
+  ['        for dc in range(0, 101, 5):','نزيد النسبة من 0 إلى 100 بخطوة 5.'],
+  ['            pwm.{{ChangeDutyCycle¦start¦stop}}(dc)','تغيير نسبة التشغيل = تغيير السطوع.'],
+  ['            time.sleep(0.05)',''],
+  ['except KeyboardInterrupt:',''],['    pwm.stop()',''],['    GPIO.cleanup()','']],'py')]]},
+ {n:'زر الضغط',g:'تقرئين دخلًا رقميًا بمقاومة سحب داخلية Pull-up.',grid:1,b:[['محاكي الزر',S_button],['gpio_button.py',B_code([
+  ['import RPi.GPIO as GPIO',''],['import time',''],['GPIO.setmode(GPIO.BCM)',''],
+  ['GPIO.setup(17, GPIO.{{IN¦OUT}}, pull_up_down=GPIO.{{PUD_UP¦PUD_DOWN}})','دخل مع سحب داخلي للأعلى: دون ضغط تكون القراءة 1، فلا نحتاج مقاومة خارجية.'],
+  ['while True:',''],
+  ['    if GPIO.input(17) == {{False¦True}}:','عند الضغط يتصل الدبوس بالأرضي فتصبح القراءة منخفضة (False).'],
+  ["        print('Button pressed')",'نطبع رسالة.'],
+  ['        time.sleep(0.2)','انتظار قصير لتجنب تكرار القراءة.']],'py')],['تذكري',B_text('<p>الزر التكتيكي <b>DPST</b>: كل جهتين تعملان كدارتين مستقلتين؛ ضعي الزر بحيث يجسر الفجوة في منتصف لوحة التجارب، وتأكدي أن الوصلات على الجهة نفسها.</p><p>التوصيل: 3.3V إلى سكة الجهد، GND إلى سكة الأرضي، أحد طرفي الزر إلى سكة الأرضي، والآخر إلى <b>GPIO17</b>.</p>')]]},
+ {n:'حساس المسافة',g:'توصلين HC-SR04 بأمان عبر مقسم جهد وتحسبين المسافة من زمن الصدى.',grid:1,b:[['التوصيل الآمن',WIRE_SR],['محاكي الصدى',S_sonar],['احسبي',B_mcqs([['زمن الذهاب والإياب 0.0058 ثانية. المسافة؟',['≈ 99.5 سم','≈ 199 سم','≈ 58 سم'],0,'0.0058 × 17150 ≈ 99.5 سم.'],['لماذا نضرب في 17150 لا في 34300؟',['لأن الزمن المقاس للذهاب والإياب معًا، فنأخذ النصف','لأن الصوت أبطأ في الحساس','خطأ في الكتاب'],0]])]]},
+ {n:'اختبار',g:'تختبرين فهمك لـ GPIO.',b:[['اختبار',B_quiz([
+  ['كم دبوسًا في ترويسة GPIO؟',['40 في صفين','20','26','12'],0],
+  ['أين يقع الدبوس رقم 1؟',['الأقرب إلى بطاقة microSD','قرب منافذ USB','في المنتصف','لا يوجد'],0],
+  ['ما ترقيم BCM؟',['أرقام قنوات معالج Broadcom الداخلية','الترتيب الفعلي على اللوحة','ترقيم Arduino','أرقام عشوائية'],0],
+  ['ما مكتبة Python للتحكم في GPIO؟',['RPi.GPIO','numpy','serial','tkinter'],0],
+  ['أي دبوس استخدمناه لـ PWM؟',['GPIO18','GPIO16','GPIO17','GPIO21'],0],
+  ['مع Pull-up، ماذا يقرأ الدبوس عند الضغط؟',['0 (منخفض)','1 (مرتفع)','قيمة بين 0 و1023','لا شيء'],0],
+  ['لماذا نحتاج مقسم جهد لطرف ECHO؟',['لأنه يخرج 5V والـ Pi تتحمل 3.3V','لزيادة المسافة','لتشغيل الصوت','لتسريع القراءة'],0],
+  ['ماذا يفعل GPIO.cleanup()؟',['يعيد المنافذ لحالتها الآمنة عند الإنهاء','يحذف البرنامج','يشغّل LED','يغيّر الترقيم'],0]])]]}]},
+
+{id:'ard',title:'Arduino صديقة الـ Pi',sub:'الفصل السادس: الزمن الحقيقي، التشابهي، لغة Arduino، والقنوات التسلسلية',color:'#00878f',soft:'light-dark(#dcf3f3,#0f2f31)',art:ART.ard,stages:[
+ {n:'الحكاية',g:'تفهمين لماذا نضيف Arduino إلى الروبوت.',grid:1,b:[
+  ['ردّ الفعل السريع',B_guess('<p><b>المعالجة بزمن حقيقي</b>: قدرة النظام على التفاعل الفوري مع الإشارات. Arduino بلا نظام تشغيل، فتصل أوامره إلى المنافذ مباشرة. وفي Arduino Uno: <b>6 مداخل تشابهية</b> (A0–A5) و<b>6 مخارج PWM</b> مولدة بالعتاد.</p>',['Arduino يقرأ الحساسات','يرسل القيم عبر Serial','الـ Pi يقرر ويقود المحركات'],['خمّني: Arduino في روبوتنا تشبه…',['ردّ الفعل اللاإرادي السريع في الجسم','الذاكرة طويلة الأمد','البطارية'],0,'تستجيب فورًا دون انتظار «التفكير» الطويل الذي يقوم به الـ Pi.'])],
+  ['تثبيت ووصل',B_order('رتّبي خطوات تشغيل أول مخطط (Hello Arduino / Blink):',['تثبيت بيئة Arduino IDE','وصل البطاقة بكابل USB','اختيار نوع اللوحة Arduino Uno','اختيار المنفذ التسلسلي مثل /dev/ttyUSB0','كتابة المخطط وحفظه باسم blink_test','الرفع إلى البطاقة ومشاهدة LED الطرف 13 يومض'],'الطرف 13 مرتبط بـ LED مدمج على معظم لوحات Uno، فترين الوميض دون توصيل خارجي.')]]},
+ {n:'تشريح Blink',g:'تفهمين بنية المخطط: setup وloop وdigitalWrite.',b:[['blink_test',B_code([
+  ['int ledPin = {{13¦9¦A0}};','متغير يحمل رقم الطرف المتصل بالـ LED.'],
+  ['void {{setup¦loop}}() {','الإعداد: تُنفَّذ مرة واحدة.'],
+  ['  pinMode(ledPin, {{OUTPUT¦INPUT}});','الطرف مخرج.'],
+  ['}',''],
+  ['void {{loop¦setup}}() {','التكرار المستمر للأوامر.'],
+  ['  digitalWrite(ledPin, {{HIGH¦LOW}});','يرسل 5V فيضيء.'],
+  ['  delay({{1000¦1}});','ثانية واحدة (بالمللي ثانية).'],
+  ['  digitalWrite(ledPin, LOW);','يُغلق الجهد فينطفئ.'],
+  ['  delay(1000);','النتيجة: وميض كل ثانيتين.'],
+  ['}','']],'c','ممتاز! في Python كنا نحتاج while True، أما في Arduino فالتكرار يوفره loop() افتراضيًا.')]]},
+ {n:'التشابهي',g:'تقرئين بـ analogRead (0–1023) وتكتبين بـ analogWrite (0–255).',grid:1,b:[['المختبر التشابهي',S_analog],['نبض LED',B_code([
+  ['int ledPin = {{9¦8¦13}};','طرف يدعم PWM (علامة ~).'],
+  ['void setup() { pinMode(ledPin, OUTPUT); }',''],
+  ['void loop() {',''],
+  ['  for (int b = 0; b <= {{255¦1023}}; b++) {','نرفع السطوع حتى 255.'],
+  ['    {{analogWrite¦digitalWrite¦analogRead}}(ledPin, b);','خرج PWM.'],
+  ['    delay(5);',''],
+  ['  }',''],
+  ['  for (int b = 255; b >= 0; b{{--¦++}}) {','ثم نخفضه.'],
+  ['    analogWrite(ledPin, b);',''],['    delay(5);',''],['  }',''],['}','']],'c')]]},
+ {n:'لغة Arduino',g:'تراجعين أساسيات اللغة: الأنواع والمصفوفات وبنى التحكم والتوابع.',b:[['طابقي',B_match('طابقي كل مقطع مع مفهومه:',[['<code>#include &lt;Servo.h&gt;</code>','تضمين ملفات أخرى (مكتبة)'],["<code>char c = 'A'; String s = \"hi\";</code>",'المحارف والسلاسل'],['<code>int n = 5; float t = 23.5;</code>','الأعداد'],['<code>int pins[3] = {2, 4, 6};</code>','المصفوفات'],['<code>if (d &lt; 20) { … } else { … }</code>','بنية if وelse'],['<code>while (digitalRead(2) == HIGH) { … }</code>','حلقة while'],['<code>for (int i = 0; i &lt; 3; i++) { … }</code>','حلقة for'],['<code>int readDistance(int trig, int echo) { … }</code>','التوابع']],'المصفوفات مثالية عند التعامل مع عدة حساسات أو مصابيح.')],['الكائنات والأصناف',B_classes],['طابقي الأصناف',B_classMatch],LK('back','تذكّري «قالب الكيك» في البايثون: الصنف class قالب، والكائنات كيكات تُصنع منه. الفكرة نفسها في Arduino.',CRS.py)]},
+ {n:'القناة التسلسلية',g:'ترسلين البيانات من Arduino إلى الـ Pi وبالعكس (تمرين Pinguino).',grid:1,b:[['تمرين Pinguino',B_pinguino],['محاكي الاتصال',S_serial],['جهة Arduino',B_code([
+  ['void setup() {',''],['  Serial.{{begin¦print¦read}}(9600);','نفتح القناة بسرعة 9600 baud.'],['}',''],['void loop() {',''],
+  ['  float distance = readDistance();','قراءة HC-SR04.'],
+  ['  Serial.{{println¦begin}}(distance);','نرسل القيمة كسطر نصي.'],
+  ['  if (Serial.{{available¦write}}() > 0) {','هل وصل شيء من الـ Pi؟'],
+  ["    if (Serial.read() == '1') digitalWrite(13, HIGH);",'الأمر 1 يضيء LED.'],
+  ['  }',''],['  delay(500);','كل نصف ثانية.'],['}','']],'c')],['جهة Raspberry Pi',B_code([
+  ['import {{serial¦RPi.GPIO¦time}}','مكتبة pyserial.'],
+  ["ser = serial.Serial('/dev/{{ttyACM0¦sda1}}', {{9600¦115200}})",'المنفذ والسرعة يجب أن يطابقا Arduino.'],
+  ['while True:',''],
+  ['    line = ser.{{readline¦write}}().decode().strip()','نقرأ سطرًا ونحوّله إلى نص.'],
+  ['    print(line)',''],
+  ["    ser.{{write¦readline}}(b'1')",'نرسل أمرًا إلى Arduino.']],'py')]]},
+ {n:'اختبار',g:'تختبرين فهمك.',b:[['اختبار',B_quiz([
+  ['ما مدى قيم analogRead في Uno؟',['0 إلى 1023','0 إلى 255','0 إلى 100','−1 إلى 1'],0],
+  ['ما مدى analogWrite؟',['0 إلى 255','0 إلى 1023','0 إلى 5','0 إلى 9600'],0],
+  ['كم منفذ PWM في Uno؟',['6','2','14','0'],0],
+  ['أي دالة تُنفَّذ مرة واحدة؟',['setup()','loop()','delay()','Serial.read()'],0],
+  ['لماذا ظهرت رموز غريبة في طرفية الـ Pi؟',['اختلاف سرعة الاتصال baud بين الطرفين','الحساس معطل','كابل الطاقة','اسم الملف'],0],
+  ['لماذا لا نوصل حساسات على المنفذين 0 و1؟',['لأنهما مخصصان للاتصال التسلسلي','لأنهما تشابهيان','لأنهما للطاقة','لا سبب'],0],
+  ['ما ميزة PWM في Arduino مقارنة بالـ Pi؟',['تولَّد بالعتاد لا بالبرمجيات','أبطأ','غير موجودة','تحتاج إنترنت'],0]])]]}]},
+
+{id:'motor',title:'قيادة المحركات',sub:'الفصل السابع: أنواع المحركات، الجهد والتيار، H-Bridge، L298N وMotor HAT',color:'#e0620e',soft:'light-dark(#fff0e2,#3a230f)',art:ART.motor,stages:[
+ {n:'أنواع المحركات',g:'تميّزين بين محركات DC وعديمة الفحمات والخطوية والسيرفو.',grid:1,b:[
+  ['الحكاية',B_guess('<p>المحركات تحوّل الطاقة الكهربائية إلى طاقة ميكانيكية دورانية. ومحرك <b>DC</b> أبسطها وأساس كثير من غيرها، وغالبًا يُقرن بعلبة تروس لزيادة العزم على حساب السرعة.</p>',null,['خمّني: مشغّل المحرك (Motor Driver) يشبه…',['صنبورًا يفتحه إصبع صغير فيتدفق ماء كثير','بطارية','حساسًا'],0,'إشارة صغيرة من المتحكم تتحكم في تيار أو جهد أكبر بكثير.'])],
+  ['أي محرك؟',B_sort('صنّفي كل وصف:',[['ملفات داخل مجال مغناطيسي وفحمات Brushes','','','dc'],['مع علبة تروس لعجلات الروبوت','Gear Motor','','dc'],['الملفات ثابتة والمغناطيسات تدور','','الطائرات متعددة المراوح وأدوات Dremel','bl'],['يقسم الدورة إلى خطوات دقيقة ويحتفظ بموقعه','','CNC والطابعات ثلاثية الأبعاد','st'],['يدور بزاوية محددة ثم يثبت؛ فيه مقياس جهد للتغذية الراجعة','','','sv'],['يستقبل نبضات PWM ويتحرك حتى التوازن','','بدأ في طائرات RC','sv']],[['dc','DC'],['bl','عديم الفحمات'],['st','خطوي'],['sv','سيرفو']])]]},
+ {n:'قارني المحركات',g:'تشغّلين محرك DC والخطوي والسيرفو بنفسك وترين الفرق.',b:[['ثلاثة محركات',S_motors]]},
+ {n:'الجهد والتيار',g:'تفهمين لماذا لا نوصل المحرك مباشرة بالمتحكم.',grid:1,b:[['أنبوب الماء',S_current],['أدوات إدارة الجهد',B_mcqs([['المنظم 7805…',['يأخذ 6–12V ويخرج 5V ثابتًا ويبدد الفائض حرارة','يرفع الجهد إلى 12V','يقيس التيار'],0],['محوّل المستوى المنطقي…',['يمرر الإشارات بأمان بين أجهزة 3.3V و5V','يشحن البطارية','يدير المحرك'],0],['ماذا يحدث لجهاز 3.3V إذا غُذّي بـ 5V؟',['يتلف مباشرة','يعمل أسرع','لا شيء'],0]])]]},
+ {n:'مختبر H-Bridge',g:'تتحكمين في اتجاه المحرك بأربعة مفاتيح وتتجنبين القصر.',b:[['أربعة مفاتيح وحرف H',S_hbridge]]},
+ {n:'توصيل L298N',g:'توصلين مشغّل L298N بالبطارية والمحركين وArduino.',grid:1,b:[['مخطط التوصيل',WIRE_L298],['مميزات L298N',B_text('<ul><li>يشغّل محركي DC بتحكم ثنائي الاتجاه، أو محركًا خطويًا.</li><li>يتحمل حتى 2A لكل قناة وجهدًا حتى 40V، مع مشتت حراري وحماية من الحرارة.</li><li>IN1–IN4 للاتجاه، ENA وENB للسرعة بـ PWM، OUT1–OUT4 للمحركات.</li><li>منفذ 5V يمكنه تغذية اللوحة إذا كانت الوصلة مفعلة.</li></ul>')]]},
+ {n:'جدول الحقيقة',g:'تقودين روبوتًا بمحركين: أمام، خلف، يمين، يسار، توقف.',b:[['قيادة الروبوت بـ L298N',S_l298]]},
+ {n:'Motor HAT',g:'تتعرفين على متحكم Adafruit المثبّت فوق الـ Pi.',grid:1,b:[['ما Motor HAT؟',B_hatEx],['حقائق Motor HAT',B_mcqs([['كم محركًا يقود Motor HAT؟',['4 محركات DC أو محركين خطويين','محركًا واحدًا','8 محركات سيرفو'],0],['بأي واجهة يتصل بالـ Pi؟',['I2C التسلسلية','USB','Wi-Fi'],0,'ولديه وحدة PWM خاصة به، فلا يحتاج قنوات PWM من الـ Pi.'],['ما دقة ضبط السرعة؟',['8-بت: من 0 إلى 255','0 إلى 1023','0 إلى 100'],0],['تيار كل دائرة H-Bridge فيه…',['1.2A مستمر و3A نبضي مع حماية حرارية','10A','20mA'],0],['لماذا نعكس توصيل أسلاك المحرك الثاني غالبًا؟',['ليدور المحركان المتقابلان باتجاهين يولدان حركة أمامية مستقيمة','لتوفير الطاقة','بلا سبب'],0]])],['لحام البطاقة',B_order('رتّبي خطوات تجميع Motor HAT:',['تركيب الترويسة الإضافية على ترويسة الـ Pi لتثبيت البطاقة أثناء اللحام','لحام أول نقطة، ثم إعادة تسخينها لضبط الزاوية','إكمال الصف الأول بوصلات نظيفة وبراقة','تدوير البطاقة 180° ولحام الصف الثاني','تثبيت الطرفيات ذات البراغي بشريط لاصق ولحامها','تركيب البطاقة مع مباعدات لتجنب القصر مع غطاء HDMI'],'وصّلي حزمة 4×AA: الأحمر للموجب والأسود للسالب، ثم ثبّتي مكتبات Python من Adafruit GitHub.')]]},
+ {n:'اختبار',g:'تختبرين فهمك لقيادة المحركات.',b:[['اختبار',B_quiz([
+  ['ما تيار التوقف Stall Current؟',['أعلى تيار يسحبه المحرك قبل أن يتوقف محوره','تيار البطارية الفارغة','تيار LED','صفر'],0],
+  ['IN1=HIGH وIN2=LOW يعني…',['المحرك الأول للأمام','للخلف','متوقف','قصر'],0],
+  ['IN1 = IN2 (كلاهما HIGH أو LOW) يعني…',['المحرك يتوقف','للأمام','للخلف','أقصى سرعة'],0],
+  ['ما وظيفة ENA؟',['التحكم بسرعة المحرك A بـ PWM','اتجاه المحرك B','التغذية','الأرضي'],0],
+  ['إغلاق مفتاحين في الجهة نفسها من H-Bridge يسبب…',['قصرًا كهربائيًا','دورانًا للأمام','توقفًا آمنًا','زيادة سرعة'],0],
+  ['أي محرك يناسب الطابعة ثلاثية الأبعاد؟',['الخطوي','عديم الفحمات','سيرفو مستمر الدوران','لا شيء'],0],
+  ['لماذا يجب الأرضي المشترك؟',['لتفهم الشريحة إشارات التحكم القادمة من المتحكم','لتوفير الطاقة','لتسريع المحرك','لا يجب'],0]])]]}]},
+
+{id:'rover',title:'الروبوت الجوّال',sub:'الفصل الثامن: الهيكل، التجميع، التوصيل، والتجوال الذاتي',color:'#2563eb',soft:'light-dark(#e3ecff,#14254a)',art:ART.rover,stages:[
+ {n:'الهيكل',g:'تختارين مادة الهيكل وتعرفين مجموعة Whippersnapper.',grid:1,b:[
+  ['اختيار المادة',B_match('طابقي كل مادة بوصفها:',[['الأكريليك Acrylic','اقتصادي لكنه هش وسريع الخدش ويتفتت لقطع حادة'],['البلاستيك ABS','أصلب ومقاوم للخدش وأسهل في التشكيل، بسعر مناسب'],['البوليسترين Polystyrene','أكثر مرونة وسهل التشكيل لكنه أغلى'],['الهيكل المعدني','متين وصلب لكنه أعلى تكلفة']],'مجموعة Whippersnapper (خط Runt Rover من ServoCity) مصنوعة من صفائح ABS مقصوصة بالليزر.')],
+  ['خمّني',B_guess('<p>في الهيكل نثبّت <b>Raspberry Pi في الخلف</b> و<b>Arduino في المقدمة</b> لتسهيل التوصيل. قبل التركيب ضعي كل الأجزاء على الطاولة لتتأكدي من توفرها.</p>',null,['لماذا نستخدم مادة مثل Loctite على براغي المحركات؟',['لمنع ارتخاء البراغي بسبب الاهتزاز','لتلوينها','لتبريد المحرك'],0])]]},
+ {n:'التجميع',g:'ترتبين خطوات تركيب الهيكل ثم البطاقات الإلكترونية.',grid:1,b:[
+  ['الهيكل',B_order('رتّبي خطوات تركيب الهيكل:',['تثبيت الدعامة المركزية بالجانب الأول (المجرى للخارج)','إضافة الصفيحة الجانبية الثانية','تثبيت الصفيحة العلوية','تركيب المحركات الأربعة بالبراغي والصواميل','تقليب الهيكل وتثبيت الصفيحة السفلية','تمرير أسلاك المحركات عبر الفتحات الخلفية','تثبيت ملاقط الدوائر على الصفيحة العلوية'])],
+  ['البطاقات',B_order('رتّبي تركيب الإلكترونيات:',['تثبيت Raspberry Pi بالملاقط على الصفيحة العلوية','تجهيز شريط الفوم على شكل T','لصق لوحة التجارب في المقدمة','تثبيت Arduino مع ترك فراغ لمقبس USB','تثبيت حزمة 4×AA في الخلف مع الوصول للمفتاح','تثبيت وحدة التغذية 5V بين لوحة التجارب والـ Pi'])]]},
+ {n:'خطة التوصيل',g:'توزعين الحساسات والمحركات على المنافذ وتراعين القطبية.',grid:1,b:[
+  ['الحساسات الثلاثة',B_match('ثلاثة حساسات HC-SR04 على Arduino عبر درع الحساسات (Sensor Shield):',[['الحساس الأوسط','المنفذان 2 و3'],['الحساس الأيسر','المنفذان 4 و5'],['الحساس الأيمن','المنفذان 6 و7'],['المنفذان 0 و1','محجوزان للاتصال التسلسلي مع الـ Pi']],'تعمل الحساسات بالتتابع، وتُرسل القراءات كل نصف ثانية تقريبًا بالسنتيمتر.')],
+  ['المحركات الأربعة',B_match('على Motor HAT بنظام القيادة التفاضلية (Tank Drive):',[['M1','الأمامي الأيسر'],['M2','الخلفي الأيسر'],['M3','الأمامي الأيمن'],['M4','الخلفي الأيمن']],'المحركان الأيسران يعملان معًا، وكذلك الأيمنان.')],
+  ['قواعد التوصيل',B_mcqs([['الكابل الشريطي مع T-Cobbler: السلك ذو الخط الأبيض يتصل بـ…',['الدبوس رقم 1','الدبوس 40','GND'],0],['إذا كانت ألوان أسلاك البطارية غير قياسية…',['نستخدم مقياس الجهد لتحديد الأقطاب قبل التوصيل','نجرّب عشوائيًا','نقطعها'],0],['تثبيت الحساسات الأمثل:',['شريط لاصق للعزل + أربطة Zip Ties للمتانة','شريط لاصق فقط','غراء ساخن على الإلكترونيات المكشوفة'],0]])]]},
+ {n:'التجوال الذاتي',g:'تضبطين استقامة الحركة وتبرمجين سلوك تفادي العوائق.',b:[['ساحة الاختبار',S_arena],['من يفعل ماذا؟',B_text('<p><b>شيفرة Arduino</b> (robot_sensors): تشغّل الحساسات الثلاثة وترسل القراءات إلى الـ Pi كل 500 مللي ثانية. <b>شيفرة الـ Pi</b>: تستقبل البيانات عبر المنفذ التسلسلي، تقرر (أمام، يسار، يمين، توقف)، وترسل الأوامر إلى Motor HAT.</p><p>التثبيت النهائي: ثبّتي القطع بـ Velcro أو foam tape، ورتبي الكابلات بـ zip ties، وحافظي على تهوية الـ Pi.</p>')],LK('back','تفادي العوائق واختيار الطريق يعتمدان على أفكار البحث التي درستِها: الحالات، والأفعال، وأقصر طريق.',CRS.srch),LK('side','في مختبر التعلم المعزز تشاهدين سيارة <b>تتعلم</b> تجنب الطريق المزدحم بـ Q-Learning، وتنفذين خوارزمية Dijkstra لأقصر طريق.',CRS.rl)]},
+ {n:'اختبار',g:'تختبرين فهمك للتجميع والتجوال.',b:[['اختبار',B_quiz([
+  ['لماذا ضبطنا السرعة القصوى 200 بدل 255؟',['لترك هامش لمضاعفات التصحيح بين المحركات','لتوفير الشحن فقط','لأن 255 خطأ','لا سبب'],0],
+  ['الحساس الأيسر يرصد عائقًا؛ ماذا يفعل الروبوت؟',['ينعطف يمينًا','ينعطف يسارًا','يتقدم','يتوقف للأبد'],0],
+  ['الحساس الأوسط يرصد عائقًا مباشرة؛ ماذا يفعل؟',['يتوقف ثم يدور نحو الجهة ذات المسافة الأكبر','يتقدم بسرعة','يرجع للبطارية','يطفئ الحساسات'],0],
+  ['ما نظام القيادة المستخدم؟',['القيادة التفاضلية Tank Drive','عجلة توجيه أمامية','أرجل','مراوح'],0],
+  ['لماذا نضيف مضاعفًا multiplier لكل محرك؟',['لأن المحركات الرخيصة تختلف سرعتها مع الإشارة نفسها','لزيادة عدد المحركات','للحساسات','للشبكة'],0],
+  ['أين يُثبت Raspberry Pi في هيكل Whippersnapper؟',['في الجزء الخلفي','في المقدمة','تحت العجلات','خارج الروبوت'],0]])]]}]},
+
+{id:'pid',title:'تتبّع الخط وPID',sub:'الفصل التاسع: حساسات الأشعة تحت الحمراء، المعايرة، ومتحكم PID',color:'#8e44ad',soft:'light-dark(#f1e8fb,#2b1838)',art:ART.pid,stages:[
+ {n:'أنواع IR',g:'تميّزين بين الحساسات العاكسة وحساسات المقاطعة وكواشف PIR.',grid:1,b:[
+  ['الحكاية',B_guess('<p>حساس الأشعة تحت الحمراء جهاز ضوئي يعمل في نطاق الطيف تحت الأحمر. غالبًا يقترن بـ <b>IR LED</b> يطلق الأشعة، ثم يقيس الحساس الإشعاع المنعكس أو المستقبَل.</p>',null,['خمّني: فوق الخط الأسود ينعكس من الأشعة…',['أقل بكثير من السطح الأبيض','أكثر من الأبيض','الكمية نفسها'],0,'الأسود يمتص الأشعة، والأبيض يعكس معظمها. وعلى هذا التباين يقوم تتبع الخط.'])],
+  ['صنّفي',B_sort('ثلاثة أنواع:',[['قراءة شدة الأشعة المنعكسة من السطح','IR Reflectance','تتبع الخطوط والحواف','re'],['محددات المدى IR','IR Rangefinders','LED قوي وشعاع ضيق لمجال محدد','re'],['باعث ومستقبل متقابلان يقطع الجسم شعاعهما','Interrupt','','in'],['المرمّزات بقرص شفاف ومعتم تُعدّ نبضاته','Encoders','لحساب الحركة','in'],['يلتقط الأشعة من الأجسام الدافئة عبر عدسات','PIR','الأبواب الأوتوماتيكية والإضاءة','pir']],[['re','عاكس'],['in','مقاطعة'],['pir','PIR']])]]},
+ {n:'PIR والمقاطعة',g:'تجربين كاشف الحركة PIR وتعدّين نبضات المرمّز بحساس المقاطعة.',b:[['جرّبي بنفسك',S_irmore]]},
+ {n:'قراءة الحساس',g:'تقرئين المخرجين التشابهي والرقمي فوق الأبيض والأسود.',grid:1,b:[['الحساس رباعي الأطراف',S_irread],['التوصيل بدرع الحساسات',B_match('صلي أطراف الحساس:',[['GND','أرضي ترويسة A0'],['VCC','جهد التغذية في الترويسة نفسها'],['AO (تشابهي)','مدخل الإشارة A0'],['DO (رقمي)','مدخل A1 أو أي مدخل آخر']],'الحساسات ثلاثية الأطراف تعطي إشارة رقمية فقط، والرباعية تعطي الاثنتين.')]]},
+ {n:'المعايرة',g:'تعايرين خمسة حساسات بتسجيل أصغر وأكبر قيمة لكل منها.',grid:1,b:[['معايرة A0–A4',S_calib],['منطق المتابعة',B_mcqs([['إذا اكتشف الحساس الأوسط الخط…',['يتابع الروبوت للأمام','ينعطف بقوة','يتوقف'],0],['إذا اكتشفه أحد الحساسات الجانبية…',['يطبق تصحيحًا صغيرًا في الاتجاه المعاكس للانحراف','يتوقف','يعكس الاتجاه'],0],['إذا لم يلتقط أي حساس الخط…',['يطبق تصحيحًا أكبر حتى يعود إلى المسار','يتابع للأمام بلا تغيير','يطفئ المحركات'],0]])]]},
+ {n:'مختبر PID',g:'تضبطين Kp وKi وKd ليتتبع الروبوت الخط بثبات.',b:[['مضمار PID',S_pid],['مكونات PID',B_match('طابقي:',[['التناسبي P','يصحح بقدر الخطأ الحالي؛ سريع لكنه قد يسبب اهتزازًا'],['التكاملي I','يعوض الخطأ المتراكم مع الزمن ليصل للصفر، وقد يبالغ'],['التفاضلي D','يركز على معدل تغير الخطأ فيخفف الاهتزاز'],['الخطأ Error','الفرق بين القيمة المطلوبة Set Point والقيمة المقاسة']],'كل جزء بمفرده قد يجعل النظام غير مستقر؛ قوتها في الجمع.')],LK('back','متحكم PID يصحّح خطأه باستمرار، مثل رامية السهام في مختبر التعلم العميق: تنظر كم ابتعد السهم وتعدّل وضعيتها.',CRS.dl)]},
+ {n:'اختبار',g:'الاختبار الأخير قبل الشهادة.',b:[['اختبار',B_quiz([
+  ['قراءة الحساس فوق الأبيض تقريبًا…',['30–45','700–900','1023','0 دائمًا'],0],
+  ['قراءة الحساس فوق الأسود تقريبًا…',['700–900','30–45','255','−1'],0],
+  ['لماذا نفضل القراءات التشابهية؟',['لمرونة حساب العتبة برمجيًا بدل ضبط العتبة يدويًا','لأنها أبطأ','لأنها رقمية','لا فرق'],0],
+  ['كم مرة تُقرأ حساسات IR في الثانية في المشروع؟',['100 مرة (كل 10 مللي ثانية)','مرة واحدة','كل 500 مللي ثانية','1000 مرة'],0],
+  ['ماذا يفعل الجزء التفاضلي D؟',['يخفف الاهتزاز بالتركيز على معدل تغير الخطأ','يجمع الخطأ','يقيس المسافة','يزيد السرعة'],0],
+  ['PID ينتمي إلى عائلة…',['حلقات التحكم Control Loops','الحساسات','المحركات الخطوية','قواعد البيانات'],0],
+  ['كيف نصنع مسارًا للتجربة؟',['شريط لاصق كهربائي أسود على أرضية فاتحة مع منحنيات','ماء على الأرض','ضوء ليزر','لا حاجة'],0],
+  ['حساس PIR يكتشف…',['الأشعة تحت الحمراء من الأجسام الدافئة كالبشر','الخط الأسود','المسافة بالصوت','الألوان'],0]])]]}]}
+];
+
+/* ================= home / mission shell ================= */
+function homeRender(){
+ $('#mlist').innerHTML=M.map((m,i)=>{const n=(store.done[m.id]||[]).length,tot=m.stages.length;return `<button class="ms" data-k="${m.id}" style="--pc:${m.color}"><span class="num">${i===0?'البداية':'محطة '+i}</span>${m.art}<div class="tx"><h3>${m.title}</h3><p>${m.sub}</p><div class="bar"><i style="width:${n/tot*100}%"></i></div><p style="margin-top:6px;font-size:13px">${n} من ${tot} مراحل</p></div></button>`}).join('');
+ document.querySelectorAll('.ms').forEach(b=>b.onclick=()=>open(b.dataset.k));
+ const all=M.every(m=>(store.done[m.id]||[]).length>=m.stages.length);$('#cert').classList.toggle('show',all);$('#certname').textContent=store.name||'المتدربة';
+ $('#certb').innerHTML=M.map(m=>`<span class="tag" style="background:${m.color};color:#fff;padding:6px 14px">${m.title}</span>`).join('');
+ const d=new Date();$('#certdate').textContent=`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;$('#nm').value=store.name||''}
+let cur=null,stg=0;
+const mis=()=>M.find(m=>m.id===cur);
+function open(k){cur=k;const m=mis();const ms=$('#mission');ms.style.setProperty('--pc',m.color);ms.style.setProperty('--pcs',m.soft);$('#mt').textContent=m.title;$('#msub').textContent=m.sub;
+ $('#home').style.display='none';$('#home-top').style.display='none';ms.style.display='block';try{location.hash=k}catch(e){}
+ go(Math.min((store.done[k]||[]).length,m.stages.length-1))}
+const maxOpen=()=>teacher?99:(store.done[cur]||[]).length;
+function drawSteps(){const d=store.done[cur]||[],m=mis();$('#steps').innerHTML=m.stages.map((s,i)=>`<button class="${i===stg?'on':''} ${d.includes(i)?'ok':''}" ${i>maxOpen()?'disabled':''} data-i="${i}"><b>${d.includes(i)?'✓':i+1}</b>${s.n}</button>`).join('');
+ document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.i));const on=$('#steps .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'})}
+function complete(i){const d=store.done[cur]=store.done[cur]||[];if(!d.includes(i)){d.push(i);save();confetti();toast(i===mis().stages.length-1?'أتممتِ المحطة!':'أحسنتِ! فُتحت المرحلة التالية')}drawSteps();const n=$('#nextb');if(n)n.disabled=false}
+function go(i){cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];stg=i;drawSteps();const m=mis(),s=m.stages[i],last=i===m.stages.length-1,doneB=(store.done[cur]||[]).includes(i);
+ $('#stage').innerHTML=`<h2>${i+1}. ${s.n}</h2><div class="goal"><svg width="22" height="22" viewBox="0 0 24 24" style="flex:none;margin-top:4px"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><div><b>هدف المرحلة:</b> ${s.g}</div></div>
+ <div class="blocks ${s.grid?'g2':''}">${s.b.map(([t],k)=>`<div class="card blk" id="blk${k}"><h3>${t} <span class="ck">✓</span></h3><div class="bb"></div></div>`).join('')}</div>
+ <div class="nav"><button id="prevb" ${i===0?'disabled':''}>→ السابقة</button>${last?'<button class="btn" id="homeb">العودة إلى المحطات</button>':`<button class="btn" id="nextb" ${doneB||teacher?'':'disabled'}>التالية ←</button>`}</div>`;
+ $('#prevb').onclick=()=>go(i-1);if($('#nextb'))$('#nextb').onclick=()=>go(i+1);if($('#homeb'))$('#homeb').onclick=goHome;
+ let left=s.b.length;s.b.forEach(([t,fn],k)=>{const box=$('#blk'+k);let fired=false;try{fn(box.querySelector('.bb'),()=>{if(fired)return;fired=true;box.classList.add('done');if(--left===0)complete(i)})}catch(err){box.querySelector('.bb').textContent='تعذر تحميل هذا النشاط.';console.error(err)}});
+ window.scrollTo({top:0,behavior:'smooth'})}
+function goHome(){cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];$('#mission').style.display='none';$('#home').style.display='';$('#home-top').style.display='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}homeRender();window.scrollTo(0,0)}
+$('#back').onclick=goHome;
+
+heroArt();homeRender();
+$('#go').onclick=()=>{store.name=$('#nm').value.trim();save();homeRender();$('#home').scrollIntoView({behavior:'smooth'})};
+$('#nm').onchange=()=>{store.name=$('#nm').value.trim();save();$('#certname').textContent=store.name||'المتدربة'};
+$('#tmode').onchange=e=>{teacher=e.target.checked};
+const route=()=>{const h=location.hash.slice(1);if(M.some(m=>m.id===h))open(h)};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(!h&&$('#mission').style.display==='block')goHome();else if(h!==cur)route()});
+route();
+window.__M=M;
+}
+</script>
+<style>.wnew{stroke-dasharray:1;stroke-dashoffset:1;animation:dw .9s ease forwards}@keyframes dw{to{stroke-dashoffset:0}}.fadein{animation:fi .6s ease}@keyframes fi{from{opacity:0}}</style>
+</body>
+</html>
