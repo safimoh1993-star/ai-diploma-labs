@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبرات دبلوم الذكاء الاصطناعي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0c1020);--ink:light-dark(#151a33,#e8ebf8);--soft:light-dark(#5a6283,#a3aac8);--card:light-dark(#fff,#161b33);--line:light-dark(#dde2f2,#2a3154)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Tajawal,"Segoe UI",Tahoma,sans-serif}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.2;margin:0}
+a{color:inherit}
+.strip{background:#0d1330;color:#fff;font-size:14px;padding:6px max(5vw,16px);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+header{color:#fff;background:linear-gradient(160deg,#1b1450,#3b2a9b 55%,#0b7285);padding:clamp(26px,5vw,56px) max(5vw,16px) clamp(30px,5vw,60px);position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header h1{font-size:clamp(30px,5.5vw,52px);margin-bottom:10px}
+header p{max-width:62ch;margin:0;color:#e4e6ff;font-size:18px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stats span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:15px}
+.deco{position:absolute;inset-inline-start:-40px;bottom:-60px;font-size:220px;opacity:.08;line-height:1}
+.wrap{max-width:1100px;margin:auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;text-decoration:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+nav a:hover,nav a.on{border-color:var(--q);color:var(--q)}
+main{padding:20px max(5vw,16px) 40px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin:6px 0 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 18px;font-size:15.5px}
+.how div{display:flex;gap:10px;align-items:flex-start}.how b.i{font-size:22px;line-height:1.2}
+.q{position:relative;padding-inline-start:58px;padding-bottom:26px;scroll-margin-top:70px}
+.q::before{content:"";position:absolute;inset-inline-start:21px;top:46px;bottom:0;width:4px;border-radius:4px;background:linear-gradient(var(--q),color-mix(in srgb,var(--q) 20%,transparent))}
+.q:last-child::before{display:none}
+.qn{position:absolute;inset-inline-start:0;top:0;width:46px;height:46px;border-radius:50%;background:var(--q);color:#fff;display:grid;place-items:center;font:800 21px "Baloo Bhaijaan 2",Tajawal,sans-serif;box-shadow:0 4px 12px color-mix(in srgb,var(--q) 40%,transparent)}
+.qh{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:4px 0 12px}
+.qh h2{font-size:clamp(22px,3vw,28px)}.qh small{color:var(--soft);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.c{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;overflow:hidden}
+.c:hover{transform:translateY(-3px);border-color:var(--q);box-shadow:0 10px 26px color-mix(in srgb,var(--q) 18%,transparent)}
+.c:focus-visible{outline:3px solid var(--q);outline-offset:3px}
+.c .top{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.c .ic{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--q) 14%,var(--card))}
+.c h3{font-size:20px}
+.c p{margin:0 0 10px;color:var(--soft);font-size:15.5px;flex:1}
+.c .go{align-self:flex-start;background:var(--q);color:#fff;border-radius:12px;padding:6px 16px;font-weight:700;font-size:15px}
+.c .tag{position:absolute;top:12px;inset-inline-end:12px;font-size:12px;font-weight:700;color:var(--q);background:color-mix(in srgb,var(--q) 12%,var(--card));border-radius:999px;padding:1px 10px}
+.end{text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:18px;margin-top:6px}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:0 16px 30px}
+@media (max-width:520px){.q{padding-inline-start:48px}.qn{width:38px;height:38px;font-size:18px}.q::before{inset-inline-start:17px;top:40px}}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.art{width:100%;max-width:440px;justify-self:center;filter:drop-shadow(0 12px 30px rgba(0,0,0,.25))}
+.art .nd{animation:pulse 3s ease-in-out infinite}
+.art .tr{stroke-dasharray:6 10;animation:flow 2.4s linear infinite}
+.art .orb{transform-origin:220px 160px;animation:spin 40s linear infinite}
+.art .orb text{animation:spinr 40s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes flow{to{stroke-dashoffset:-32}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}
+@media (max-width:760px){header .wrap{grid-template-columns:1fr}.art{max-width:300px;order:-1;margin-bottom:-6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="strip"><span><b>دبلوم الذكاء الاصطناعي</b> · مختبرات افتراضية متصلة</span><span><b>إعداد المدربة: صافية محمد القرني</b></span></div>
+<header><div class="wrap">
+ <div>
+ <h1>مختبرات دبلوم الذكاء الاصطناعي</h1>
+ <p>رحلتك كاملة في مكان واحد: ثمانية أرباع، ولكل مقرر مختبر تفاعلي تتعلمين فيه بالتجربة، بأمثلة من حياتك، مع أنشطة واختبارات وشهادة إتمام.</p>
+ <div class="stats"><span>8 أرباع</span><span>16 مختبرًا</span><span>تعمل على الجوال والحاسوب</span></div>
+ </div>
+ <svg class="art" id="art" viewBox="0 0 440 320" role="img" aria-label="رسم لدماغ مكوّن من شبكة عصبية متصلة بدوائر إلكترونية"></svg>
+</div></header>
+<nav aria-label="الأرباع"><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap">
+ <div class="how">
+  <div><b class="i">👆</b><span>اختاري الربع، ثم اضغطي على المقرر لفتح مختبره.</span></div>
+  <div><b class="i">🔗</b><span>المختبرات مترابطة: ستجدين داخلها «تذكّري» لما درستِه قبل، و«في الربع نفسه» للمقرر المرافق.</span></div>
+  <div><b class="i">🏅</b><span>اكتبي اسمك في بداية كل مختبر ليظهر في شهادة الإتمام.</span></div>
+ </div>
+ <div id="path"></div>
+ <div class="end"><h3>🎓 نهاية الرحلة</h3><p style="margin:6px 0 0;color:var(--soft)">بعد الربع الثامن تكونين قد جرّبتِ الذكاء الاصطناعي من أول خوارزمية حتى روبوت يتعلم وحده.</p></div>
+</div></main>
+<footer>المحتوى مبني على ملازم مقررات دبلوم الذكاء الاصطناعي · إعداد المدربة صافية محمد القرني</footer>
+<script>
+const U='labs/';
+const Q=[
+ ['الربع الأول','البداية: التفكير المنطقي والحاسوب','#7048e8',[
+  ['🧩','الخوارزميات والمنطق','العبارات المنطقية وجداول الحقائق، الخوارزميات والمخططات الانسيابية، والترتيب والبحث.','Algorithms-Logic-Lab.html'],
+  ['💻','مقدمة في تطبيقات الحاسب','الطباعة باللمس، مكونات الحاسوب، الشبكات، الفيروسات، وبرنامج Word.','Computer-Applications-Lab.html']]],
+ ['الربع الثاني','أول خطوة في الذكاء الاصطناعي والبرمجة','#1c7ed6',[
+  ['🤖','مقدمة في الذكاء الاصطناعي','الوكيل الذكي، أقرب الجيران، الانحدار الخطي، العصبون، ولعبة XO مع الحاسوب.','Intro-AI-Lab.html'],
+  ['🐍','أساسيات البرمجة بالبايثون','المتغيرات والشروط والدوال والقوائم والملفات والأصناف، بكود يعمل داخل المتصفح.','Python-Basics-Lab.html']]],
+ ['الربع الثالث','البيانات: نجمعها وننظمها ونفهمها','#0ca678',[
+  ['📊','تطبيقات الحاسب المتقدمة','Excel ومعادلاته والمراجع، وAccess وقواعد البيانات والاستعلامات.','Advanced-Applications-Lab.html'],
+  ['🔎','علم البيانات وتحليلها','البيانات الضخمة، التنظيف والقيم المفقودة والمتطرفة، والتحليل والرسوم.','Data-Science-Lab.html']]],
+ ['الربع الرابع','كيف تبحث الآلة وتقرر','#f08c00',[
+  ['🗺️','خوارزميات البحث','Prolog، والبحث بالعرض والعمق، وA* ولوحات الطريق، وتسلّق التل.','Search-Algorithms-Lab.html'],
+  ['🧬','خوارزميات الذكاء الاصطناعي','K-means وشجرة القرار، المنطق الضبابي، البيرسبترون، والخوارزمية الجينية.','AI-Algorithms-Lab.html']]],
+ ['الربع الخامس','البيانات المنظمة وتعلّم الآلة','#e8590c',[
+  ['🗄️','أساسيات قواعد البيانات','الجداول والمفاتيح والعلاقات، وأوامر SQL تكتبينها وتشغّلينها بنفسك.','Databases-Lab.html'],
+  ['📈','تعلم الآلة','الانحدار والتصنيف، الدقة والاستدعاء، SVM وNaive Bayes، والتجميع وPCA.','Machine-Learning-Lab.html']]],
+ ['الربع السادس','الآلة التي تستنتج وتقرأ وترى','#d6336c',[
+  ['🩺','النظم الخبيرة','قاعدة المعرفة ومحرك الاستدلال، التسلسل الأمامي والخلفي، وProlog.','Expert-Systems-Lab.html'],
+  ['🖼️','معالجة اللغة الطبيعية والصورة الرقمية','تنظيف النصوص وتحليل المراجعات، والمرشحات والتحويلات على الصور بـ OpenCV.','NLP-Image-Lab.html']]],
+ ['الربع السابع','الشبكات العميقة والموضوعات الحديثة','#5f3dc4',[
+  ['🏹','التعلم العميق','لعبة الرماية لفهم التدريب، الشبكات الالتفافية والمتكررة وGAN، وتطبيق أسعار المنازل.','Deep-Learning-Lab.html'],
+  ['🌐','موضوعات مختارة في الذكاء الاصطناعي','البلوكشين، نظرية الألعاب، الأمن، وإنترنت الأشياء في مختبر واحد.','Selected-Topics-Lab.html']]],
+ ['الربع الثامن','آلة تتعلم من التجربة وتتحرك','#0b7285',[
+  ['🔋','التعلم المعزز','روبوت يتعلم وحده بـ Q-Learning، البرمجة الديناميكية، مونت كارلو، وتوجيه السيارة.','Reinforcement-Learning-Lab.html'],
+  ['🦾','الروبوتية','Raspberry Pi وArduino، المحركات والحساسات، روبوت يتفادى العوائق ويتتبع الخط.','Robotics-Lab.html']]]
+];
+const ord=['1','2','3','4','5','6','7','8'];
+document.getElementById('nav').innerHTML=Q.map((q,i)=>`<a href="#q${i+1}" style="--q:${q[2]}">${q[0]}</a>`).join('');
+document.getElementById('path').innerHTML=Q.map(([t,s,col,cs],i)=>`<section class="q" id="q${i+1}" style="--q:${col}"><div class="qn">${ord[i]}</div>
+ <div class="qh"><h2>${t}</h2><small>${s}</small></div>
+ <div class="cards">${cs.map(([ic,n,d,u])=>`<a class="c" href="${U+u}"><span class="tag">مختبر</span><div class="top"><span class="ic">${ic}</span><h3>${n}</h3></div><p>${d}</p><span class="go">افتحي المختبر ←</span></a>`).join('')}</div></section>`).join('');
+const links=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
+document.querySelectorAll('.q').forEach(s=>io.observe(s));
+
+(function(){const A=document.getElementById('art');let r=7;const R=()=>(r=(r*9301+49297)%233280)/233280;
+ const cx=220,cy=160;const inBrain=(x,y)=>{const dx=(x-cx)/150,dy=(y-cy)/112;return dx*dx+dy*dy<1&&!(y>cy+70&&Math.abs(x-cx)>60)};
+ const P=[];let tries=0;while(P.length<46&&tries<5000){tries++;const x=70+R()*300,y=48+R()*224;if(inBrain(x,y)&&P.every(p=>Math.hypot(p[0]-x,p[1]-y)>30))P.push([x,y])}
+ const E=[];P.forEach((p,i)=>P.forEach((q,j)=>{if(j>i&&Math.hypot(p[0]-q[0],p[1]-q[1])<62)E.push([p,q])}));
+ const lobe=`M220 52 C160 30 96 52 82 104 C56 120 58 176 84 194 C88 236 132 262 176 252 C196 268 214 268 220 262 C226 268 244 268 264 252 C308 262 352 236 356 194 C382 176 384 120 358 104 C344 52 280 30 220 52 Z`;
+ const traces=[[[356,140],[392,140],[392,110],[418,110]],[[350,190],[400,190],[400,214],[424,214]],[[84,150],[40,150],[40,122],[18,122]],[[92,204],[50,204],[50,232],[22,232]],[[220,262],[220,296],[250,296]]];
+ const icons=['🤖','📊','🧩','🔋','🗺️','🦾'];
+ A.innerHTML=`<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7cf0ff" stop-opacity=".45"/><stop offset="1" stop-color="#7cf0ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b197fc"/><stop offset="1" stop-color="#3bc9db"/></linearGradient>
+ <clipPath id="clip"><path d="${lobe}"/></clipPath></defs>
+ <circle cx="220" cy="160" r="160" fill="url(#glow)"/>
+ <g class="orb">${icons.map((ic,i)=>{const a=i/icons.length*Math.PI*2,x=220+196*Math.cos(a)*.98,y=160+148*Math.sin(a);return `<circle cx="${x}" cy="${y}" r="19" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.45)"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="19">${ic}</text>`}).join('')}</g>
+ ${traces.map(t=>`<polyline points="${t.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#7cf0ff" stroke-width="2.5" opacity=".85" stroke-linejoin="round"/><polyline class="tr" points="${t.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${t[t.length-1][0]}" cy="${t[t.length-1][1]}" r="5" fill="#0b7285" stroke="#7cf0ff" stroke-width="2.5"/>`).join('')}
+ <path d="${lobe}" fill="rgba(20,12,70,.55)" stroke="url(#br)" stroke-width="4"/>
+ <path d="M220 56 C214 110 226 170 220 258" fill="none" stroke="url(#br)" stroke-width="3" opacity=".7"/>
+ <g clip-path="url(#clip)">${E.map(([p,q])=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#a5d8ff" stroke-width="1.3" opacity=".55"/>`).join('')}
+ ${P.map((p,i)=>`<circle class="nd" cx="${p[0]}" cy="${p[1]}" r="${i%5===0?6:4}" fill="${i%3===0?'#ffd43b':i%3===1?'#7cf0ff':'#e5dbff'}" style="animation-delay:${(i%7)*.4}s"/>`).join('')}</g>
+ <g fill="#fff">${[[60,40],[390,60],[400,280],[30,270],[300,24]].map(([x,y],i)=>`<path class="nd" style="animation-delay:${i*.6}s" d="M${x} ${y-8}L${x+2.2} ${y-2.2}L${x+8} ${y}L${x+2.2} ${y+2.2}L${x} ${y+8}L${x-2.2} ${y+2.2}L${x-8} ${y}L${x-2.2} ${y-2.2}Z"/>`).join('')}</g>`})();
+</script>
+</body>
+</html>
