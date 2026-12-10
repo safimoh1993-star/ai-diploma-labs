@@ -208,7 +208,7 @@ const onClean=f=>cleanups.push(f);
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#ff7a1a','#c51a4a','#2e9d55','#2563eb','#8e44ad'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2300)}
 const msg=(el,cls,html)=>{el.className='msg show '+cls;el.innerHTML=html};
-const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad')};
+const shake=b=>{b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');clearTimeout(b._sh);b._sh=setTimeout(()=>b.classList.remove('bad'),900)};
 const W=(d,c)=>`<path d="${d}" pathLength="1" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="wnew"/>`;
 const lbl=(x,y,t,a='middle',c='#25304f',s=12)=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="700" style="fill:${c}" text-anchor="${a}">${t}</text>`;
 const RED='#e63946',BLK='#2b2d42',YEL='#f4a300',GRN='#2a9d8f',BLU='#3a86ff',PUR='#8e5cf7',ORG='#fb8500';
