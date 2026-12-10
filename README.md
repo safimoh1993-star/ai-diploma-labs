@@ -3,12 +3,12 @@
 إعداد المدربة: صافية محمد القرني
 
 - `index.html` هي الصفحة الرئيسية (الأرباع والمواد).
-- مجلد `labs` فيه المختبرات الستة عشر.
+- ملفات المختبرات الستة عشر بجانبها في المستوى نفسه.
 
 ## النشر على GitHub Pages
 
 1. أنشئي مستودعًا عامًا (Public) جديدًا على GitHub.
-2. Add file ← Upload files: اسحبي محتويات هذا المجلد (index.html ومجلد labs وهذا الملف)، ثم Commit changes.
+2. Add file ← Upload files: اسحبي محتويات هذا المجلد (كل الملفات)، ثم Commit changes.
 3. Settings ← Pages ← Source: Deploy from a branch ← الفرع main والمجلد / (root) ← Save.
 4. بعد دقيقة أو دقيقتين يظهر رابط الموقع في الصفحة نفسها.
 
